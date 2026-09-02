@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PapelUsuario {
+  ADMINISTRADOR
+  RECEPCIONISTA
+  PROFESSOR
+  ALUNO
+}
+
+model Academia {
+  id        String    @id @default(uuid()) @db.Uuid
+  nome      String    @db.VarChar(160)
+  slug      String    @unique @db.VarChar(80)
+  email     String?   @db.VarChar(160)
+  telefone  String?   @db.VarChar(30)
+  ativa     Boolean   @default(true)
+  criadaEm  DateTime  @default(now()) @map("criada_em") @db.Timestamptz(3)
+  atualizadaEm DateTime @updatedAt @map("atualizada_em") @db.Timestamptz(3)
+  usuarios  Usuario[]
+
+  @@map("academias")
+}
+
+model Usuario {
+  id          String       @id @default(uuid()) @db.Uuid
+  academiaId  String       @map("academia_id") @db.Uuid
+  nome        String       @db.VarChar(160)
+  email       String       @unique @db.VarChar(160)
+  senhaHash   String       @map("senha_hash") @db.VarChar(255)
+  papel       PapelUsuario
+  ativo       Boolean      @default(true)
+  criadoEm    DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  academia    Academia     @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+
+  @@index([academiaId])
+  @@map("usuarios")
+}
