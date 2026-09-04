@@ -10,7 +10,7 @@ class GorilaZoneApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'GorilaZone',
-      theme: AppTheme.light,
+      theme: AppTheme.dark,
       home: const WelcomePage(),
     );
   }
