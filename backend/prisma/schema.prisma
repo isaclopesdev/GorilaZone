@@ -48,6 +48,7 @@ model Usuario {
   atualizadoEm      DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
   desativadoEm      DateTime?        @map("desativado_em") @db.Timestamptz(3)
   membrosAcademias  MembroAcademia[]
+  sessoes           SessaoUsuario[]
 
   @@index([status])
   @@index([desativadoEm])
@@ -55,19 +56,20 @@ model Usuario {
 }
 
 model Academia {
-  id           String           @id @default(uuid()) @db.Uuid
-  nome         String           @db.VarChar(160)
-  slug         String           @unique @db.VarChar(80)
-  razaoSocial  String?          @map("razao_social") @db.VarChar(180)
-  cnpj         String?          @unique @db.VarChar(18)
-  email        String?          @db.VarChar(254)
-  telefone     String?          @db.VarChar(30)
-  fusoHorario  String           @default("America/Sao_Paulo") @map("fuso_horario") @db.VarChar(60)
-  status       StatusAcademia   @default(PENDENTE)
-  criadaEm     DateTime         @default(now()) @map("criada_em") @db.Timestamptz(3)
-  atualizadaEm DateTime         @updatedAt @map("atualizada_em") @db.Timestamptz(3)
-  canceladaEm  DateTime?        @map("cancelada_em") @db.Timestamptz(3)
+  id           String            @id @default(uuid()) @db.Uuid
+  nome         String            @db.VarChar(160)
+  slug         String            @unique @db.VarChar(80)
+  razaoSocial  String?           @map("razao_social") @db.VarChar(180)
+  cnpj         String?           @unique @db.VarChar(18)
+  email        String?           @db.VarChar(254)
+  telefone     String?           @db.VarChar(30)
+  fusoHorario  String            @default("America/Sao_Paulo") @map("fuso_horario") @db.VarChar(60)
+  status       StatusAcademia    @default(PENDENTE)
+  criadaEm     DateTime          @default(now()) @map("criada_em") @db.Timestamptz(3)
+  atualizadaEm DateTime          @updatedAt @map("atualizada_em") @db.Timestamptz(3)
+  canceladaEm  DateTime?         @map("cancelada_em") @db.Timestamptz(3)
   membros      MembroAcademia[]
+  convites     ConviteAcademia[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -75,21 +77,65 @@ model Academia {
 }
 
 model MembroAcademia {
-  id           String       @id @default(uuid()) @db.Uuid
-  academiaId   String       @map("academia_id") @db.Uuid
-  usuarioId    String       @map("usuario_id") @db.Uuid
-  papel        PapelMembro
-  status       StatusMembro @default(CONVIDADO)
-  entrouEm     DateTime?    @map("entrou_em") @db.Timestamptz(3)
-  criadoEm     DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
-  desativadoEm DateTime?    @map("desativado_em") @db.Timestamptz(3)
-
-  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
-  usuario  Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  id              String            @id @default(uuid()) @db.Uuid
+  academiaId      String            @map("academia_id") @db.Uuid
+  usuarioId       String            @map("usuario_id") @db.Uuid
+  papel           PapelMembro
+  status          StatusMembro      @default(CONVIDADO)
+  entrouEm        DateTime?         @map("entrou_em") @db.Timestamptz(3)
+  criadoEm        DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm    DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  desativadoEm    DateTime?         @map("desativado_em") @db.Timestamptz(3)
+  academia        Academia          @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  usuario         Usuario           @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  convitesCriados ConviteAcademia[] @relation("ConvitesCriados")
 
   @@unique([academiaId, usuarioId])
   @@index([academiaId, papel, status])
   @@index([usuarioId, status])
   @@map("membros_academias")
+}
+
+model ConviteAcademia {
+  id                String         @id @default(uuid()) @db.Uuid
+  academiaId        String         @map("academia_id") @db.Uuid
+  criadoPorMembroId String         @map("criado_por_membro_id") @db.Uuid
+  email             String         @db.VarChar(254)
+  papel             PapelMembro
+  tokenHash         String         @unique @map("token_hash") @db.Char(64)
+  expiraEm          DateTime       @map("expira_em") @db.Timestamptz(3)
+  aceitoEm          DateTime?      @map("aceito_em") @db.Timestamptz(3)
+  revogadoEm        DateTime?      @map("revogado_em") @db.Timestamptz(3)
+  criadoEm          DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm      DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  academia          Academia       @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  criadoPorMembro   MembroAcademia @relation("ConvitesCriados", fields: [criadoPorMembroId], references: [id], onDelete: Restrict)
+
+  @@index([academiaId, email])
+  @@index([criadoPorMembroId])
+  @@index([expiraEm])
+  @@map("convites_academias")
+}
+
+model SessaoUsuario {
+  id               String         @id @default(uuid()) @db.Uuid
+  usuarioId        String         @map("usuario_id") @db.Uuid
+  familiaId        String         @map("familia_id") @db.Uuid
+  refreshTokenHash String         @unique @map("refresh_token_hash") @db.Char(64)
+  substituidaPorId String?        @unique @map("substituida_por_id") @db.Uuid
+  enderecoIp       String?        @map("endereco_ip") @db.VarChar(45)
+  agenteUsuario    String?        @map("agente_usuario") @db.VarChar(500)
+  expiraEm         DateTime       @map("expira_em") @db.Timestamptz(3)
+  ultimoUsoEm      DateTime?      @map("ultimo_uso_em") @db.Timestamptz(3)
+  revogadaEm       DateTime?      @map("revogada_em") @db.Timestamptz(3)
+  motivoRevogacao  String?        @map("motivo_revogacao") @db.VarChar(120)
+  criadoEm         DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+  usuario          Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  substituidaPor   SessaoUsuario? @relation("RotacaoSessao", fields: [substituidaPorId], references: [id], onDelete: SetNull)
+  sessaoAnterior   SessaoUsuario? @relation("RotacaoSessao")
+
+  @@index([usuarioId, revogadaEm])
+  @@index([familiaId])
+  @@index([expiraEm])
+  @@map("sessoes_usuarios")
 }
