@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
+import 'package:gorilazone_app/features/auth/data/services/auth_service.dart';
+import 'package:gorilazone_app/features/auth/presentation/pages/login_page.dart';
 
 class WelcomePage extends StatelessWidget {
-  const WelcomePage({super.key});
+  const WelcomePage({required this.authService, super.key});
+
+  final AuthService authService;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +87,13 @@ class WelcomePage extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => LoginPage(authService: authService),
+                          ),
+                        );
+                      },
                       icon: const Icon(Icons.login_rounded),
                       label: const Text('Entrar'),
                     ),

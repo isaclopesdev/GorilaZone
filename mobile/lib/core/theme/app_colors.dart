@@ -19,7 +19,7 @@ class AppColors {
 
   // Textos
   static const Color textPrimary = Color(0xFFEDE9E0);
-  static const Color textSecondary = Color(0xFFB8B2A8);
+  static const Color textSecondary = Color(0xFFA3A3A3);
   static const Color textDark = Color(0xFF171717);
   static const Color textOnPrimary = Color(0xFF0B0B0B);
 
@@ -28,7 +28,7 @@ class AppColors {
   static const Color divider = Color(0xFF2A2A2A);
 
   // Estados do sistema
-  static const Color success = Color(0xFF22C55E);
+  static const Color success = Color(0xFF16A34A);
   static const Color warning = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFDC2626);
   static const Color information = Color(0xFF3B82F6);
