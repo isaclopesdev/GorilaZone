@@ -1,19 +1,63 @@
 import 'dotenv/config'
+import { z } from 'zod'
 
-const parsedPort = Number(process.env.PORT ?? 3333)
-const databaseUrl = process.env.DATABASE_URL
+const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
 
-if (Number.isNaN(parsedPort)) {
-  throw new Error('A variável PORT precisa ser um número.')
+  PORT: z.coerce.number().int().min(1).max(65535).default(3333),
+
+  WEB_URL: z.string().url().default('http://localhost:5173'),
+
+  DATABASE_URL: z
+    .string()
+    .min(1, 'A variável DATABASE_URL não foi configurada.'),
+
+  JWT_ACCESS_SECRET: z
+    .string()
+    .min(64, 'JWT_ACCESS_SECRET precisa ter pelo menos 64 caracteres.'),
+
+  ACCESS_TOKEN_TTL_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(5)
+    .max(60)
+    .default(15),
+
+  REFRESH_TOKEN_TTL_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(90)
+    .default(30),
+
+  JWT_ISSUER: z.string().min(3).default('gorilazone-api'),
+
+  JWT_AUDIENCE: z.string().min(3).default('gorilazone-clients'),
+})
+
+const resultado = envSchema.safeParse(process.env)
+
+if (!resultado.success) {
+  const mensagens = resultado.error.issues
+    .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+    .join('\n')
+
+  throw new Error(`Variáveis de ambiente inválidas:\n${mensagens}`)
 }
 
-if (!databaseUrl) {
-  throw new Error('A variável DATABASE_URL não foi configurada.')
-}
+const dados = resultado.data
 
-export const env = {
-  port: parsedPort,
-  webUrl: process.env.WEB_URL ?? 'http://localhost:5173',
-  nodeEnv: process.env.NODE_ENV ?? 'development',
-  databaseUrl,
-}
+export const env = Object.freeze({
+  nodeEnv: dados.NODE_ENV,
+  isProduction: dados.NODE_ENV === 'production',
+  port: dados.PORT,
+  webUrl: dados.WEB_URL,
+  databaseUrl: dados.DATABASE_URL,
+  jwtAccessSecret: dados.JWT_ACCESS_SECRET,
+  accessTokenTtlMinutes: dados.ACCESS_TOKEN_TTL_MINUTES,
+  refreshTokenTtlDays: dados.REFRESH_TOKEN_TTL_DAYS,
+  jwtIssuer: dados.JWT_ISSUER,
+  jwtAudience: dados.JWT_AUDIENCE,
+})
