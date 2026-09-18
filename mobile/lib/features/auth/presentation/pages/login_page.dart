@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
 import 'package:gorilazone_app/features/auth/data/services/auth_service.dart';
 import 'package:gorilazone_app/features/auth/presentation/controllers/login_controller.dart';
-import 'package:gorilazone_app/features/home/presentation/pages/authenticated_home_page.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({required this.authService, super.key});
+  const LoginPage({
+    required this.authService,
+    required this.onLoginSuccess,
+    super.key,
+  });
 
   final AuthService authService;
+  final VoidCallback onLoginSuccess;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -96,12 +100,13 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    Navigator.of(context).pushAndRemoveUntil<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => AuthenticatedHomePage(login: resultado),
-      ),
-      (_) => false,
-    );
+    widget.onLoginSuccess();
+
+    if (!mounted) {
+      return;
+    }
+
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override

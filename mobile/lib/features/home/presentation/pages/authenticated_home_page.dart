@@ -1,17 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:gorilazone_app/core/network/api_exception.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
 import 'package:gorilazone_app/features/auth/data/models/login_response_model.dart';
+import 'package:gorilazone_app/features/auth/data/models/sessao_atual_model.dart';
 
 class AuthenticatedHomePage extends StatelessWidget {
-  const AuthenticatedHomePage({required this.login, super.key});
+  AuthenticatedHomePage({
+    required LoginResponseModel login,
+    required this.onLogout,
+    super.key,
+  }) : usuario = login.usuario,
+       academias = login.academias;
 
-  final LoginResponseModel login;
+  AuthenticatedHomePage.fromSessao({
+    required SessaoAtualModel sessao,
+    required this.onLogout,
+    super.key,
+  }) : usuario = sessao.usuario,
+       academias = sessao.academias;
+
+  final UsuarioAutenticadoModel usuario;
+  final List<AcademiaVinculadaModel> academias;
+  final Future<void> Function() onLogout;
 
   @override
   Widget build(BuildContext context) {
-    final nomeCompleto = login.usuario.nome.trim();
-    final primeiroNome = nomeCompleto.split(RegExp(r'\s+')).first;
-    final academia = login.academias.isEmpty ? null : login.academias.first;
+    final nomeCompleto = usuario.nome.trim();
+
+    final primeiroNome = nomeCompleto.isEmpty
+        ? 'Aluno'
+        : nomeCompleto.split(RegExp(r'\s+')).first;
+
+    final academia = academias.isEmpty ? null : academias.first;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,6 +54,10 @@ class AuthenticatedHomePage extends StatelessWidget {
             ),
           ],
         ),
+        actions: [
+          _LogoutButton(onLogout: onLogout),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
         child: ListView(
@@ -71,7 +95,7 @@ class AuthenticatedHomePage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Login realizado com sucesso',
+                          'Sessão autenticada',
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -115,13 +139,13 @@ class AuthenticatedHomePage extends StatelessWidget {
                   _InformationRow(
                     icon: Icons.person_outline_rounded,
                     label: 'Usuário',
-                    value: login.usuario.nome,
+                    value: usuario.nome,
                   ),
                   const SizedBox(height: 16),
                   _InformationRow(
                     icon: Icons.alternate_email_rounded,
                     label: 'E-mail',
-                    value: login.usuario.email,
+                    value: usuario.email,
                   ),
                   const SizedBox(height: 16),
                   _InformationRow(
@@ -141,6 +165,99 @@ class AuthenticatedHomePage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LogoutButton extends StatefulWidget {
+  const _LogoutButton({required this.onLogout});
+
+  final Future<void> Function() onLogout;
+
+  @override
+  State<_LogoutButton> createState() => _LogoutButtonState();
+}
+
+class _LogoutButtonState extends State<_LogoutButton> {
+  bool _carregando = false;
+
+  Future<void> _confirmarLogout() async {
+    if (_carregando) {
+      return;
+    }
+
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Sair da conta?'),
+          content: const Text(
+            'Sua sessão será encerrada neste dispositivo. '
+            'Para entrar novamente, será necessário informar seu e-mail e senha.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop(false);
+              },
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop(true);
+              },
+              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+              child: const Text('Sair'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmou != true || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _carregando = true;
+    });
+
+    try {
+      await widget.onLogout();
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _carregando = false;
+      });
+
+      final mensagem = error is ApiException
+          ? error.message
+          : 'Não foi possível encerrar sua sessão. Tente novamente.';
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(mensagem)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: _carregando ? null : _confirmarLogout,
+      tooltip: 'Sair',
+      icon: _carregando
+          ? const SizedBox(
+              width: 21,
+              height: 21,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.3,
+                color: AppColors.primary,
+              ),
+            )
+          : const Icon(Icons.logout_rounded),
     );
   }
 }

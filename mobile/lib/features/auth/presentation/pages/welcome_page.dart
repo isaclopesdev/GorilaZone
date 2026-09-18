@@ -4,9 +4,14 @@ import 'package:gorilazone_app/features/auth/data/services/auth_service.dart';
 import 'package:gorilazone_app/features/auth/presentation/pages/login_page.dart';
 
 class WelcomePage extends StatelessWidget {
-  const WelcomePage({required this.authService, super.key});
+  const WelcomePage({
+    required this.authService,
+    required this.onLoginSuccess,
+    super.key,
+  });
 
   final AuthService authService;
+  final VoidCallback onLoginSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +95,10 @@ class WelcomePage extends StatelessWidget {
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => LoginPage(authService: authService),
+                            builder: (_) => LoginPage(
+                              authService: authService,
+                              onLoginSuccess: onLoginSuccess,
+                            ),
                           ),
                         );
                       },
