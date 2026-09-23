@@ -36,6 +36,14 @@ enum StatusMembro {
   INATIVO
 }
 
+enum StatusLeadComercial {
+  NOVO
+  EM_CONTATO
+  QUALIFICADO
+  CONVERTIDO
+  DESCARTADO
+}
+
 model Usuario {
   id                String           @id @default(uuid()) @db.Uuid
   nome              String           @db.VarChar(160)
@@ -138,4 +146,26 @@ model SessaoUsuario {
   @@index([familiaId])
   @@index([expiraEm])
   @@map("sessoes_usuarios")
+}
+
+model LeadComercial {
+  id                    String              @id @default(uuid()) @db.Uuid
+  nomeResponsavel       String              @map("nome_responsavel") @db.VarChar(160)
+  email                 String              @db.VarChar(254)
+  telefone              String              @db.VarChar(30)
+  nomeAcademia          String              @map("nome_academia") @db.VarChar(160)
+  quantidadeAlunos      Int?                @map("quantidade_alunos")
+  cidade                String?             @db.VarChar(120)
+  estado                String?             @db.Char(2)
+  mensagem              String?             @db.Text
+  origem                String              @default("SITE_INSTITUCIONAL") @db.VarChar(40)
+  status                StatusLeadComercial @default(NOVO)
+  consentimentoContatoEm DateTime            @default(now()) @map("consentimento_contato_em") @db.Timestamptz(3)
+  atendidoEm            DateTime?           @map("atendido_em") @db.Timestamptz(3)
+  criadoEm              DateTime            @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm          DateTime            @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  @@index([status, criadoEm])
+  @@index([email])
+  @@map("leads_comerciais")
 }

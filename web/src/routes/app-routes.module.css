@@ -1,0 +1,75 @@
+.statePage {
+  min-height: 100vh;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgb(245 154 60 / 12%),
+      transparent 35%
+    ),
+    #0b0b0b;
+}
+
+.stateCard {
+  width: min(100%, 430px);
+  padding: 42px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  border: 1px solid #292929;
+  border-radius: 20px;
+  background: #141414;
+  color: #f7f4ee;
+  text-align: center;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+}
+
+.stateCard img {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 24px;
+  object-fit: contain;
+}
+
+.stateCard strong {
+  margin-bottom: 9px;
+  font-size: 20px;
+}
+
+.stateCard span {
+  color: #929292;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.stateCard button {
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #f59a3c;
+  color: #0b0b0b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 22px;
+  border: 3px solid rgb(245 154 60 / 18%);
+  border-top-color: #f59a3c;
+  border-radius: 50%;
+  animation: spin 750ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

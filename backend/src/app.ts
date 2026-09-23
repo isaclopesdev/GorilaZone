@@ -9,6 +9,7 @@ import {
 } from './middlewares/error.middleware.js'
 import { authRouter } from './routes/auth.routes.js'
 import { healthRouter } from './routes/health.routes.js'
+import { publicRouter } from './routes/public.routes.js'
 
 export const app = express()
 
@@ -23,6 +24,7 @@ app.use(
   }),
 )
 
+
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 
@@ -34,6 +36,7 @@ app.get('/api', (_request, response) => {
 
 app.use('/api/health', healthRouter)
 app.use('/api/auth', authRouter)
+app.use('/api/public', publicRouter)
 
 app.use(rotaNaoEncontrada)
 app.use(tratarErro)

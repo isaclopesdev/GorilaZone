@@ -1,0 +1,130 @@
+import type { ReactNode } from 'react'
+import {
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router-dom'
+
+import logoGorilaZone from '@/assets/logo_gorilazone.png'
+import { useAuth } from '@/features/auth/context/auth.context'
+import { LoginPage } from '@/features/auth/pages/login-page'
+import { DashboardPage } from '@/features/dashboard/pages/dashboard-page'
+import { HomePage } from '@/features/marketing/pages/home-page'
+import { ContactPage } from '@/features/marketing/pages/contact-page'
+
+import styles from './app-routes.module.css'
+
+function CarregandoSessao() {
+  return (
+    <main className={styles.statePage}>
+      <div className={styles.stateCard}>
+        <img src={logoGorilaZone} alt="GorilaZone" />
+        <div className={styles.spinner} />
+        <strong>Verificando sua sessão</strong>
+        <span>Aguarde enquanto validamos seu acesso.</span>
+      </div>
+    </main>
+  )
+}
+
+function ErroDeSessao() {
+  const {
+    erroInicializacao,
+    verificarSessao,
+  } = useAuth()
+
+  return (
+    <main className={styles.statePage}>
+      <div className={styles.stateCard}>
+        <img src={logoGorilaZone} alt="GorilaZone" />
+        <strong>Não foi possível acessar o servidor</strong>
+        <span>{erroInicializacao}</span>
+
+        <button
+          type="button"
+          onClick={() => void verificarSessao()}
+        >
+          Tentar novamente
+        </button>
+      </div>
+    </main>
+  )
+}
+
+function RotaDeLogin() {
+  const {
+    estaAutenticado,
+    carregandoSessao,
+    erroInicializacao,
+  } = useAuth()
+
+  if (carregandoSessao) {
+    return <CarregandoSessao />
+  }
+
+  if (erroInicializacao) {
+    return <ErroDeSessao />
+  }
+
+  if (estaAutenticado) {
+    return (
+      <Navigate to="/app/dashboard" replace />
+    )
+  }
+
+  return <LoginPage />
+}
+
+function RotaProtegida({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const {
+    estaAutenticado,
+    carregandoSessao,
+    erroInicializacao,
+  } = useAuth()
+
+  if (carregandoSessao) {
+    return <CarregandoSessao />
+  }
+
+  if (erroInicializacao) {
+    return <ErroDeSessao />
+  }
+
+  if (!estaAutenticado) {
+    return <Navigate to="/login" replace />
+  }
+
+  return children
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/contato" element={<ContactPage />} />
+
+      <Route
+        path="/login"
+        element={<RotaDeLogin />}
+      />
+
+      <Route
+        path="/app/dashboard"
+        element={
+          <RotaProtegida>
+            <DashboardPage />
+          </RotaProtegida>
+        }
+      />
+
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+    </Routes>
+  )
+}
