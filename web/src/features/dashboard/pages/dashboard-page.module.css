@@ -1,0 +1,282 @@
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at 80% 0%,
+      rgb(245 154 60 / 8%),
+      transparent 28%
+    ),
+    #0b0b0b;
+  color: #f7f4ee;
+}
+
+.header {
+  min-height: 78px;
+  padding: 0 clamp(24px, 5vw, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid #262626;
+  background: rgb(11 11 11 / 88%);
+  backdrop-filter: blur(16px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.brand div {
+  display: grid;
+  gap: 2px;
+}
+
+.brand strong {
+  font-size: 15px;
+  letter-spacing: 0.13em;
+}
+
+.brand span {
+  color: #777;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.logoutButton {
+  min-height: 40px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #353535;
+  border-radius: 11px;
+  background: #171717;
+  color: #d4d4d4;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.logoutButton:hover:not(:disabled) {
+  border-color: #f59a3c;
+  color: #f59a3c;
+}
+
+.logoutButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.main {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 64px 0 80px;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.eyebrow,
+.nextSteps > span {
+  color: #f59a3c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.heading h1 {
+  margin: 9px 0 8px;
+  font-size: clamp(34px, 5vw, 54px);
+  letter-spacing: -0.045em;
+}
+
+.heading p {
+  margin: 0;
+  color: #919191;
+  font-size: 15px;
+}
+
+.statusBadge {
+  padding: 9px 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgb(34 197 94 / 30%);
+  border-radius: 999px;
+  background: rgb(34 197 94 / 8%);
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.statusBadge span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+.successCard {
+  margin-top: 38px;
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1px solid rgb(34 197 94 / 28%);
+  border-radius: 18px;
+  background: rgb(34 197 94 / 7%);
+}
+
+.successIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: rgb(34 197 94 / 12%);
+  color: #22c55e;
+}
+
+.successCard strong {
+  display: block;
+  margin: 2px 0 5px;
+  font-size: 15px;
+}
+
+.successCard p {
+  margin: 0;
+  color: #929292;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.informationGrid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.informationCard {
+  min-width: 0;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #292929;
+  border-radius: 18px;
+  background: #141414;
+}
+
+.cardIcon {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgb(245 154 60 / 10%);
+  color: #f59a3c;
+}
+
+.informationCard > span {
+  margin-bottom: 7px;
+  color: #777;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.informationCard > strong {
+  overflow: hidden;
+  color: #f2f2f2;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.informationCard > small {
+  margin-top: 6px;
+  overflow: hidden;
+  color: #777;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nextSteps {
+  margin-top: 24px;
+  padding: 34px;
+  border: 1px solid #292929;
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      135deg,
+      rgb(245 154 60 / 8%),
+      transparent 45%
+    ),
+    #141414;
+}
+
+.nextSteps h2 {
+  margin: 11px 0 9px;
+  font-size: 23px;
+}
+
+.nextSteps p {
+  max-width: 720px;
+  margin: 0;
+  color: #888;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 800px) {
+  .informationGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .header {
+    padding: 0 18px;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .logoutButton {
+    padding: 0 12px;
+  }
+
+  .main {
+    width: min(100% - 32px, 1180px);
+    padding-top: 42px;
+  }
+
+  .successCard {
+    align-items: flex-start;
+  }
+}
