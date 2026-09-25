@@ -36,6 +36,12 @@ enum StatusMembro {
   INATIVO
 }
 
+enum StatusAluno {
+  ATIVO
+  TRANCADO
+  CANCELADO
+}
+
 enum StatusLeadComercial {
   NOVO
   EM_CONTATO
@@ -97,11 +103,36 @@ model MembroAcademia {
   academia        Academia          @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   usuario         Usuario           @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
   convitesCriados ConviteAcademia[] @relation("ConvitesCriados")
+  perfilAluno     Aluno?            @relation("MembroAluno")
 
   @@unique([academiaId, usuarioId])
+  @@unique([academiaId, id])
   @@index([academiaId, papel, status])
   @@index([usuarioId, status])
   @@map("membros_academias")
+}
+
+model Aluno {
+  id             String      @id @default(uuid()) @db.Uuid
+  academiaId     String      @map("academia_id") @db.Uuid
+  membroId       String      @map("membro_id") @db.Uuid
+  matricula      String      @db.VarChar(30)
+  status         StatusAluno @default(ATIVO)
+  cpf            String?     @db.Char(11)
+  telefone       String?     @db.VarChar(20)
+  dataNascimento DateTime?   @map("data_nascimento") @db.Date
+  matriculadoEm  DateTime    @default(now()) @map("matriculado_em") @db.Timestamptz(3)
+  canceladoEm    DateTime?   @map("cancelado_em") @db.Timestamptz(3)
+  criadoEm       DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm   DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+    membro MembroAcademia @relation("MembroAluno", fields: [academiaId, membroId], references: [academiaId, id], onDelete: Restrict)
+
+  @@unique([academiaId, membroId])
+  @@unique([academiaId, matricula])
+  @@unique([academiaId, cpf])
+  @@index([academiaId, status, criadoEm])
+  @@map("alunos")
 }
 
 model ConviteAcademia {

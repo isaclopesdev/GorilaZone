@@ -8,6 +8,7 @@ import {
   tratarErro,
 } from './middlewares/error.middleware.js'
 import { authRouter } from './routes/auth.routes.js'
+import { alunosRouter } from './routes/alunos.routes.js'
 import { healthRouter } from './routes/health.routes.js'
 import { publicRouter } from './routes/public.routes.js'
 
@@ -36,6 +37,7 @@ app.get('/api', (_request, response) => {
 
 app.use('/api/health', healthRouter)
 app.use('/api/auth', authRouter)
+app.use('/api/alunos', alunosRouter)
 app.use('/api/public', publicRouter)
 
 app.use(rotaNaoEncontrada)
