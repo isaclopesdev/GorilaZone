@@ -6,10 +6,10 @@
   background:
     radial-gradient(
       circle at 50% 20%,
-      rgb(245 154 60 / 12%),
+      rgb(var(--gz-rgb-primary) / 12%),
       transparent 35%
     ),
-    #0b0b0b;
+    var(--gz-color-background);
 }
 
 .stateCard {
@@ -18,12 +18,12 @@
   display: flex;
   align-items: center;
   flex-direction: column;
-  border: 1px solid #292929;
+  border: 1px solid var(--gz-color-border);
   border-radius: 20px;
-  background: #141414;
-  color: #f7f4ee;
+  background: var(--gz-color-surface);
+  color: var(--gz-color-text-primary);
   text-align: center;
-  box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+  box-shadow: 0 24px 80px rgb(var(--gz-rgb-black) / 35%);
 }
 
 .stateCard img {
@@ -39,7 +39,7 @@
 }
 
 .stateCard span {
-  color: #929292;
+  color: var(--gz-color-text-secondary);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -50,8 +50,8 @@
   padding: 0 20px;
   border: 0;
   border-radius: 12px;
-  background: #f59a3c;
-  color: #0b0b0b;
+  background: var(--gz-color-primary);
+  color: var(--gz-color-text-on-primary);
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -62,8 +62,8 @@
   width: 30px;
   height: 30px;
   margin-bottom: 22px;
-  border: 3px solid rgb(245 154 60 / 18%);
-  border-top-color: #f59a3c;
+  border: 3px solid rgb(var(--gz-rgb-primary) / 18%);
+  border-top-color: var(--gz-color-primary);
   border-radius: 50%;
   animation: spin 750ms linear infinite;
 }

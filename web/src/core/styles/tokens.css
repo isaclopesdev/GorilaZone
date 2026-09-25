@@ -1,0 +1,48 @@
+:root {
+  color-scheme: dark;
+
+  /* Identidade principal GorilaZone */
+  --gz-color-primary: #f59a3c;
+  --gz-color-primary-dark: #db8e40;
+
+  /* Fundos */
+  --gz-color-background: #0b0b0b;
+  --gz-color-surface: #171717;
+  --gz-color-surface-elevated: #222222;
+  --gz-color-background-light: #f7f4ee;
+
+  /* Textos */
+  --gz-color-text-primary: #ede9e0;
+  --gz-color-text-secondary: #a3a3a3;
+  --gz-color-text-dark: #171717;
+  --gz-color-text-on-primary: #0b0b0b;
+  --gz-color-white: #ffffff;
+
+  /* Estados */
+  --gz-color-success: #16a34a;
+  --gz-color-danger: #dc2626;
+  --gz-color-danger-text: #fca5a5;
+  --gz-color-warning: #f59a3c;
+
+  /* Canais RGB para transparências */
+  --gz-rgb-primary: 245 154 60;
+  --gz-rgb-background: 11 11 11;
+  --gz-rgb-text-primary: 237 233 224;
+  --gz-rgb-success: 22 163 74;
+  --gz-rgb-danger: 220 38 38;
+  --gz-rgb-white: 255 255 255;
+  --gz-rgb-black: 0 0 0;
+
+  /* Elementos auxiliares da interface */
+  --gz-color-border: #353535;
+  --gz-color-divider: #2a2a2a;
+  --gz-color-muted: #77736d;
+
+  /* Transparências e efeitos */
+  --gz-color-overlay: rgba(11, 11, 11, 0.72);
+  --gz-color-shadow: rgba(0, 0, 0, 0.35);
+  --gz-color-focus-ring: rgba(245, 154, 60, 0.28);
+  --gz-color-primary-soft: rgba(245, 154, 60, 0.12);
+  --gz-color-success-soft: rgba(22, 163, 74, 0.12);
+  --gz-color-danger-soft: rgba(220, 38, 38, 0.12);
+}

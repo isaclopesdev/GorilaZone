@@ -2,15 +2,15 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(430px, 0.92fr);
-  background: #0b0b0b;
-  color: #f7f4ee;
+  background: var(--gz-color-background);
+  color: var(--gz-color-text-primary);
 }
 
 .hero {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: #111;
+  background: var(--gz-color-background);
 }
 
 .heroImage {
@@ -28,13 +28,13 @@
   background:
     linear-gradient(
       180deg,
-      rgb(0 0 0 / 72%) 0%,
-      rgb(0 0 0 / 20%) 35%,
-      rgb(0 0 0 / 86%) 100%
+      rgb(var(--gz-rgb-black) / 72%) 0%,
+      rgb(var(--gz-rgb-black) / 20%) 35%,
+      rgb(var(--gz-rgb-black) / 86%) 100%
     ),
     linear-gradient(
       90deg,
-      rgb(0 0 0 / 28%),
+      rgb(var(--gz-rgb-black) / 28%),
       transparent 60%
     );
 }
@@ -72,7 +72,7 @@
 
 .eyebrow,
 .formEyebrow {
-  color: #f59a3c;
+  color: var(--gz-color-primary);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -87,13 +87,13 @@
 }
 
 .heroMessage h1 strong {
-  color: #f59a3c;
+  color: var(--gz-color-primary);
 }
 
 .heroMessage p {
   max-width: 610px;
   margin: 0;
-  color: rgb(247 244 238 / 76%);
+  color: rgb(var(--gz-rgb-text-primary) / 76%);
   font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.65;
 }
@@ -107,10 +107,10 @@
 
 .featureList span {
   padding: 9px 13px;
-  border: 1px solid rgb(255 255 255 / 18%);
+  border: 1px solid rgb(var(--gz-rgb-white) / 18%);
   border-radius: 999px;
-  background: rgb(0 0 0 / 34%);
-  color: rgb(255 255 255 / 88%);
+  background: rgb(var(--gz-rgb-black) / 34%);
+  color: rgb(var(--gz-rgb-white) / 88%);
   font-size: 12px;
   font-weight: 700;
   backdrop-filter: blur(8px);
@@ -126,10 +126,10 @@
   background:
     radial-gradient(
       circle at 100% 0%,
-      rgb(245 154 60 / 12%),
+      rgb(var(--gz-rgb-primary) / 12%),
       transparent 34%
     ),
-    #0b0b0b;
+    var(--gz-color-background);
 }
 
 .mobileBrand {
@@ -146,8 +146,8 @@
 }
 
 .formHeader h2 {
-  margin: 10px 0 10px;
-  color: #fff;
+  margin: 10px 0;
+  color: var(--gz-color-white);
   font-size: clamp(30px, 3vw, 42px);
   line-height: 1.1;
   letter-spacing: -0.04em;
@@ -155,7 +155,7 @@
 
 .formHeader p {
   margin: 0;
-  color: #a3a3a3;
+  color: var(--gz-color-text-secondary);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -167,10 +167,10 @@
 
 .apiError {
   padding: 13px 15px;
-  border: 1px solid rgb(220 38 38 / 48%);
+  border: 1px solid rgb(var(--gz-rgb-danger) / 48%);
   border-radius: 12px;
-  background: rgb(220 38 38 / 10%);
-  color: #fca5a5;
+  background: rgb(var(--gz-rgb-danger) / 10%);
+  color: var(--gz-color-danger-text);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -181,7 +181,7 @@
 }
 
 .field label {
-  color: #ede9e0;
+  color: var(--gz-color-text-primary);
   font-size: 14px;
   font-weight: 700;
 }
@@ -197,7 +197,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #f59a3c;
+  color: var(--gz-color-primary);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -210,10 +210,10 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  border: 1px solid #353535;
+  border: 1px solid var(--gz-color-border);
   border-radius: 14px;
-  background: #171717;
-  color: #8f8f8f;
+  background: var(--gz-color-surface);
+  color: var(--gz-color-text-secondary);
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
@@ -221,14 +221,14 @@
 }
 
 .fieldControl:focus-within {
-  border-color: #f59a3c;
-  background: #1b1b1b;
-  box-shadow: 0 0 0 3px rgb(245 154 60 / 12%);
-  color: #f59a3c;
+  border-color: var(--gz-color-primary);
+  background: var(--gz-color-surface-elevated);
+  box-shadow: 0 0 0 3px rgb(var(--gz-rgb-primary) / 12%);
+  color: var(--gz-color-primary);
 }
 
 .fieldControlError {
-  border-color: #dc2626;
+  border-color: var(--gz-color-danger);
 }
 
 .fieldControl input {
@@ -237,13 +237,13 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #fff;
+  color: var(--gz-color-white);
   font: inherit;
   font-size: 15px;
 }
 
 .fieldControl input::placeholder {
-  color: #666;
+  color: var(--gz-color-muted);
 }
 
 .passwordButton {
@@ -256,17 +256,17 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #999;
+  color: var(--gz-color-text-secondary);
   cursor: pointer;
 }
 
 .passwordButton:hover {
-  background: rgb(255 255 255 / 6%);
-  color: #f59a3c;
+  background: rgb(var(--gz-rgb-white) / 6%);
+  color: var(--gz-color-primary);
 }
 
 .fieldError {
-  color: #f87171;
+  color: var(--gz-color-danger-text);
   font-size: 12px;
 }
 
@@ -279,13 +279,17 @@
   gap: 10px;
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, #f59a3c, #db8e40);
-  color: #0b0b0b;
+  background: linear-gradient(
+    135deg,
+    var(--gz-color-primary),
+    var(--gz-color-primary-dark)
+  );
+  color: var(--gz-color-background);
   font: inherit;
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 12px 32px rgb(245 154 60 / 16%);
+  box-shadow: 0 12px 32px rgb(var(--gz-rgb-primary) / 16%);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease,
@@ -294,7 +298,7 @@
 
 .submitButton:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 16px 38px rgb(245 154 60 / 25%);
+  box-shadow: 0 16px 38px rgb(var(--gz-rgb-primary) / 25%);
 }
 
 .submitButton:disabled {
@@ -305,8 +309,8 @@
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgb(11 11 11 / 30%);
-  border-top-color: #0b0b0b;
+  border: 2px solid rgb(var(--gz-rgb-background) / 30%);
+  border-top-color: var(--gz-color-background);
   border-radius: 50%;
   animation: spin 700ms linear infinite;
 }
@@ -317,8 +321,8 @@
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  border-top: 1px solid #272727;
-  color: #22c55e;
+  border-top: 1px solid var(--gz-color-divider);
+  color: var(--gz-color-success);
 }
 
 .security div {
@@ -327,19 +331,19 @@
 }
 
 .security strong {
-  color: #d8d8d8;
+  color: var(--gz-color-text-primary);
   font-size: 12px;
 }
 
 .security span {
-  color: #777;
+  color: var(--gz-color-muted);
   font-size: 11px;
   line-height: 1.4;
 }
 
 .footer {
   margin-top: 28px;
-  color: #5f5f5f;
+  color: var(--gz-color-muted);
   font-size: 11px;
   text-align: center;
 }
