@@ -29,11 +29,11 @@
   flex-direction: column;
   min-width: 0;
   height: 100vh;
-  border-right: 1px solid rgb(255 255 255 / 8%);
+  border-right: 1px solid rgb(var(--gz-rgb-white) / 8%);
   background:
     radial-gradient(
       circle at 20% 0%,
-      rgb(245 154 60 / 9%),
+      rgb(var(--gz-rgb-primary) / 9%),
       transparent 260px
     ),
     var(--sidebar);
@@ -45,7 +45,7 @@
   justify-content: space-between;
   min-height: 76px;
   padding: 0 22px;
-  border-bottom: 1px solid rgb(255 255 255 / 7%);
+  border-bottom: 1px solid rgb(var(--gz-rgb-white) / 7%);
 }
 
 .brand {
@@ -103,9 +103,9 @@
   align-items: center;
   margin: 18px 16px 8px;
   padding: 14px;
-  border: 1px solid rgb(245 154 60 / 18%);
+  border: 1px solid rgb(var(--gz-rgb-primary) / 18%);
   border-radius: 15px;
-  background: rgb(245 154 60 / 7%);
+  background: rgb(var(--gz-rgb-primary) / 7%);
 }
 
 .academyIcon {
@@ -116,7 +116,7 @@
   height: 42px;
   border-radius: 12px;
   color: var(--orange);
-  background: rgb(245 154 60 / 12%);
+  background: rgb(var(--gz-rgb-primary) / 12%);
 }
 
 .academyCard > div:last-child {
@@ -158,13 +158,13 @@
 
 .navigation::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: #363636;
+  background: var(--gz-color-border);
 }
 
 .navigationLabel {
   display: block;
   padding: 0 12px 10px;
-  color: #77736d;
+  color: var(--gz-color-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -200,13 +200,13 @@
 
 .navigationItem:hover {
   color: var(--text-primary);
-  background: rgb(255 255 255 / 4%);
+  background: rgb(var(--gz-rgb-white) / 4%);
 }
 
 .navigationItemActive {
-  border-color: rgb(245 154 60 / 20%);
+  border-color: rgb(var(--gz-rgb-primary) / 20%);
   color: var(--text-primary);
-  background: rgb(245 154 60 / 10%);
+  background: rgb(var(--gz-rgb-primary) / 10%);
 }
 
 .navigationItemActive svg {
@@ -214,15 +214,15 @@
 }
 
 .disabledNavigationItem {
-  color: #77736d;
+  color: var(--gz-color-muted);
   cursor: not-allowed;
 }
 
 .disabledNavigationItem small {
   padding: 3px 6px;
   border-radius: 999px;
-  color: #8c8882;
-  background: rgb(255 255 255 / 5%);
+  color: var(--gz-color-text-secondary);
+  background: rgb(var(--gz-rgb-white) / 5%);
   font-size: 9px;
   font-weight: 700;
   white-space: nowrap;
@@ -231,7 +231,7 @@
 .sidebarFooter {
   margin-top: auto;
   padding: 14px 16px 18px;
-  border-top: 1px solid rgb(255 255 255 / 7%);
+  border-top: 1px solid rgb(var(--gz-rgb-white) / 7%);
 }
 
 .logoutButton {
@@ -255,9 +255,9 @@
 }
 
 .logoutButton:hover:not(:disabled) {
-  border-color: rgb(220 38 38 / 20%);
-  color: #fca5a5;
-  background: rgb(220 38 38 / 8%);
+  border-color: rgb(var(--gz-rgb-danger) / 20%);
+  color: var(--gz-color-danger-text);
+  background: rgb(var(--gz-rgb-danger) / 8%);
 }
 
 .logoutButton:disabled {
@@ -278,8 +278,8 @@
   justify-content: space-between;
   min-height: 76px;
   padding: 0 28px;
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
-  background: rgb(11 11 11 / 88%);
+  border-bottom: 1px solid rgb(var(--gz-rgb-white) / 8%);
+  background: rgb(var(--gz-rgb-background) / 88%);
   backdrop-filter: blur(18px);
 }
 
@@ -353,10 +353,10 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid rgb(245 154 60 / 24%);
+  border: 1px solid rgb(var(--gz-rgb-primary) / 24%);
   border-radius: 12px;
   color: var(--orange);
-  background: rgb(245 154 60 / 10%);
+  background: rgb(var(--gz-rgb-primary) / 10%);
   font-size: 12px;
   font-weight: 850;
 }
@@ -387,7 +387,7 @@
   background:
     radial-gradient(
       circle at 95% 0%,
-      rgb(245 154 60 / 7%),
+      rgb(var(--gz-rgb-primary) / 7%),
       transparent 28rem
     ),
     var(--background);
@@ -398,7 +398,7 @@
 .logoutButton:focus-visible,
 .closeMenuButton:focus-visible,
 .openMenuButton:focus-visible {
-  outline: 3px solid rgb(245 154 60 / 35%);
+  outline: 3px solid rgb(var(--gz-rgb-primary) / 35%);
   outline-offset: 2px;
 }
 
@@ -412,7 +412,7 @@
     left: 0;
     width: min(304px, 88vw);
     transform: translateX(-102%);
-    box-shadow: 22px 0 60px rgb(0 0 0 / 48%);
+    box-shadow: 22px 0 60px rgb(var(--gz-rgb-black) / 48%);
     transition: transform 220ms ease;
   }
 
@@ -427,7 +427,7 @@
     display: block;
     border: 0;
     visibility: hidden;
-    background: rgb(0 0 0 / 58%);
+    background: rgb(var(--gz-rgb-black) / 58%);
     opacity: 0;
     cursor: pointer;
     transition:

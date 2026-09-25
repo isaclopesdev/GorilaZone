@@ -27,6 +27,7 @@
   /* Canais RGB para transparências */
   --gz-rgb-primary: 245 154 60;
   --gz-rgb-background: 11 11 11;
+  --gz-rgb-text-primary: 237 233 224;
   --gz-rgb-success: 22 163 74;
   --gz-rgb-danger: 220 38 38;
   --gz-rgb-white: 255 255 255;
@@ -44,4 +45,4 @@
   --gz-color-primary-soft: rgba(245, 154, 60, 0.12);
   --gz-color-success-soft: rgba(22, 163, 74, 0.12);
   --gz-color-danger-soft: rgba(220, 38, 38, 0.12);
-}   
+}
