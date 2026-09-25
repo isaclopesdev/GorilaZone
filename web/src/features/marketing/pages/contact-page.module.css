@@ -1,26 +1,26 @@
 .page {
-  --orange: #f59a3c;
-  --orange-dark: #db8e40;
-  --background: #0b0b0b;
-  --surface: #171717;
-  --surface-elevated: #222222;
-  --border: #353535;
-  --text-primary: #ede9e0;
-  --text-secondary: #b8b2a8;
-  --danger: #dc2626;
-  --success: #16a34a;
+  --orange: var(--gz-color-primary);
+  --orange-dark: var(--gz-color-primary-dark);
+  --background: var(--gz-color-background);
+  --surface: var(--gz-color-surface);
+  --surface-elevated: var(--gz-color-surface-elevated);
+  --border: var(--gz-color-border);
+  --text-primary: var(--gz-color-text-primary);
+  --text-secondary: var(--gz-color-text-secondary);
+  --danger: var(--gz-color-danger);
+  --success: var(--gz-color-success);
 
   min-height: 100vh;
   color: var(--text-primary);
   background:
     radial-gradient(
       circle at 12% 18%,
-      rgb(245 154 60 / 14%),
+      rgb(var(--gz-rgb-primary) / 14%),
       transparent 34rem
     ),
     radial-gradient(
       circle at 88% 85%,
-      rgb(219 142 64 / 8%),
+      rgb(var(--gz-rgb-primary) / 8%),
       transparent 28rem
     ),
     var(--background);
@@ -30,8 +30,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
-  background: rgb(11 11 11 / 88%);
+  border-bottom: 1px solid rgb(var(--gz-rgb-white) / 8%);
+  background: rgb(var(--gz-rgb-background) / 88%);
   backdrop-filter: blur(18px);
 }
 
@@ -132,9 +132,9 @@
   gap: 16px;
   align-items: flex-start;
   padding: 17px;
-  border: 1px solid rgb(255 255 255 / 8%);
+  border: 1px solid rgb(var(--gz-rgb-white) / 8%);
   border-radius: 16px;
-  background: rgb(23 23 23 / 68%);
+  background: var(--gz-color-surface);
 }
 
 .benefit > svg {
@@ -163,16 +163,16 @@
 
 .formCard,
 .successCard {
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid rgb(var(--gz-rgb-white) / 10%);
   border-radius: 24px;
   background:
     linear-gradient(
       145deg,
-      rgb(255 255 255 / 4%),
+      rgb(var(--gz-rgb-white) / 4%),
       transparent 42%
     ),
     var(--surface);
-  box-shadow: 0 28px 80px rgb(0 0 0 / 36%);
+  box-shadow: 0 28px 80px rgb(var(--gz-rgb-black) / 36%);
 }
 
 .formCard {
@@ -258,19 +258,19 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #77736d;
+  color: var(--gz-color-muted);
 }
 
 .field input:hover,
 .field textarea:hover {
-  border-color: #4b4b4b;
+  border-color: var(--gz-color-muted);
 }
 
 .field input:focus,
 .field textarea:focus {
   border-color: var(--orange);
-  background: #252525;
-  box-shadow: 0 0 0 3px rgb(245 154 60 / 14%);
+  background: var(--gz-color-surface-elevated);
+  box-shadow: 0 0 0 3px rgb(var(--gz-rgb-primary) / 14%);
 }
 
 .field input[aria-invalid='true'],
@@ -280,11 +280,11 @@
 
 .field input[aria-invalid='true']:focus,
 .field textarea[aria-invalid='true']:focus {
-  box-shadow: 0 0 0 3px rgb(220 38 38 / 14%);
+  box-shadow: 0 0 0 3px rgb(var(--gz-rgb-danger) / 14%);
 }
 
 .fieldError {
-  color: #fca5a5;
+  color: var(--gz-color-danger-text);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -315,10 +315,10 @@
 
 .submitError {
   padding: 13px 15px;
-  border: 1px solid rgb(220 38 38 / 45%);
+  border: 1px solid rgb(var(--gz-rgb-danger) / 45%);
   border-radius: 12px;
-  color: #fecaca;
-  background: rgb(220 38 38 / 10%);
+  color: var(--gz-color-danger-text);
+  background: rgb(var(--gz-rgb-danger) / 10%);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -331,7 +331,7 @@
   min-height: 52px;
   border: 0;
   border-radius: 13px;
-  color: #0b0b0b;
+  color: var(--gz-color-text-on-primary);
   background: linear-gradient(
     135deg,
     var(--orange),
@@ -342,7 +342,7 @@
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 12px 30px rgb(245 154 60 / 18%);
+  box-shadow: 0 12px 30px rgb(var(--gz-rgb-primary) / 18%);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease,
@@ -357,7 +357,7 @@
 .returnButton:hover {
   transform: translateY(-1px);
   filter: brightness(1.05);
-  box-shadow: 0 16px 34px rgb(245 154 60 / 24%);
+  box-shadow: 0 16px 34px rgb(var(--gz-rgb-primary) / 24%);
 }
 
 .submitButton:disabled {
@@ -369,7 +369,7 @@
 .returnButton:focus-visible,
 .backLink:focus-visible,
 .brand:focus-visible {
-  outline: 3px solid rgb(245 154 60 / 38%);
+  outline: 3px solid rgb(var(--gz-rgb-primary) / 38%);
   outline-offset: 3px;
 }
 
@@ -386,10 +386,10 @@
   width: 72px;
   height: 72px;
   margin-bottom: 24px;
-  border: 1px solid rgb(22 163 74 / 40%);
+  border: 1px solid rgb(var(--gz-rgb-success) / 40%);
   border-radius: 22px;
-  color: #4ade80;
-  background: rgb(22 163 74 / 12%);
+  color: var(--gz-color-success);
+  background: rgb(var(--gz-rgb-success) / 12%);
 }
 
 .successCard h2 {
