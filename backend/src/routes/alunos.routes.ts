@@ -4,6 +4,8 @@ import { autenticar } from '../middlewares/auth.middleware.js'
 import { autorizarPapeis } from '../middlewares/authorization.middleware.js'
 
 import {
+  atualizarStatusAlunoController,
+  buscarAlunoPorIdController,
   criarAlunoController,
   listarAlunosController,
 } from '../modules/alunos/alunos.controller.js'
@@ -30,4 +32,24 @@ alunosRouter.post(
     'RECEPCIONISTA',
   ),
   criarAlunoController,
+)
+
+alunosRouter.get(
+  '/:alunoId',
+  autorizarPapeis(
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+    'RECEPCIONISTA',
+  ),
+  buscarAlunoPorIdController,
+)
+
+alunosRouter.patch(
+  '/:alunoId/status',
+  autorizarPapeis(
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+    'RECEPCIONISTA',
+  ),
+  atualizarStatusAlunoController,
 )

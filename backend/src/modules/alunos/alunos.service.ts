@@ -4,6 +4,7 @@ import { AppError } from '../../lib/app-error.js'
 import { prisma } from '../../lib/prisma.js'
 
 import type {
+  AtualizarStatusAlunoInput,
   CriarAlunoInput,
   ListarAlunosQuery,
 } from './alunos.schema.js'
@@ -314,5 +315,82 @@ export async function listarAlunos(
       total,
       totalPaginas: Math.ceil(total / filtros.limite),
     },
+  }
+}
+
+export async function buscarAlunoPorId(
+  academiaId: string,
+  alunoId: string,
+) {
+  const aluno = await prisma.aluno.findFirst({
+    where: {
+      id: alunoId,
+      academiaId,
+    },
+    select: alunoDetalhadoSelect,
+  })
+
+  if (!aluno) {
+    throw new AppError(
+      'Aluno não encontrado.',
+      404,
+      'ALUNO_NAO_ENCONTRADO',
+    )
+  }
+
+  return aluno
+}
+
+export async function atualizarStatusAluno(
+  academiaId: string,
+  alunoId: string,
+  dados: AtualizarStatusAlunoInput,
+) {
+  try {
+    return await prisma.$transaction(async (transacao) => {
+      const aluno = await transacao.aluno.findFirst({
+        where: {
+          id: alunoId,
+          academiaId,
+        },
+        select: {
+          id: true,
+          canceladoEm: true,
+        },
+      })
+
+      if (!aluno) {
+        throw new AppError(
+          'Aluno não encontrado.',
+          404,
+          'ALUNO_NAO_ENCONTRADO',
+        )
+      }
+
+      return transacao.aluno.update({
+        where: {
+          id: alunoId,
+          academiaId,
+        },
+        data: {
+          status: dados.status,
+          canceladoEm:
+            dados.status === 'CANCELADO'
+              ? aluno.canceladoEm ?? new Date()
+              : null,
+        },
+        select: alunoDetalhadoSelect,
+      })
+    })
+  } catch (erro) {
+    if (possuiCodigoPrisma(erro, 'P2025')) {
+      throw new AppError(
+        'Aluno não encontrado.',
+        404,
+        'ALUNO_NAO_ENCONTRADO',
+      )
+    }
+
+    throw erro
   }
 }

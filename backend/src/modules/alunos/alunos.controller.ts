@@ -7,11 +7,15 @@ import type {
 import { AppError } from '../../lib/app-error.js'
 
 import {
+  alunoIdParamsSchema,
+  atualizarStatusAlunoSchema,
   criarAlunoSchema,
   listarAlunosQuerySchema,
 } from './alunos.schema.js'
 
 import {
+  atualizarStatusAluno,
+  buscarAlunoPorId,
   criarAluno,
   listarAlunos,
 } from './alunos.service.js'
@@ -149,6 +153,130 @@ export async function listarAlunosController(
           }),
         ),
         paginacao: resultado.paginacao,
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function buscarAlunoPorIdController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const resultadoValidacao =
+      alunoIdParamsSchema.safeParse(request.params)
+
+    if (!resultadoValidacao.success) {
+      const detalhes = resultadoValidacao.error.issues.map(
+        (erro) => ({
+          campo: erro.path.join('.'),
+          mensagem: erro.message,
+        }),
+      )
+
+      throw new AppError(
+        'O identificador do aluno é inválido.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const academiaId = obterAcademiaId(request)
+
+    const aluno = await buscarAlunoPorId(
+      academiaId,
+      resultadoValidacao.data.alunoId,
+    )
+
+    const { membro, ...dadosAluno } = aluno
+
+    response.status(200).json({
+      message: 'Aluno encontrado com sucesso.',
+      data: {
+        aluno: {
+          ...dadosAluno,
+          usuario: membro.usuario,
+          acesso: {
+            membroId: membro.id,
+            status: membro.status,
+          },
+        },
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function atualizarStatusAlunoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const paramsValidacao =
+      alunoIdParamsSchema.safeParse(request.params)
+
+    if (!paramsValidacao.success) {
+      const detalhes = paramsValidacao.error.issues.map(
+        (erro) => ({
+          campo: erro.path.join('.'),
+          mensagem: erro.message,
+        }),
+      )
+
+      throw new AppError(
+        'O identificador do aluno é inválido.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const bodyValidacao =
+      atualizarStatusAlunoSchema.safeParse(request.body)
+
+    if (!bodyValidacao.success) {
+      const detalhes = bodyValidacao.error.issues.map(
+        (erro) => ({
+          campo: erro.path.join('.'),
+          mensagem: erro.message,
+        }),
+      )
+
+      throw new AppError(
+        'Os dados de alteração de status são inválidos.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const academiaId = obterAcademiaId(request)
+
+    const aluno = await atualizarStatusAluno(
+      academiaId,
+      paramsValidacao.data.alunoId,
+      bodyValidacao.data,
+    )
+
+    const { membro, ...dadosAluno } = aluno
+
+    response.status(200).json({
+      message: 'Status do aluno atualizado com sucesso.',
+      data: {
+        aluno: {
+          ...dadosAluno,
+          usuario: membro.usuario,
+          acesso: {
+            membroId: membro.id,
+            status: membro.status,
+          },
+        },
       },
     })
   } catch (error) {
