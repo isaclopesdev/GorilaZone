@@ -7,6 +7,7 @@ import {
 
 import logoGorilaZone from '@/assets/logo_gorilazone.png'
 import { useAuth } from '@/features/auth/context/auth.context'
+import { AlunosPage } from '@/features/alunos/pages/alunos-page'
 import { LoginPage } from '@/features/auth/pages/login-page'
 import { DashboardPage } from '@/features/dashboard/pages/dashboard-page'
 import { ContactPage } from '@/features/marketing/pages/contact-page'
@@ -161,15 +162,20 @@ export function AppRoutes() {
         }
       >
         <Route
-          index
-          element={<Navigate to="dashboard" replace />}
-        />
+  path="dashboard"
+  element={<DashboardPage />}
+/>
+
+<Route
+  path="alunos"
+  element={<AlunosPage />}
+/>
+</Route>
 
         <Route
-          path="dashboard"
-          element={<DashboardPage />}
-        />
-      </Route>
+  path="alunos"
+  element={<AlunosPage />}
+/>
 
       <Route
         path="*"

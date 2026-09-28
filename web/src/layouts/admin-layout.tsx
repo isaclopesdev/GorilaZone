@@ -64,12 +64,16 @@ const itensMenu: ItemMenu[] = [
     disponivel: true,
   },
   {
-    nome: 'Alunos',
-    caminho: '/app/alunos',
-    icone: UsersRound,
-    papeis: papeisGestao,
-    disponivel: false,
-  },
+  nome: 'Alunos',
+  caminho: '/app/alunos',
+  icone: UsersRound,
+  papeis: [
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+    'RECEPCIONISTA',
+  ],
+  disponivel: true,
+},
   {
     nome: 'Equipe',
     caminho: '/app/equipe',

@@ -1,0 +1,80 @@
+import { api } from '@/core/http/api'
+import { normalizarErroApi } from '@/core/http/api-error'
+import type { RespostaApi } from '@/features/auth/types/auth.types'
+
+import type {
+  CriarAlunoDados,
+  DadosCriacaoAluno,
+  DadosListagemAlunos,
+  ListarAlunosFiltros,
+} from '../types/aluno.types'
+
+export async function listarAlunos(
+  filtros: ListarAlunosFiltros = {},
+): Promise<DadosListagemAlunos> {
+  try {
+    const response = await api.get<
+      RespostaApi<DadosListagemAlunos>
+    >('/alunos', {
+      params: {
+        pagina: filtros.pagina ?? 1,
+        limite: filtros.limite ?? 20,
+        ...(filtros.busca?.trim()
+          ? {
+              busca: filtros.busca.trim(),
+            }
+          : {}),
+        ...(filtros.status
+          ? {
+              status: filtros.status,
+            }
+          : {}),
+      },
+    })
+
+    return response.data.data
+  } catch (error) {
+    throw normalizarErroApi(error)
+  }
+}
+
+export async function criarAluno(
+  dados: CriarAlunoDados,
+): Promise<DadosCriacaoAluno> {
+  try {
+    const response = await api.post<
+      RespostaApi<DadosCriacaoAluno>
+    >('/alunos', {
+      nome: dados.nome.trim(),
+      email: dados.email.trim().toLowerCase(),
+
+      ...(dados.matricula?.trim()
+        ? {
+            matricula: dados.matricula.trim(),
+          }
+        : {}),
+
+      ...(dados.cpf?.trim()
+        ? {
+            cpf: dados.cpf.trim(),
+          }
+        : {}),
+
+      ...(dados.telefone?.trim()
+        ? {
+            telefone: dados.telefone.trim(),
+          }
+        : {}),
+
+      ...(dados.dataNascimento?.trim()
+        ? {
+            dataNascimento: dados.dataNascimento.trim(),
+          }
+        : {}),
+    })
+
+    return response.data.data
+  } catch (error) {
+    throw normalizarErroApi(error)
+  }
+}
