@@ -156,9 +156,37 @@ export const listarAlunosQuerySchema = z
       .optional(),
   })
   .strict()
+
+  export const alunoIdParamsSchema = z
+  .object({
+    alunoId: z
+      .string()
+      .uuid('O identificador do aluno é inválido.'),
+  })
+  .strict()
+
+export const atualizarStatusAlunoSchema = z
+  .object({
+    status: z.enum(
+      ['ATIVO', 'TRANCADO', 'CANCELADO'],
+      {
+        message:
+          'O status deve ser ATIVO, TRANCADO ou CANCELADO.',
+      },
+    ),
+  })
+  .strict()
   
 export type CriarAlunoInput = z.infer<typeof criarAlunoSchema>
 
 export type ListarAlunosQuery = z.infer<
   typeof listarAlunosQuerySchema
+>
+
+export type AlunoIdParams = z.infer<
+  typeof alunoIdParamsSchema
+>
+
+export type AtualizarStatusAlunoInput = z.infer<
+  typeof atualizarStatusAlunoSchema
 >
