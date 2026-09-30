@@ -13,6 +13,7 @@ import {
   buscarAlunoPorId,
 } from '../services/alunos.service'
 import type { StatusAluno } from '../types/aluno.types'
+import { AlunoEditarDados } from './aluno-editar-dados'
 
 import styles from '../pages/alunos-page.module.css'
 
@@ -175,6 +176,11 @@ export function AlunoDetalhesModal({
               </div>
             )}
           </dl>
+
+                    <AlunoEditarDados
+            key={`dados-${aluno.id}`}
+            aluno={aluno}
+          />
 
           <FormularioStatusAluno
             key={aluno.id}

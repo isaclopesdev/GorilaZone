@@ -4,6 +4,7 @@ import { AppError } from '../../lib/app-error.js'
 import { prisma } from '../../lib/prisma.js'
 
 import type {
+  AtualizarDadosAlunoInput,
   AtualizarStatusAlunoInput,
   CriarAlunoInput,
   ListarAlunosQuery,
@@ -388,6 +389,53 @@ export async function atualizarStatusAluno(
         'Aluno não encontrado.',
         404,
         'ALUNO_NAO_ENCONTRADO',
+      )
+    }
+
+    throw erro
+  }
+}
+
+export async function atualizarDadosAluno(
+  academiaId: string,
+  alunoId: string,
+  dados: AtualizarDadosAlunoInput,
+) {
+  try {
+    return await prisma.aluno.update({
+      where: {
+        id: alunoId,
+        academiaId,
+      },
+      data: {
+        ...(dados.cpf !== undefined
+          ? { cpf: dados.cpf }
+          : {}),
+
+        ...(dados.telefone !== undefined
+          ? { telefone: dados.telefone }
+          : {}),
+
+        ...(dados.dataNascimento !== undefined
+          ? { dataNascimento: dados.dataNascimento }
+          : {}),
+      },
+      select: alunoDetalhadoSelect,
+    })
+  } catch (erro) {
+    if (possuiCodigoPrisma(erro, 'P2025')) {
+      throw new AppError(
+        'Aluno não encontrado.',
+        404,
+        'ALUNO_NAO_ENCONTRADO',
+      )
+    }
+
+    if (possuiCodigoPrisma(erro, 'P2002')) {
+      throw new AppError(
+        'Já existe um aluno com este CPF na academia.',
+        409,
+        'CPF_JA_CADASTRADO',
       )
     }
 

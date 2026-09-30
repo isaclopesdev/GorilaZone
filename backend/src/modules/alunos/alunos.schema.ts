@@ -190,3 +190,27 @@ export type AlunoIdParams = z.infer<
 export type AtualizarStatusAlunoInput = z.infer<
   typeof atualizarStatusAlunoSchema
 >
+
+export const atualizarDadosAlunoSchema = z
+  .object({
+    cpf: cpfSchema.nullable().optional(),
+    telefone: telefoneSchema.nullable().optional(),
+    dataNascimento: dataNascimentoSchema
+      .nullable()
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (dados) =>
+      Object.values(dados).some(
+        (valor) => valor !== undefined,
+      ),
+    {
+      message:
+        'Informe pelo menos um campo para atualizar.',
+    },
+  )
+
+export type AtualizarDadosAlunoInput = z.infer<
+  typeof atualizarDadosAlunoSchema
+>

@@ -8,12 +8,14 @@ import { AppError } from '../../lib/app-error.js'
 
 import {
   alunoIdParamsSchema,
+  atualizarDadosAlunoSchema,
   atualizarStatusAlunoSchema,
   criarAlunoSchema,
   listarAlunosQuerySchema,
 } from './alunos.schema.js'
 
 import {
+  atualizarDadosAluno,
   atualizarStatusAluno,
   buscarAlunoPorId,
   criarAluno,
@@ -268,6 +270,78 @@ export async function atualizarStatusAlunoController(
 
     response.status(200).json({
       message: 'Status do aluno atualizado com sucesso.',
+      data: {
+        aluno: {
+          ...dadosAluno,
+          usuario: membro.usuario,
+          acesso: {
+            membroId: membro.id,
+            status: membro.status,
+          },
+        },
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function atualizarDadosAlunoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const paramsValidacao =
+      alunoIdParamsSchema.safeParse(request.params)
+
+    if (!paramsValidacao.success) {
+      const detalhes = paramsValidacao.error.issues.map(
+        (erro) => ({
+          campo: erro.path.join('.'),
+          mensagem: erro.message,
+        }),
+      )
+
+      throw new AppError(
+        'O identificador do aluno é inválido.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const bodyValidacao =
+      atualizarDadosAlunoSchema.safeParse(request.body)
+
+    if (!bodyValidacao.success) {
+      const detalhes = bodyValidacao.error.issues.map(
+        (erro) => ({
+          campo: erro.path.join('.'),
+          mensagem: erro.message,
+        }),
+      )
+
+      throw new AppError(
+        'Os dados de edição do aluno são inválidos.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const academiaId = obterAcademiaId(request)
+
+    const aluno = await atualizarDadosAluno(
+      academiaId,
+      paramsValidacao.data.alunoId,
+      bodyValidacao.data,
+    )
+
+    const { membro, ...dadosAluno } = aluno
+
+    response.status(200).json({
+      message: 'Dados do aluno atualizados com sucesso.',
       data: {
         aluno: {
           ...dadosAluno,

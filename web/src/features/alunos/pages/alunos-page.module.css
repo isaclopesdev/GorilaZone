@@ -848,3 +848,34 @@
   color: var(--gz-color-success);
   font-size: 12px;
 }
+
+.editSection {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gz-color-border);
+}
+
+.editSection > button {
+  justify-self: start;
+}
+
+.editTitle {
+  margin: 0;
+  color: var(--gz-color-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.editHint {
+  margin: 7px 0 0;
+  color: var(--gz-color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.editSection input:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

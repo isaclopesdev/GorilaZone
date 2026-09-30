@@ -4,6 +4,7 @@ import { autenticar } from '../middlewares/auth.middleware.js'
 import { autorizarPapeis } from '../middlewares/authorization.middleware.js'
 
 import {
+  atualizarDadosAlunoController,
   atualizarStatusAlunoController,
   buscarAlunoPorIdController,
   criarAlunoController,
@@ -52,4 +53,14 @@ alunosRouter.patch(
     'RECEPCIONISTA',
   ),
   atualizarStatusAlunoController,
+)
+
+alunosRouter.patch(
+  '/:alunoId',
+  autorizarPapeis(
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+    'RECEPCIONISTA',
+  ),
+  atualizarDadosAlunoController,
 )

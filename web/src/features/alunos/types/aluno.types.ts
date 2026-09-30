@@ -86,3 +86,9 @@ export type DadosDetalhesAluno = {
 export type AtualizarStatusAlunoDados = {
   status: StatusAluno
 }
+
+export type AtualizarDadosAlunoDados = {
+  cpf?: string | null
+  telefone?: string | null
+  dataNascimento?: string | null
+}

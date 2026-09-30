@@ -3,6 +3,7 @@ import { normalizarErroApi } from '@/core/http/api-error'
 import type { RespostaApi } from '@/features/auth/types/auth.types'
 
 import type {
+  AtualizarDadosAlunoDados,
   AtualizarStatusAlunoDados,
   CriarAlunoDados,
   DadosCriacaoAluno,
@@ -105,6 +106,21 @@ export async function atualizarStatusAluno(
     >(`/alunos/${encodeURIComponent(alunoId)}/status`, {
       status: dados.status,
     })
+
+    return response.data.data
+  } catch (error) {
+    throw normalizarErroApi(error)
+  }
+}
+
+export async function atualizarDadosAluno(
+  alunoId: string,
+  dados: AtualizarDadosAlunoDados,
+): Promise<DadosDetalhesAluno> {
+  try {
+    const response = await api.patch<
+      RespostaApi<DadosDetalhesAluno>
+    >(`/alunos/${encodeURIComponent(alunoId)}`, dados)
 
     return response.data.data
   } catch (error) {
