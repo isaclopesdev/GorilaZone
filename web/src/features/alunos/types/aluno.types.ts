@@ -76,3 +76,13 @@ export type ListarAlunosFiltros = {
   busca?: string
   status?: StatusAluno
 }
+
+export type AlunoDetalhado = AlunoCriado
+
+export type DadosDetalhesAluno = {
+  aluno: AlunoDetalhado
+}
+
+export type AtualizarStatusAlunoDados = {
+  status: StatusAluno
+}

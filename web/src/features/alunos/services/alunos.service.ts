@@ -3,8 +3,10 @@ import { normalizarErroApi } from '@/core/http/api-error'
 import type { RespostaApi } from '@/features/auth/types/auth.types'
 
 import type {
+  AtualizarStatusAlunoDados,
   CriarAlunoDados,
   DadosCriacaoAluno,
+  DadosDetalhesAluno,
   DadosListagemAlunos,
   ListarAlunosFiltros,
 } from '../types/aluno.types'
@@ -71,6 +73,37 @@ export async function criarAluno(
             dataNascimento: dados.dataNascimento.trim(),
           }
         : {}),
+    })
+
+    return response.data.data
+  } catch (error) {
+    throw normalizarErroApi(error)
+  }
+}
+
+export async function buscarAlunoPorId(
+  alunoId: string,
+): Promise<DadosDetalhesAluno> {
+  try {
+    const response = await api.get<
+      RespostaApi<DadosDetalhesAluno>
+    >(`/alunos/${encodeURIComponent(alunoId)}`)
+
+    return response.data.data
+  } catch (error) {
+    throw normalizarErroApi(error)
+  }
+}
+
+export async function atualizarStatusAluno(
+  alunoId: string,
+  dados: AtualizarStatusAlunoDados,
+): Promise<DadosDetalhesAluno> {
+  try {
+    const response = await api.patch<
+      RespostaApi<DadosDetalhesAluno>
+    >(`/alunos/${encodeURIComponent(alunoId)}/status`, {
+      status: dados.status,
     })
 
     return response.data.data

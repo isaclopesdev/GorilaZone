@@ -38,6 +38,7 @@ import type {
 } from '../types/aluno.types'
 
 import styles from './alunos-page.module.css'
+import { AlunoDetalhesModal } from '../components/aluno-detalhes-modal'
 
 const limitePorPagina = 10
 
@@ -103,8 +104,10 @@ function obterIniciais(nome: string): string {
 
 function LinhaAluno({
   aluno,
+  onVerDetalhes,
 }: {
   aluno: AlunoListagem
+  onVerDetalhes: (alunoId: string) => void
 }) {
   return (
     <tr>
@@ -142,12 +145,25 @@ function LinhaAluno({
       </td>
 
       <td>{formatarData(aluno.matriculadoEm)}</td>
+            <td>
+        <button
+          type="button"
+          className={styles.cancelButton}
+          aria-label={`Ver detalhes de ${aluno.usuario.nome}`}
+          onClick={() => onVerDetalhes(aluno.id)}
+        >
+          Ver detalhes
+        </button>
+      </td>
     </tr>
   )
 }
 
 export function AlunosPage() {
   const queryClient = useQueryClient()
+  
+    const [alunoSelecionadoId, setAlunoSelecionadoId] =
+    useState<string | null>(null)
 
   const [pagina, setPagina] = useState(1)
   const [buscaDigitada, setBuscaDigitada] =
@@ -400,14 +416,16 @@ export function AlunosPage() {
                     <th>Nascimento</th>
                     <th>Status</th>
                     <th>Matriculado em</th>
+                    <th>Ações</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {alunos.map((aluno) => (
-                    <LinhaAluno
+                      <LinhaAluno
                       key={aluno.id}
                       aluno={aluno}
+                      onVerDetalhes={setAlunoSelecionadoId}
                     />
                   ))}
                 </tbody>
@@ -453,7 +471,15 @@ export function AlunosPage() {
           </>
         )}
       </section>
+      
 
+            {alunoSelecionadoId && (
+        <AlunoDetalhesModal
+          key={alunoSelecionadoId}
+          alunoId={alunoSelecionadoId}
+          onFechar={() => setAlunoSelecionadoId(null)}
+        />
+      )}
       {formularioAberto && (
         <div
           className={styles.modalBackdrop}
