@@ -17,7 +17,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Link,
   NavLink,
@@ -164,10 +164,6 @@ export function AdminLayout() {
   const [menuAberto, setMenuAberto] = useState(false)
   const [saindo, setSaindo] = useState(false)
 
-  useEffect(() => {
-    setMenuAberto(false)
-  }, [location.pathname])
-
   const papelAtual = sessao?.academiaAtual.papel
 
   const itensVisiveis = useMemo(() => {
@@ -229,10 +225,11 @@ export function AdminLayout() {
       >
         <div className={styles.sidebarHeader}>
           <Link
-            to="/app/dashboard"
-            className={styles.brand}
-            aria-label="Painel GorilaZone"
-          >
+  to="/app/dashboard"
+  className={styles.brand}
+  aria-label="Painel GorilaZone"
+  onClick={() => setMenuAberto(false)}
+>
             <img src={logoGorilaZone} alt="" />
 
             <div>
@@ -299,9 +296,12 @@ export function AdminLayout() {
 
               return (
                 <NavLink
-                  key={item.caminho}
-                  to={item.caminho}
-                  className={({ isActive }) =>
+  key={item.caminho}
+  to={item.caminho}
+  onClick={() =>
+    setMenuAberto(false)
+  }
+  className={({ isActive }) =>
                     `${styles.navigationItem} ${
                       isActive
                         ? styles.navigationItemActive

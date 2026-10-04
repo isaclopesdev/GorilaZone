@@ -4,7 +4,7 @@ import {
 } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 
-import { AuthProvider } from '@/features/auth/context/auth.context'
+import { AuthProvider } from '@/features/auth/context/auth.provider'
 import { AppRoutes } from '@/routes/app-routes'
 
 const queryClient = new QueryClient({
