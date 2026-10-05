@@ -104,6 +104,7 @@ model MembroAcademia {
   usuario         Usuario           @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
   convitesCriados ConviteAcademia[] @relation("ConvitesCriados")
   perfilAluno     Aluno?            @relation("MembroAluno")
+  perfilProfessor Professor? @relation("MembroProfessor")
 
   @@unique([academiaId, usuarioId])
   @@unique([academiaId, id])
@@ -133,6 +134,24 @@ model Aluno {
   @@unique([academiaId, cpf])
   @@index([academiaId, status, criadoEm])
   @@map("alunos")
+}
+
+model Professor {
+  id             String   @id @default(uuid()) @db.Uuid
+  academiaId     String   @map("academia_id") @db.Uuid
+  membroId       String   @map("membro_id") @db.Uuid
+  cref           String?  @db.VarChar(30)
+  especialidades String[] @default([])
+  observacoes    String?  @db.Text
+  criadoEm       DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm   DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  membro MembroAcademia @relation("MembroProfessor", fields: [academiaId, membroId], references: [academiaId, id], onDelete: Restrict)
+
+  @@unique([academiaId, membroId])
+  @@unique([academiaId, cref])
+  @@index([academiaId, criadoEm])
+  @@map("professores")
 }
 
 model ConviteAcademia {
