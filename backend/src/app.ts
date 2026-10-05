@@ -11,6 +11,7 @@ import { authRouter } from './routes/auth.routes.js'
 import { alunosRouter } from './routes/alunos.routes.js'
 import { healthRouter } from './routes/health.routes.js'
 import { publicRouter } from './routes/public.routes.js'
+import { equipeRouter } from './routes/equipe.routes.js'
 
 export const app = express()
 
@@ -38,6 +39,7 @@ app.get('/api', (_request, response) => {
 app.use('/api/health', healthRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/alunos', alunosRouter)
+app.use('/api/equipe', equipeRouter)
 app.use('/api/public', publicRouter)
 
 app.use(rotaNaoEncontrada)
