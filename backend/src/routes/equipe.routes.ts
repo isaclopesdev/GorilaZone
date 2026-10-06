@@ -2,7 +2,9 @@ import { Router } from 'express'
 
 import { autenticar } from '../middlewares/auth.middleware.js'
 import { autorizarPapeis } from '../middlewares/authorization.middleware.js'
+
 import {
+  criarConviteEquipeController,
   listarEquipeController,
 } from '../modules/equipe/equipe.controller.js'
 
@@ -17,4 +19,13 @@ equipeRouter.get(
     'ADMINISTRADOR',
   ),
   listarEquipeController,
+)
+
+equipeRouter.post(
+  '/convites',
+  autorizarPapeis(
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+  ),
+  criarConviteEquipeController,
 )

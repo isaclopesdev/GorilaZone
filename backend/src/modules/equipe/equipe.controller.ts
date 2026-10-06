@@ -4,13 +4,18 @@ import type {
   Response,
 } from 'express'
 
+import { env } from '../../config/env.js'
 import { AppError } from '../../lib/app-error.js'
 
 import {
+  aceitarConviteEquipeSchema,
+  criarConviteEquipeSchema,
   listarEquipeQuerySchema,
 } from './equipe.schema.js'
 
 import {
+  aceitarConviteEquipe,
+  criarConviteEquipe,
   listarEquipe,
 } from './equipe.service.js'
 
@@ -27,6 +32,38 @@ function obterAcademiaId(request: Request): string {
   }
 
   return academiaId
+}
+
+function obterContextoAutenticacao(
+  request: Request,
+): {
+  academiaId: string
+  membroId: string
+  papel: string
+} {
+  const autenticacao =
+    request.autenticacao
+
+  if (
+    !autenticacao?.academiaId ||
+    !autenticacao.membroId ||
+    !autenticacao.papel
+  ) {
+    throw new AppError(
+      'O contexto de autenticação não está disponível.',
+      401,
+      'CONTEXTO_AUTENTICACAO_AUSENTE',
+    )
+  }
+
+  return {
+    academiaId:
+      autenticacao.academiaId,
+    membroId:
+      autenticacao.membroId,
+    papel:
+      autenticacao.papel,
+  }
 }
 
 export async function listarEquipeController(
@@ -71,10 +108,11 @@ export async function listarEquipeController(
     const academiaId =
       obterAcademiaId(request)
 
-    const resultado = await listarEquipe(
-      academiaId,
-      resultadoValidacao.data,
-    )
+    const resultado =
+      await listarEquipe(
+        academiaId,
+        resultadoValidacao.data,
+      )
 
     response.status(200).json({
       message:
@@ -113,6 +151,196 @@ export async function listarEquipeController(
 
         paginacao:
           resultado.paginacao,
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function criarConviteEquipeController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const resultadoValidacao =
+      criarConviteEquipeSchema.safeParse(
+        request.body,
+      )
+
+    if (!resultadoValidacao.success) {
+      const detalhes =
+        resultadoValidacao.error.issues.map(
+          (erro) => {
+            const campo =
+              erro.path.join('.')
+
+            if (campo) {
+              return {
+                campo,
+                mensagem: erro.message,
+              }
+            }
+
+            return {
+              mensagem: erro.message,
+            }
+          },
+        )
+
+      throw new AppError(
+        'Os dados do convite são inválidos.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const autenticacao =
+      obterContextoAutenticacao(request)
+
+    const resultado =
+      await criarConviteEquipe(
+        {
+          academiaId:
+            autenticacao.academiaId,
+
+          criadoPorMembroId:
+            autenticacao.membroId,
+
+          papelSolicitante:
+            autenticacao.papel,
+        },
+        resultadoValidacao.data,
+      )
+
+    const {
+      perfilProfessor,
+      ...membro
+    } = resultado.membro
+
+    response.status(201).json({
+      message:
+        'Convite criado com sucesso.',
+
+      data: {
+        convite:
+          resultado.convite,
+
+        membro: {
+          ...membro,
+
+          professor:
+            perfilProfessor
+              ? {
+                  id:
+                    perfilProfessor.id,
+                  cref:
+                    perfilProfessor.cref,
+                  especialidades:
+                    perfilProfessor.especialidades,
+                  observacoes:
+                    perfilProfessor.observacoes,
+                }
+              : null,
+        },
+
+        ...(env.isProduction
+          ? {}
+          : {
+              desenvolvimento: {
+                tokenConvite:
+                  resultado.token,
+              },
+            }),
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function aceitarConviteEquipeController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const resultadoValidacao =
+      aceitarConviteEquipeSchema.safeParse(
+        request.body,
+      )
+
+    if (!resultadoValidacao.success) {
+      const detalhes =
+        resultadoValidacao.error.issues.map(
+          (erro) => {
+            const campo =
+              erro.path.join('.')
+
+            if (campo) {
+              return {
+                campo,
+                mensagem: erro.message,
+              }
+            }
+
+            return {
+              mensagem: erro.message,
+            }
+          },
+        )
+
+      throw new AppError(
+        'Os dados para aceitar o convite são inválidos.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const resultado =
+      await aceitarConviteEquipe(
+        resultadoValidacao.data,
+      )
+
+    const {
+      perfilProfessor,
+      ...membro
+    } = resultado.membro
+
+    response.status(200).json({
+      message:
+        'Convite aceito com sucesso.',
+
+      data: {
+        convite:
+          resultado.convite,
+
+        academia:
+          resultado.academia,
+
+        usuario:
+          resultado.usuario,
+
+        membro: {
+          ...membro,
+
+          professor:
+            perfilProfessor
+              ? {
+                  id:
+                    perfilProfessor.id,
+                  cref:
+                    perfilProfessor.cref,
+                  especialidades:
+                    perfilProfessor.especialidades,
+                  observacoes:
+                    perfilProfessor.observacoes,
+                }
+              : null,
+        },
       },
     })
   } catch (error) {
