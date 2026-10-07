@@ -242,6 +242,16 @@ export const aceitarConviteEquipeSchema = z
   })
   .strict()
 
+export const membroEquipeIdParamsSchema = z
+  .object({
+    membroId: z
+      .string()
+      .uuid(
+        'O identificador do membro da equipe é inválido.',
+      ),
+  })
+  .strict()
+
 export type ListarEquipeQuery = z.infer<
   typeof listarEquipeQuerySchema
 >
@@ -252,4 +262,8 @@ export type CriarConviteEquipeInput = z.infer<
 
 export type AceitarConviteEquipeInput = z.infer<
   typeof aceitarConviteEquipeSchema
+>
+
+export type MembroEquipeIdParams = z.infer<
+  typeof membroEquipeIdParamsSchema
 >

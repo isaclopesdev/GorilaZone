@@ -4,6 +4,7 @@ import { autenticar } from '../middlewares/auth.middleware.js'
 import { autorizarPapeis } from '../middlewares/authorization.middleware.js'
 
 import {
+  buscarMembroEquipePorIdController,
   criarConviteEquipeController,
   listarEquipeController,
 } from '../modules/equipe/equipe.controller.js'
@@ -28,4 +29,13 @@ equipeRouter.post(
     'ADMINISTRADOR',
   ),
   criarConviteEquipeController,
+)
+
+equipeRouter.get(
+  '/:membroId',
+  autorizarPapeis(
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+  ),
+  buscarMembroEquipePorIdController,
 )
