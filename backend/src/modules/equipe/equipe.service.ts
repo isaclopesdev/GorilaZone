@@ -49,6 +49,40 @@ const membroEquipeListagemSelect = {
   },
 } as const
 
+const membroEquipeDetalhadoSelect = {
+  id: true,
+  papel: true,
+  status: true,
+  entrouEm: true,
+  criadoEm: true,
+  atualizadoEm: true,
+  desativadoEm: true,
+
+  usuario: {
+    select: {
+      id: true,
+      nome: true,
+      email: true,
+      status: true,
+      emailVerificadoEm: true,
+      ultimoLoginEm: true,
+      criadoEm: true,
+      atualizadoEm: true,
+    },
+  },
+
+  perfilProfessor: {
+    select: {
+      id: true,
+      cref: true,
+      especialidades: true,
+      observacoes: true,
+      criadoEm: true,
+      atualizadoEm: true,
+    },
+  },
+} as const
+
 const membroEquipeConviteSelect = {
   id: true,
   papel: true,
@@ -203,6 +237,35 @@ export async function listarEquipe(
       ),
     },
   }
+}
+
+export async function buscarMembroEquipePorId(
+  academiaId: string,
+  membroId: string,
+) {
+  const membro =
+    await prisma.membroAcademia.findFirst({
+      where: {
+        id: membroId,
+        academiaId,
+
+        papel: {
+          not: 'ALUNO',
+        },
+      },
+
+      select: membroEquipeDetalhadoSelect,
+    })
+
+  if (!membro) {
+    throw new AppError(
+      'Membro da equipe não encontrado.',
+      404,
+      'MEMBRO_EQUIPE_NAO_ENCONTRADO',
+    )
+  }
+
+  return membro
 }
 
 type ContextoCriacaoConvite = {

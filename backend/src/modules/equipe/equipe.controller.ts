@@ -11,10 +11,12 @@ import {
   aceitarConviteEquipeSchema,
   criarConviteEquipeSchema,
   listarEquipeQuerySchema,
+  membroEquipeIdParamsSchema,
 } from './equipe.schema.js'
 
 import {
   aceitarConviteEquipe,
+  buscarMembroEquipePorId,
   criarConviteEquipe,
   listarEquipe,
 } from './equipe.service.js'
@@ -151,6 +153,84 @@ export async function listarEquipeController(
 
         paginacao:
           resultado.paginacao,
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function buscarMembroEquipePorIdController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const resultadoValidacao =
+      membroEquipeIdParamsSchema.safeParse(
+        request.params,
+      )
+
+    if (!resultadoValidacao.success) {
+      const detalhes =
+        resultadoValidacao.error.issues.map(
+          (erro) => ({
+            campo: erro.path.join('.'),
+            mensagem: erro.message,
+          }),
+        )
+
+      throw new AppError(
+        'O identificador do membro da equipe é inválido.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const academiaId =
+      obterAcademiaId(request)
+
+    const membro =
+      await buscarMembroEquipePorId(
+        academiaId,
+        resultadoValidacao.data.membroId,
+      )
+
+    const {
+      usuario,
+      perfilProfessor,
+      ...dadosMembro
+    } = membro
+
+    response.status(200).json({
+      message:
+        'Membro da equipe encontrado com sucesso.',
+
+      data: {
+        membro: {
+          ...dadosMembro,
+
+          usuario,
+
+          professor:
+            perfilProfessor
+              ? {
+                  id:
+                    perfilProfessor.id,
+                  cref:
+                    perfilProfessor.cref,
+                  especialidades:
+                    perfilProfessor.especialidades,
+                  observacoes:
+                    perfilProfessor.observacoes,
+                  criadoEm:
+                    perfilProfessor.criadoEm,
+                  atualizadoEm:
+                    perfilProfessor.atualizadoEm,
+                }
+              : null,
+        },
       },
     })
   } catch (error) {
