@@ -242,6 +242,135 @@ export const aceitarConviteEquipeSchema = z
   })
   .strict()
 
+function normalizarCampoEditavelNullable(
+  valor: unknown,
+): unknown {
+  if (valor === undefined) {
+    return undefined
+  }
+
+  if (valor === null) {
+    return null
+  }
+
+  if (
+    typeof valor === 'string' &&
+    valor.trim() === ''
+  ) {
+    return null
+  }
+
+  return valor
+}
+
+const crefEdicaoSchema = z.preprocess(
+  normalizarCampoEditavelNullable,
+  z
+    .string()
+    .trim()
+    .min(
+      3,
+      'O CREF deve possuir pelo menos 3 caracteres.',
+    )
+    .max(
+      30,
+      'O CREF deve possuir no máximo 30 caracteres.',
+    )
+    .transform((valor) =>
+      valor.toUpperCase(),
+    )
+    .nullable()
+    .optional(),
+)
+
+const observacoesProfessorEdicaoSchema =
+  z.preprocess(
+    normalizarCampoEditavelNullable,
+    z
+      .string()
+      .trim()
+      .max(
+        1000,
+        'As observações devem possuir no máximo 1000 caracteres.',
+      )
+      .nullable()
+      .optional(),
+  )
+
+const professorEdicaoSchema = z
+  .object({
+    cref:
+      crefEdicaoSchema,
+
+    especialidades: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(
+            2,
+            'Cada especialidade deve possuir pelo menos 2 caracteres.',
+          )
+          .max(
+            80,
+            'Cada especialidade deve possuir no máximo 80 caracteres.',
+          ),
+      )
+      .max(
+        10,
+        'Informe no máximo 10 especialidades.',
+      )
+      .transform((especialidades) =>
+        Array.from(
+          new Set(especialidades),
+        ),
+      )
+      .optional(),
+
+    observacoes:
+      observacoesProfessorEdicaoSchema,
+  })
+  .strict()
+  .refine(
+    (dados) =>
+      Object.values(dados).some(
+        (valor) => valor !== undefined,
+      ),
+    {
+      message:
+        'Informe pelo menos um dado do professor para atualizar.',
+    },
+  )
+
+export const atualizarMembroEquipeSchema = z
+  .object({
+    nome: z
+      .string()
+      .trim()
+      .min(
+        2,
+        'O nome deve possuir pelo menos 2 caracteres.',
+      )
+      .max(
+        160,
+        'O nome deve possuir no máximo 160 caracteres.',
+      )
+      .optional(),
+
+    professor:
+      professorEdicaoSchema.optional(),
+  })
+  .strict()
+  .refine(
+    (dados) =>
+      dados.nome !== undefined ||
+      dados.professor !== undefined,
+    {
+      message:
+        'Informe pelo menos um campo para atualizar.',
+    },
+  )
+
 export const membroEquipeIdParamsSchema = z
   .object({
     membroId: z
@@ -267,3 +396,8 @@ export type AceitarConviteEquipeInput = z.infer<
 export type MembroEquipeIdParams = z.infer<
   typeof membroEquipeIdParamsSchema
 >
+
+export type AtualizarMembroEquipeInput =
+  z.infer<
+    typeof atualizarMembroEquipeSchema
+  >
