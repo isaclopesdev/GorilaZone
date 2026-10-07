@@ -11,6 +11,7 @@ import {
 
 import type {
   AceitarConviteEquipeInput,
+  AtualizarMembroEquipeInput,
   CriarConviteEquipeInput,
   ListarEquipeQuery,
 } from './equipe.schema.js'
@@ -935,4 +936,258 @@ export async function aceitarConviteEquipe(
       }
     },
   )
+}
+
+type ContextoEdicaoMembroEquipe = {
+  academiaId: string
+  membroSolicitanteId: string
+  papelSolicitante: string
+}
+
+export async function atualizarMembroEquipe(
+  contexto: ContextoEdicaoMembroEquipe,
+  membroId: string,
+  dados: AtualizarMembroEquipeInput,
+) {
+  if (
+    contexto.papelSolicitante !== 'PROPRIETARIO' &&
+    contexto.papelSolicitante !== 'ADMINISTRADOR'
+  ) {
+    throw new AppError(
+      'Você não possui permissão para editar membros da equipe.',
+      403,
+      'PERMISSAO_NEGADA',
+    )
+  }
+
+  const membroAtual =
+    await prisma.membroAcademia.findFirst({
+      where: {
+        id: membroId,
+        academiaId: contexto.academiaId,
+
+        papel: {
+          not: 'ALUNO',
+        },
+      },
+
+      select: {
+        id: true,
+        usuarioId: true,
+        papel: true,
+        status: true,
+
+        perfilProfessor: {
+          select: {
+            id: true,
+          },
+        },
+      },
+    })
+
+  if (!membroAtual) {
+    throw new AppError(
+      'Membro da equipe não encontrado.',
+      404,
+      'MEMBRO_EQUIPE_NAO_ENCONTRADO',
+    )
+  }
+
+  if (
+    contexto.papelSolicitante === 'ADMINISTRADOR'
+  ) {
+    if (
+      membroAtual.papel === 'PROPRIETARIO'
+    ) {
+      throw new AppError(
+        'Administradores não podem editar o proprietário da academia.',
+        403,
+        'PERMISSAO_EDITAR_PROPRIETARIO_NEGADA',
+      )
+    }
+
+    if (
+      membroAtual.papel === 'ADMINISTRADOR' &&
+      membroAtual.id !==
+        contexto.membroSolicitanteId
+    ) {
+      throw new AppError(
+        'Administradores não podem editar outros administradores.',
+        403,
+        'PERMISSAO_EDITAR_ADMINISTRADOR_NEGADA',
+      )
+    }
+  }
+
+  if (
+    dados.professor &&
+    membroAtual.papel !== 'PROFESSOR'
+  ) {
+    throw new AppError(
+      'Dados profissionais só podem ser alterados para membros com papel de professor.',
+      422,
+      'DADOS_PROFESSOR_NAO_PERMITIDOS',
+    )
+  }
+
+  const cref =
+    dados.professor?.cref
+
+  if (
+    dados.professor &&
+    cref !== undefined &&
+    cref !== null
+  ) {
+    const professorComMesmoCref =
+      await prisma.professor.findFirst({
+        where: {
+          academiaId:
+            contexto.academiaId,
+
+          cref,
+
+          membroId: {
+            not: membroAtual.id,
+          },
+        },
+
+        select: {
+          id: true,
+        },
+      })
+
+    if (professorComMesmoCref) {
+      throw new AppError(
+        'Já existe um professor com este CREF na academia.',
+        409,
+        'CREF_JA_CADASTRADO',
+      )
+    }
+  }
+
+  try {
+    return await prisma.$transaction(
+      async (transacao) => {
+        if (dados.nome !== undefined) {
+          await transacao.usuario.update({
+            where: {
+              id: membroAtual.usuarioId,
+            },
+
+            data: {
+              nome: dados.nome,
+            },
+          })
+        }
+
+        if (
+          membroAtual.papel === 'PROFESSOR' &&
+          dados.professor
+        ) {
+          await transacao.professor.upsert({
+            where: {
+              academiaId_membroId: {
+                academiaId:
+                  contexto.academiaId,
+                membroId:
+                  membroAtual.id,
+              },
+            },
+
+            create: {
+              academiaId:
+                contexto.academiaId,
+
+              membroId:
+                membroAtual.id,
+
+              cref:
+                dados.professor.cref ??
+                null,
+
+              especialidades:
+                dados.professor
+                  .especialidades ??
+                [],
+
+              observacoes:
+                dados.professor
+                  .observacoes ??
+                null,
+            },
+
+            update: {
+              ...(dados.professor.cref !==
+              undefined
+                ? {
+                    cref:
+                      dados.professor.cref,
+                  }
+                : {}),
+
+              ...(dados.professor
+                .especialidades !==
+              undefined
+                ? {
+                    especialidades:
+                      dados.professor
+                        .especialidades,
+                  }
+                : {}),
+
+              ...(dados.professor
+                .observacoes !== undefined
+                ? {
+                    observacoes:
+                      dados.professor
+                        .observacoes,
+                  }
+                : {}),
+            },
+          })
+        }
+
+        const membroAtualizado =
+          await transacao.membroAcademia.findFirst({
+            where: {
+              id: membroAtual.id,
+              academiaId:
+                contexto.academiaId,
+            },
+
+            select:
+              membroEquipeDetalhadoSelect,
+          })
+
+        if (!membroAtualizado) {
+          throw new AppError(
+            'Membro da equipe não encontrado após a atualização.',
+            404,
+            'MEMBRO_EQUIPE_NAO_ENCONTRADO',
+          )
+        }
+
+        return membroAtualizado
+      },
+    )
+  } catch (erro) {
+    if (erro instanceof AppError) {
+      throw erro
+    }
+
+    if (
+      possuiCodigoPrisma(
+        erro,
+        'P2002',
+      )
+    ) {
+      throw new AppError(
+        'Já existe um cadastro utilizando estes dados.',
+        409,
+        'CADASTRO_DUPLICADO',
+      )
+    }
+
+    throw erro
+  }
 }
