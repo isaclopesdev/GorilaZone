@@ -10,6 +10,7 @@ import { AppError } from '../../lib/app-error.js'
 import {
   aceitarConviteEquipeSchema,
   atualizarMembroEquipeSchema,
+  atualizarStatusMembroEquipeSchema,
   criarConviteEquipeSchema,
   listarEquipeQuerySchema,
   membroEquipeIdParamsSchema,
@@ -18,6 +19,7 @@ import {
 import {
   aceitarConviteEquipe,
   atualizarMembroEquipe,
+  atualizarStatusMembroEquipe,
   buscarMembroEquipePorId,
   criarConviteEquipe,
   listarEquipe,
@@ -330,6 +332,128 @@ export async function atualizarMembroEquipeController(
     response.status(200).json({
       message:
         'Membro da equipe atualizado com sucesso.',
+
+      data: {
+        membro: {
+          ...dadosMembro,
+
+          usuario,
+
+          professor:
+            perfilProfessor
+              ? {
+                  id:
+                    perfilProfessor.id,
+                  cref:
+                    perfilProfessor.cref,
+                  especialidades:
+                    perfilProfessor.especialidades,
+                  observacoes:
+                    perfilProfessor.observacoes,
+                  criadoEm:
+                    perfilProfessor.criadoEm,
+                  atualizadoEm:
+                    perfilProfessor.atualizadoEm,
+                }
+              : null,
+        },
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function atualizarStatusMembroEquipeController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const paramsValidacao =
+      membroEquipeIdParamsSchema.safeParse(
+        request.params,
+      )
+
+    if (!paramsValidacao.success) {
+      const detalhes =
+        paramsValidacao.error.issues.map(
+          (erro) => ({
+            campo: erro.path.join('.'),
+            mensagem: erro.message,
+          }),
+        )
+
+      throw new AppError(
+        'O identificador do membro da equipe é inválido.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const bodyValidacao =
+      atualizarStatusMembroEquipeSchema.safeParse(
+        request.body,
+      )
+
+    if (!bodyValidacao.success) {
+      const detalhes =
+        bodyValidacao.error.issues.map(
+          (erro) => {
+            const campo =
+              erro.path.join('.')
+
+            if (campo) {
+              return {
+                campo,
+                mensagem: erro.message,
+              }
+            }
+
+            return {
+              mensagem: erro.message,
+            }
+          },
+        )
+
+      throw new AppError(
+        'Os dados de alteração de status são inválidos.',
+        422,
+        'VALIDATION_ERROR',
+        detalhes,
+      )
+    }
+
+    const autenticacao =
+      obterContextoAutenticacao(request)
+
+    const membro =
+      await atualizarStatusMembroEquipe(
+        {
+          academiaId:
+            autenticacao.academiaId,
+
+          membroSolicitanteId:
+            autenticacao.membroId,
+
+          papelSolicitante:
+            autenticacao.papel,
+        },
+
+        paramsValidacao.data.membroId,
+        bodyValidacao.data,
+      )
+
+    const {
+      usuario,
+      perfilProfessor,
+      ...dadosMembro
+    } = membro
+
+    response.status(200).json({
+      message:
+        'Status do membro da equipe atualizado com sucesso.',
 
       data: {
         membro: {

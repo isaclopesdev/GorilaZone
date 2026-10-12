@@ -12,6 +12,7 @@ import {
 import type {
   AceitarConviteEquipeInput,
   AtualizarMembroEquipeInput,
+  AtualizarStatusMembroEquipeInput,
   CriarConviteEquipeInput,
   ListarEquipeQuery,
 } from './equipe.schema.js'
@@ -1185,6 +1186,137 @@ export async function atualizarMembroEquipe(
         'Já existe um cadastro utilizando estes dados.',
         409,
         'CADASTRO_DUPLICADO',
+      )
+    }
+
+    throw erro
+  }
+}
+
+type ContextoAtualizacaoStatusMembroEquipe = {
+  academiaId: string
+  membroSolicitanteId: string
+  papelSolicitante: string
+}
+
+export async function atualizarStatusMembroEquipe(
+  contexto: ContextoAtualizacaoStatusMembroEquipe,
+  membroId: string,
+  dados: AtualizarStatusMembroEquipeInput,
+) {
+  if (
+    contexto.papelSolicitante !== 'PROPRIETARIO' &&
+    contexto.papelSolicitante !== 'ADMINISTRADOR'
+  ) {
+    throw new AppError(
+      'Você não possui permissão para alterar o status de membros da equipe.',
+      403,
+      'PERMISSAO_NEGADA',
+    )
+  }
+
+  const membroAtual =
+    await prisma.membroAcademia.findFirst({
+      where: {
+        id: membroId,
+        academiaId: contexto.academiaId,
+
+        papel: {
+          not: 'ALUNO',
+        },
+      },
+
+      select: {
+        id: true,
+        papel: true,
+        status: true,
+        desativadoEm: true,
+      },
+    })
+
+  if (!membroAtual) {
+    throw new AppError(
+      'Membro da equipe não encontrado.',
+      404,
+      'MEMBRO_EQUIPE_NAO_ENCONTRADO',
+    )
+  }
+
+  if (
+    membroAtual.id ===
+    contexto.membroSolicitanteId
+  ) {
+    throw new AppError(
+      'Você não pode alterar o status do seu próprio vínculo.',
+      403,
+      'AUTOALTERACAO_STATUS_NAO_PERMITIDA',
+    )
+  }
+
+  if (
+    membroAtual.papel === 'PROPRIETARIO'
+  ) {
+    throw new AppError(
+      'O proprietário da academia não pode ser bloqueado ou inativado por este recurso.',
+      403,
+      'ALTERACAO_STATUS_PROPRIETARIO_NEGADA',
+    )
+  }
+
+  if (
+    contexto.papelSolicitante === 'ADMINISTRADOR' &&
+    membroAtual.papel === 'ADMINISTRADOR'
+  ) {
+    throw new AppError(
+      'Administradores não podem alterar o status de outros administradores.',
+      403,
+      'ALTERACAO_STATUS_ADMINISTRADOR_NEGADA',
+    )
+  }
+
+  if (
+    membroAtual.status === 'CONVIDADO'
+  ) {
+    throw new AppError(
+      'Este membro ainda está aguardando o aceite do convite.',
+      409,
+      'MEMBRO_AGUARDANDO_CONVITE',
+    )
+  }
+
+  const agora = new Date()
+
+  try {
+    return await prisma.membroAcademia.update({
+      where: {
+        id: membroAtual.id,
+        academiaId: contexto.academiaId,
+      },
+
+      data: {
+        status: dados.status,
+
+        desativadoEm:
+          dados.status === 'INATIVO'
+            ? membroAtual.desativadoEm ??
+              agora
+            : null,
+      },
+
+      select:
+        membroEquipeDetalhadoSelect,
+    })
+  } catch (erro) {
+    if (
+      possuiCodigoPrisma(
+        erro,
+        'P2025',
+      )
+    ) {
+      throw new AppError(
+        'Membro da equipe não encontrado.',
+        404,
+        'MEMBRO_EQUIPE_NAO_ENCONTRADO',
       )
     }
 
