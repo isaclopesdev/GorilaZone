@@ -6,10 +6,11 @@ import {
 } from 'react-router-dom'
 
 import logoGorilaZone from '@/assets/logo_gorilazone.png'
-import { useAuth } from '@/features/auth/context/auth.context'
 import { AlunosPage } from '@/features/alunos/pages/alunos-page'
+import { useAuth } from '@/features/auth/context/auth.context'
 import { LoginPage } from '@/features/auth/pages/login-page'
 import { DashboardPage } from '@/features/dashboard/pages/dashboard-page'
+import { EquipePage } from '@/features/equipe/pages/equipe-page'
 import { ContactPage } from '@/features/marketing/pages/contact-page'
 import { HomePage } from '@/features/marketing/pages/home-page'
 import { AdminLayout } from '@/layouts/admin-layout'
@@ -20,10 +21,20 @@ function CarregandoSessao() {
   return (
     <main className={styles.statePage}>
       <div className={styles.stateCard}>
-        <img src={logoGorilaZone} alt="GorilaZone" />
+        <img
+          src={logoGorilaZone}
+          alt="GorilaZone"
+        />
+
         <div className={styles.spinner} />
-        <strong>Verificando sua sessão</strong>
-        <span>Aguarde enquanto validamos seu acesso.</span>
+
+        <strong>
+          Verificando sua sessão
+        </strong>
+
+        <span>
+          Aguarde enquanto validamos seu acesso.
+        </span>
       </div>
     </main>
   )
@@ -38,15 +49,24 @@ function ErroDeSessao() {
   return (
     <main className={styles.statePage}>
       <div className={styles.stateCard}>
-        <img src={logoGorilaZone} alt="GorilaZone" />
+        <img
+          src={logoGorilaZone}
+          alt="GorilaZone"
+        />
 
-        <strong>Não foi possível acessar o servidor</strong>
+        <strong>
+          Não foi possível acessar o servidor
+        </strong>
 
-        <span>{erroInicializacao}</span>
+        <span>
+          {erroInicializacao}
+        </span>
 
         <button
           type="button"
-          onClick={() => void verificarSessao()}
+          onClick={() =>
+            void verificarSessao()
+          }
         >
           Tentar novamente
         </button>
@@ -69,18 +89,25 @@ function AcessoRestrito() {
   return (
     <main className={styles.statePage}>
       <div className={styles.stateCard}>
-        <img src={logoGorilaZone} alt="GorilaZone" />
+        <img
+          src={logoGorilaZone}
+          alt="GorilaZone"
+        />
 
-        <strong>Portal exclusivo para a equipe da academia</strong>
+        <strong>
+          Portal exclusivo para a equipe da academia
+        </strong>
 
         <span>
-          Contas de aluno devem utilizar o aplicativo Mobile da
-          GorilaZone.
+          Contas de aluno devem utilizar o aplicativo
+          Mobile da GorilaZone.
         </span>
 
         <button
           type="button"
-          onClick={() => void encerrarSessao()}
+          onClick={() =>
+            void encerrarSessao()
+          }
         >
           Sair da conta
         </button>
@@ -105,7 +132,12 @@ function RotaDeLogin() {
   }
 
   if (estaAutenticado) {
-    return <Navigate to="/app/dashboard" replace />
+    return (
+      <Navigate
+        to="/app/dashboard"
+        replace
+      />
+    )
   }
 
   return <LoginPage />
@@ -131,22 +163,70 @@ function RotaProtegida({
     return <ErroDeSessao />
   }
 
-  if (!estaAutenticado || !sessao) {
-    return <Navigate to="/login" replace />
+  if (
+    !estaAutenticado ||
+    !sessao
+  ) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    )
   }
 
-  if (sessao.academiaAtual.papel === 'ALUNO') {
+  if (
+    sessao.academiaAtual.papel ===
+    'ALUNO'
+  ) {
     return <AcessoRestrito />
   }
 
   return children
 }
 
+function RotaEquipe() {
+  const { sessao } = useAuth()
+
+  if (!sessao) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    )
+  }
+
+  const papel =
+    sessao.academiaAtual.papel
+
+  if (
+    papel !== 'PROPRIETARIO' &&
+    papel !== 'ADMINISTRADOR'
+  ) {
+    return (
+      <Navigate
+        to="/app/dashboard"
+        replace
+      />
+    )
+  }
+
+  return <EquipePage />
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/contato" element={<ContactPage />} />
+      <Route
+        path="/"
+        element={<HomePage />}
+      />
+
+      <Route
+        path="/contato"
+        element={<ContactPage />}
+      />
 
       <Route
         path="/login"
@@ -162,24 +242,49 @@ export function AppRoutes() {
         }
       >
         <Route
-  path="dashboard"
-  element={<DashboardPage />}
-/>
-
-<Route
-  path="alunos"
-  element={<AlunosPage />}
-/>
-</Route>
+          index
+          element={
+            <Navigate
+              to="dashboard"
+              replace
+            />
+          }
+        />
 
         <Route
-  path="alunos"
-  element={<AlunosPage />}
-/>
+          path="dashboard"
+          element={<DashboardPage />}
+        />
+
+        <Route
+          path="alunos"
+          element={<AlunosPage />}
+        />
+
+        <Route
+          path="equipe"
+          element={<RotaEquipe />}
+        />
+      </Route>
+
+      <Route
+        path="/alunos"
+        element={
+          <Navigate
+            to="/app/alunos"
+            replace
+          />
+        }
+      />
 
       <Route
         path="*"
-        element={<Navigate to="/" replace />}
+        element={
+          <Navigate
+            to="/"
+            replace
+          />
+        }
       />
     </Routes>
   )
