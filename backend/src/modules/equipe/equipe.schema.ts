@@ -381,6 +381,22 @@ export const membroEquipeIdParamsSchema = z
   })
   .strict()
 
+export const atualizarStatusMembroEquipeSchema = z
+  .object({
+    status: z.enum(
+      [
+        'ATIVO',
+        'BLOQUEADO',
+        'INATIVO',
+      ],
+      {
+        message:
+          'O status deve ser ATIVO, BLOQUEADO ou INATIVO.',
+      },
+    ),
+  })
+  .strict()
+
 export type ListarEquipeQuery = z.infer<
   typeof listarEquipeQuerySchema
 >
@@ -400,4 +416,9 @@ export type MembroEquipeIdParams = z.infer<
 export type AtualizarMembroEquipeInput =
   z.infer<
     typeof atualizarMembroEquipeSchema
+  >
+
+export type AtualizarStatusMembroEquipeInput =
+  z.infer<
+    typeof atualizarStatusMembroEquipeSchema
   >
