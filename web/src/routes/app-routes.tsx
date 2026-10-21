@@ -16,6 +16,8 @@ import { PlanosMatriculasPage } from '@/features/planos-matriculas/pages/planos-
 import { AdminLayout } from '@/layouts/admin-layout'
 import { PagamentosPage } from '@/features/pagamentos/pages/pagamentos-page'
 import { TreinosPage } from '@/features/treinos/pages/treinos-page'
+import { AvaliacoesPage } from '@/features/avaliacoes/pages/avaliacoes-page'
+import { FrequenciaPage } from '@/features/frequencia/pages/frequencia-page'
 
 import styles from './app-routes.module.css'
 
@@ -283,6 +285,20 @@ export function AppRoutes() {
           path="treinos"
           element={
             <TreinosPage />
+          }
+        />
+
+        <Route
+          path="avaliacoes"
+          element={
+            <AvaliacoesPage />
+          }
+        />
+
+        <Route
+          path="frequencia"
+          element={
+            <FrequenciaPage />
           }
         />
       </Route>

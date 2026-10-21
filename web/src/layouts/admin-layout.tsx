@@ -1,5 +1,6 @@
 import {
   Bell,
+  Activity,
   Building2,
   CalendarCheck,
   ChartNoAxesCombined,
@@ -114,11 +115,22 @@ const itensMenu: ItemMenu[] = [
     disponivel: true,
   },
   {
+    nome: 'Avaliações físicas',
+    caminho: '/app/avaliacoes',
+    icone: Activity,
+    papeis: [
+      'PROPRIETARIO',
+      'ADMINISTRADOR',
+      'PROFESSOR',
+    ],
+    disponivel: true,
+  },
+  {
     nome: 'Frequência',
     caminho: '/app/frequencia',
     icone: CalendarCheck,
     papeis: papeisGestao,
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Comunicação',
