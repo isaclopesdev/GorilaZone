@@ -42,6 +42,18 @@ enum StatusAluno {
   CANCELADO
 }
 
+enum PeriodicidadePlano {
+  MENSAL
+  TRIMESTRAL
+  SEMESTRAL
+  ANUAL
+}
+
+enum StatusPlano {
+  ATIVO
+  INATIVO
+}
+
 enum StatusLeadComercial {
   NOVO
   EM_CONTATO
@@ -84,6 +96,7 @@ model Academia {
   canceladaEm  DateTime?         @map("cancelada_em") @db.Timestamptz(3)
   membros      MembroAcademia[]
   convites     ConviteAcademia[]
+  planos       Plano[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -152,6 +165,25 @@ model Professor {
   @@unique([academiaId, cref])
   @@index([academiaId, criadoEm])
   @@map("professores")
+}
+
+model Plano {
+  id            String             @id @default(uuid()) @db.Uuid
+  academiaId    String             @map("academia_id") @db.Uuid
+  nome          String             @db.VarChar(120)
+  descricao     String?            @db.Text
+  valorCentavos Int                @map("valor_centavos")
+  periodicidade PeriodicidadePlano
+  status        StatusPlano        @default(ATIVO)
+  criadoEm      DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  desativadoEm  DateTime?          @map("desativado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+
+  @@unique([academiaId, nome])
+  @@index([academiaId, status, criadoEm])
+  @@map("planos")
 }
 
 model ConviteAcademia {
