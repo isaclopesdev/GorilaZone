@@ -14,6 +14,7 @@ import { ContactPage } from '@/features/marketing/pages/contact-page'
 import { HomePage } from '@/features/marketing/pages/home-page'
 import { PlanosMatriculasPage } from '@/features/planos-matriculas/pages/planos-matriculas-page'
 import { AdminLayout } from '@/layouts/admin-layout'
+import { PagamentosPage } from '@/features/pagamentos/pages/pagamentos-page'
 
 import styles from './app-routes.module.css'
 
@@ -261,6 +262,13 @@ export function AppRoutes() {
           path="planos"
           element={
             <PlanosMatriculasPage />
+          }
+        />
+
+        <Route
+          path="pagamentos"
+          element={
+            <PagamentosPage />
           }
         />
       </Route>
