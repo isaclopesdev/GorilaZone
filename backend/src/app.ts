@@ -15,6 +15,7 @@ import { equipeRouter } from './routes/equipe.routes.js'
 import { planosRouter } from './routes/planos.routes.js'
 import { matriculasRouter } from './routes/matriculas.routes.js'
 import { pagamentosRouter } from './routes/pagamentos.routes.js'
+import { treinosRouter } from './routes/treinos.routes.js'
 
 export const app = express()
 
@@ -47,6 +48,7 @@ app.use('/api/public', publicRouter)
 app.use('/api/planos', planosRouter)
 app.use('/api/matriculas', matriculasRouter)
 app.use('/api/pagamentos', pagamentosRouter)
+app.use('/api/treinos', treinosRouter)
 
 app.use(rotaNaoEncontrada)
 app.use(tratarErro)
