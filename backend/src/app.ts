@@ -19,6 +19,8 @@ import { treinosRouter } from './routes/treinos.routes.js'
 import { avaliacoesRouter } from './routes/avaliacoes.routes.js'
 import { frequenciasRouter } from './routes/frequencias.routes.js'
 import { notificacoesRouter } from './routes/notificacoes.routes.js'
+import { dashboardRouter } from './routes/dashboard.routes.js'
+import { relatoriosRouter } from './routes/relatorios.routes.js'
 
 
 export const app = express()
@@ -56,6 +58,8 @@ app.use('/api/treinos', treinosRouter)
 app.use('/api/avaliacoes', avaliacoesRouter)
 app.use('/api/frequencias', frequenciasRouter)
 app.use('/api/notificacoes', notificacoesRouter)
+app.use('/api/dashboard', dashboardRouter)
+app.use('/api/relatorios', relatoriosRouter)
 
 app.use(rotaNaoEncontrada)
 app.use(tratarErro)
