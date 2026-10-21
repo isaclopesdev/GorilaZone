@@ -61,6 +61,21 @@ enum StatusMatricula {
   ENCERRADA
 }
 
+enum StatusPagamento {
+  CONFIRMADO
+  ESTORNADO
+}
+
+enum FormaPagamento {
+  DINHEIRO
+  PIX
+  CARTAO_DEBITO
+  CARTAO_CREDITO
+  TRANSFERENCIA
+  BOLETO
+  OUTRO
+}
+
 enum StatusLeadComercial {
   NOVO
   EM_CONTATO
@@ -105,6 +120,7 @@ model Academia {
   convites     ConviteAcademia[]
   planos       Plano[]
   matriculas   Matricula[]
+  pagamentos   Pagamento[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -127,6 +143,8 @@ model MembroAcademia {
   perfilAluno     Aluno?            @relation("MembroAluno")
   perfilProfessor Professor? @relation("MembroProfessor")
   matriculasCriadas Matricula[] @relation("MatriculasCriadas")
+  pagamentosRegistrados Pagamento[] @relation("PagamentosRegistrados")
+  pagamentosEstornados  Pagamento[] @relation("PagamentosEstornados")
 
   @@unique([academiaId, usuarioId])
   @@unique([academiaId, id])
@@ -214,6 +232,7 @@ model Matricula {
   encerradaEm          DateTime?          @map("encerrada_em") @db.Timestamptz(3)
   criadoEm             DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm         DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  pagamentos Pagamento[]
 
   academia          Academia       @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   aluno             Aluno          @relation(fields: [alunoId], references: [id], onDelete: Restrict)
@@ -225,6 +244,37 @@ model Matricula {
   @@index([academiaId, planoId, status])
   @@index([proximaCobrancaEm])
   @@map("matriculas")
+}
+
+model Pagamento {
+  id                      String          @id @default(uuid()) @db.Uuid
+  academiaId              String          @map("academia_id") @db.Uuid
+  matriculaId             String          @map("matricula_id") @db.Uuid
+  registradoPorMembroId   String          @map("registrado_por_membro_id") @db.Uuid
+  estornadoPorMembroId    String?         @map("estornado_por_membro_id") @db.Uuid
+  valorCentavos           Int             @map("valor_centavos")
+  formaPagamento          FormaPagamento  @map("forma_pagamento")
+  status                  StatusPagamento @default(CONFIRMADO)
+  competenciaEm           DateTime?       @map("competencia_em") @db.Date
+  pagoEm                  DateTime        @default(now()) @map("pago_em") @db.Timestamptz(3)
+  referencia              String?         @db.VarChar(120)
+  observacoes             String?         @db.Text
+  estornadoEm             DateTime?       @map("estornado_em") @db.Timestamptz(3)
+  motivoEstorno           String?         @map("motivo_estorno") @db.VarChar(500)
+  criadoEm                DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm            DateTime        @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  matricula Matricula @relation(fields: [matriculaId], references: [id], onDelete: Restrict)
+
+    registradoPorMembro MembroAcademia  @relation("PagamentosRegistrados", fields: [registradoPorMembroId], references: [id], onDelete: Restrict)
+  estornadoPorMembro  MembroAcademia? @relation("PagamentosEstornados", fields: [estornadoPorMembroId], references: [id], onDelete: Restrict)
+
+  @@index([academiaId, status, pagoEm])
+  @@index([academiaId, formaPagamento, pagoEm])
+  @@index([matriculaId, pagoEm])
+  @@index([competenciaEm])
+  @@map("pagamentos")
 }
 
 model ConviteAcademia {
