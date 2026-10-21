@@ -54,6 +54,13 @@ enum StatusPlano {
   INATIVO
 }
 
+enum StatusMatricula {
+  ATIVA
+  TRANCADA
+  CANCELADA
+  ENCERRADA
+}
+
 enum StatusLeadComercial {
   NOVO
   EM_CONTATO
@@ -97,6 +104,7 @@ model Academia {
   membros      MembroAcademia[]
   convites     ConviteAcademia[]
   planos       Plano[]
+  matriculas   Matricula[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -118,6 +126,7 @@ model MembroAcademia {
   convitesCriados ConviteAcademia[] @relation("ConvitesCriados")
   perfilAluno     Aluno?            @relation("MembroAluno")
   perfilProfessor Professor? @relation("MembroProfessor")
+  matriculasCriadas Matricula[] @relation("MatriculasCriadas")
 
   @@unique([academiaId, usuarioId])
   @@unique([academiaId, id])
@@ -139,6 +148,7 @@ model Aluno {
   canceladoEm    DateTime?   @map("cancelado_em") @db.Timestamptz(3)
   criadoEm       DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm   DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  vinculosPlanos Matricula[]
 
     membro MembroAcademia @relation("MembroAluno", fields: [academiaId, membroId], references: [academiaId, id], onDelete: Restrict)
 
@@ -178,12 +188,43 @@ model Plano {
   criadoEm      DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm  DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
   desativadoEm  DateTime?          @map("desativado_em") @db.Timestamptz(3)
+  matriculas Matricula[]
 
   academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
 
   @@unique([academiaId, nome])
   @@index([academiaId, status, criadoEm])
   @@map("planos")
+}
+
+model Matricula {
+  id                   String             @id @default(uuid()) @db.Uuid
+  academiaId           String             @map("academia_id") @db.Uuid
+  alunoId              String             @map("aluno_id") @db.Uuid
+  planoId              String             @map("plano_id") @db.Uuid
+  criadaPorMembroId    String             @map("criada_por_membro_id") @db.Uuid
+  status               StatusMatricula    @default(ATIVA)
+  valorCentavos        Int                @map("valor_centavos")
+  periodicidade        PeriodicidadePlano
+  inicioEm             DateTime           @map("inicio_em") @db.Date
+  proximaCobrancaEm    DateTime           @map("proxima_cobranca_em") @db.Date
+  observacoes          String?            @db.Text
+  trancadaEm           DateTime?          @map("trancada_em") @db.Timestamptz(3)
+  canceladaEm          DateTime?          @map("cancelada_em") @db.Timestamptz(3)
+  encerradaEm          DateTime?          @map("encerrada_em") @db.Timestamptz(3)
+  criadoEm             DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm         DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  academia          Academia       @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  aluno             Aluno          @relation(fields: [alunoId], references: [id], onDelete: Restrict)
+  plano             Plano          @relation(fields: [planoId], references: [id], onDelete: Restrict)
+  criadaPorMembro   MembroAcademia @relation("MatriculasCriadas", fields: [criadaPorMembroId], references: [id], onDelete: Restrict)
+
+  @@index([academiaId, status, criadoEm])
+  @@index([academiaId, alunoId, status])
+  @@index([academiaId, planoId, status])
+  @@index([proximaCobrancaEm])
+  @@map("matriculas")
 }
 
 model ConviteAcademia {
