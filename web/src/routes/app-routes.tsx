@@ -15,6 +15,7 @@ import { HomePage } from '@/features/marketing/pages/home-page'
 import { PlanosMatriculasPage } from '@/features/planos-matriculas/pages/planos-matriculas-page'
 import { AdminLayout } from '@/layouts/admin-layout'
 import { PagamentosPage } from '@/features/pagamentos/pages/pagamentos-page'
+import { TreinosPage } from '@/features/treinos/pages/treinos-page'
 
 import styles from './app-routes.module.css'
 
@@ -122,10 +123,11 @@ function AcessoRestrito() {
 
 function RotaDeLogin() {
   const {
-    estaAutenticado,
-    carregandoSessao,
-    erroInicializacao,
-  } = useAuth()
+  sessao,
+  estaAutenticado,
+  carregandoSessao,
+  erroInicializacao,
+} = useAuth()
 
   if (
     carregandoSessao
@@ -144,15 +146,20 @@ function RotaDeLogin() {
   }
 
   if (
-    estaAutenticado
-  ) {
-    return (
-      <Navigate
-        to="/app/dashboard"
-        replace
-      />
-    )
-  }
+  estaAutenticado
+) {
+  return (
+    <Navigate
+      to={
+        sessao?.academiaAtual.papel ===
+        'PROFESSOR'
+          ? '/app/treinos'
+          : '/app/dashboard'
+      }
+      replace
+    />
+  )
+}
 
   return (
     <LoginPage />
@@ -269,6 +276,13 @@ export function AppRoutes() {
           path="pagamentos"
           element={
             <PagamentosPage />
+          }
+        />
+
+        <Route
+          path="treinos"
+          element={
+            <TreinosPage />
           }
         />
       </Route>

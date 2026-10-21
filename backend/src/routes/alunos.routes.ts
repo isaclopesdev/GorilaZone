@@ -21,6 +21,7 @@ alunosRouter.get(
     'PROPRIETARIO',
     'ADMINISTRADOR',
     'RECEPCIONISTA',
+    'PROFESSOR',
   ),
   listarAlunosController,
 )
@@ -41,6 +42,7 @@ alunosRouter.get(
     'PROPRIETARIO',
     'ADMINISTRADOR',
     'RECEPCIONISTA',
+    'PROFESSOR',
   ),
   buscarAlunoPorIdController,
 )

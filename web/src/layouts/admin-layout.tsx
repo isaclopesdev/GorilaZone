@@ -44,7 +44,6 @@ const papeisGestao: PapelMembro[] = [
   'PROPRIETARIO',
   'ADMINISTRADOR',
   'RECEPCIONISTA',
-  'PROFESSOR',
 ]
 
 const rotulosPapel: Record<PapelMembro, string> = {
@@ -112,7 +111,7 @@ const itensMenu: ItemMenu[] = [
       'ADMINISTRADOR',
       'PROFESSOR',
     ],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Frequência',
