@@ -102,6 +102,16 @@ enum TipoFrequencia {
   MANUAL
 }
 
+enum TipoNotificacao {
+  GERAL
+  TREINO
+  PAGAMENTO
+  MATRICULA
+  FREQUENCIA
+  AVALIACAO
+  SISTEMA
+}
+
 enum StatusLeadComercial {
   NOVO
   EM_CONTATO
@@ -151,6 +161,8 @@ model Academia {
   execucoesTreinos ExecucaoTreino[]
   avaliacoesFisicas AvaliacaoFisica[]
   frequencias Frequencia[]
+  notificacoes Notificacao[]
+  notificacoesDestinatarios NotificacaoDestinatario[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -178,6 +190,8 @@ model MembroAcademia {
   treinosCriados Treino[] @relation("TreinosCriados")
   avaliacoesRealizadas AvaliacaoFisica[] @relation("AvaliacoesRealizadas")
   frequenciasRegistradas Frequencia[] @relation("FrequenciasRegistradas")
+  notificacoesCriadas Notificacao[] @relation("NotificacoesCriadas")
+  notificacoesRecebidas NotificacaoDestinatario[] @relation("NotificacoesRecebidas")
 
   @@unique([academiaId, usuarioId])
   @@unique([academiaId, id])
@@ -472,6 +486,45 @@ model Frequencia {
   @@index([academiaId, alunoId, entradaEm])
   @@index([academiaId, tipo, entradaEm])
   @@map("frequencias")
+}
+
+model Notificacao {
+  id                   String          @id @default(uuid()) @db.Uuid
+  academiaId           String          @map("academia_id") @db.Uuid
+  criadaPorMembroId    String          @map("criada_por_membro_id") @db.Uuid
+  tipo                 TipoNotificacao @default(GERAL)
+  titulo               String          @db.VarChar(120)
+  mensagem             String          @db.Text
+  criadoEm             DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm         DateTime        @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  criadaPorMembro MembroAcademia @relation("NotificacoesCriadas", fields: [academiaId, criadaPorMembroId], references: [academiaId, id], onDelete: Restrict)
+
+  destinatarios NotificacaoDestinatario[]
+
+  @@unique([academiaId, id])
+  @@index([academiaId, tipo, criadoEm])
+  @@index([academiaId, criadoEm])
+  @@map("notificacoes")
+}
+
+model NotificacaoDestinatario {
+  id             String    @id @default(uuid()) @db.Uuid
+  academiaId     String    @map("academia_id") @db.Uuid
+  notificacaoId  String    @map("notificacao_id") @db.Uuid
+  membroId       String    @map("membro_id") @db.Uuid
+  lidaEm         DateTime? @map("lida_em") @db.Timestamptz(3)
+  criadoEm       DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  notificacao Notificacao @relation(fields: [academiaId, notificacaoId], references: [academiaId, id], onDelete: Cascade)
+  membro MembroAcademia @relation("NotificacoesRecebidas", fields: [academiaId, membroId], references: [academiaId, id], onDelete: Restrict)
+
+  @@unique([notificacaoId, membroId])
+  @@index([academiaId, membroId, lidaEm, criadoEm])
+  @@index([academiaId, notificacaoId])
+  @@map("notificacoes_destinatarios")
 }
 
 model ConviteAcademia {
