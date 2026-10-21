@@ -76,6 +76,27 @@ enum FormaPagamento {
   OUTRO
 }
 
+enum DiaSemana {
+  SEGUNDA
+  TERCA
+  QUARTA
+  QUINTA
+  SEXTA
+  SABADO
+  DOMINGO
+}
+
+enum StatusTreino {
+  ATIVO
+  INATIVO
+}
+
+enum StatusExecucaoTreino {
+  EM_ANDAMENTO
+  CONCLUIDO
+  CANCELADO
+}
+
 enum StatusLeadComercial {
   NOVO
   EM_CONTATO
@@ -121,6 +142,8 @@ model Academia {
   planos       Plano[]
   matriculas   Matricula[]
   pagamentos   Pagamento[]
+  treinos          Treino[]
+  execucoesTreinos ExecucaoTreino[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -145,6 +168,7 @@ model MembroAcademia {
   matriculasCriadas Matricula[] @relation("MatriculasCriadas")
   pagamentosRegistrados Pagamento[] @relation("PagamentosRegistrados")
   pagamentosEstornados  Pagamento[] @relation("PagamentosEstornados")
+  treinosCriados Treino[] @relation("TreinosCriados")
 
   @@unique([academiaId, usuarioId])
   @@unique([academiaId, id])
@@ -167,6 +191,8 @@ model Aluno {
   criadoEm       DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm   DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz(3)
   vinculosPlanos Matricula[]
+  treinos         Treino[]
+  execucoesTreino ExecucaoTreino[]
 
     membro MembroAcademia @relation("MembroAluno", fields: [academiaId, membroId], references: [academiaId, id], onDelete: Restrict)
 
@@ -175,6 +201,7 @@ model Aluno {
   @@unique([academiaId, cpf])
   @@index([academiaId, status, criadoEm])
   @@map("alunos")
+  @@unique([academiaId, id])
 }
 
 model Professor {
@@ -275,6 +302,103 @@ model Pagamento {
   @@index([matriculaId, pagoEm])
   @@index([competenciaEm])
   @@map("pagamentos")
+}
+
+model Treino {
+  id                  String       @id @default(uuid()) @db.Uuid
+  academiaId          String       @map("academia_id") @db.Uuid
+  alunoId             String       @map("aluno_id") @db.Uuid
+  criadoPorMembroId   String       @map("criado_por_membro_id") @db.Uuid
+  nome                String       @db.VarChar(120)
+  objetivo            String?      @db.VarChar(200)
+  descricao           String?      @db.Text
+  diasSemana          DiaSemana[]  @default([])
+  inicioEm            DateTime?    @map("inicio_em") @db.Date
+  fimEm               DateTime?    @map("fim_em") @db.Date
+  status              StatusTreino @default(ATIVO)
+  criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm        DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  desativadoEm        DateTime?    @map("desativado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  aluno Aluno @relation(fields: [academiaId, alunoId], references: [academiaId, id], onDelete: Restrict)
+  criadoPorMembro MembroAcademia @relation("TreinosCriados", fields: [academiaId, criadoPorMembroId], references: [academiaId, id], onDelete: Restrict)
+
+  exercicios TreinoExercicio[]
+  execucoes  ExecucaoTreino[]
+
+  @@unique([academiaId, id])
+  @@index([academiaId, alunoId, status])
+  @@index([academiaId, status, criadoEm])
+  @@map("treinos")
+}
+
+model TreinoExercicio {
+  id               String   @id @default(uuid()) @db.Uuid
+  treinoId         String   @map("treino_id") @db.Uuid
+  ordem            Int
+  nome             String   @db.VarChar(160)
+  grupoMuscular    String?  @map("grupo_muscular") @db.VarChar(100)
+  series           Int
+  repeticoes       String   @db.VarChar(50)
+  cargaKg          Float?   @map("carga_kg")
+  descansoSegundos Int?     @map("descanso_segundos")
+  observacoes      String?  @db.Text
+  criadoEm         DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm     DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  treino Treino @relation(fields: [treinoId], references: [id], onDelete: Cascade)
+
+  resultados ExecucaoExercicio[]
+
+  @@unique([treinoId, ordem])
+  @@index([treinoId])
+  @@map("treinos_exercicios")
+}
+
+model ExecucaoTreino {
+  id          String               @id @default(uuid()) @db.Uuid
+  academiaId  String               @map("academia_id") @db.Uuid
+  treinoId    String               @map("treino_id") @db.Uuid
+  alunoId     String               @map("aluno_id") @db.Uuid
+  status      StatusExecucaoTreino @default(EM_ANDAMENTO)
+  iniciadoEm  DateTime             @default(now()) @map("iniciado_em") @db.Timestamptz(3)
+  finalizadoEm DateTime?           @map("finalizado_em") @db.Timestamptz(3)
+  observacoes String?              @db.Text
+  criadoEm    DateTime             @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm DateTime            @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  treino Treino @relation(fields: [academiaId, treinoId], references: [academiaId, id], onDelete: Restrict)
+  aluno Aluno @relation(fields: [academiaId, alunoId], references: [academiaId, id], onDelete: Restrict)
+
+  exercicios ExecucaoExercicio[]
+
+  @@index([academiaId, alunoId, iniciadoEm])
+  @@index([academiaId, status, iniciadoEm])
+  @@index([treinoId, iniciadoEm])
+  @@map("execucoes_treinos")
+}
+
+model ExecucaoExercicio {
+  id                  String   @id @default(uuid()) @db.Uuid
+  execucaoTreinoId    String   @map("execucao_treino_id") @db.Uuid
+  treinoExercicioId   String   @map("treino_exercicio_id") @db.Uuid
+  concluido           Boolean  @default(false)
+  seriesRealizadas    Int?     @map("series_realizadas")
+  repeticoesRealizadas String? @map("repeticoes_realizadas") @db.VarChar(100)
+  cargaKg             Float?   @map("carga_kg")
+  observacoes         String?  @db.Text
+  criadoEm            DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  execucaoTreino ExecucaoTreino @relation(fields: [execucaoTreinoId], references: [id], onDelete: Cascade)
+  treinoExercicio TreinoExercicio @relation(fields: [treinoExercicioId], references: [id], onDelete: Restrict)
+
+  @@unique([execucaoTreinoId, treinoExercicioId])
+  @@index([execucaoTreinoId])
+  @@index([treinoExercicioId])
+  @@map("execucoes_exercicios")
 }
 
 model ConviteAcademia {
