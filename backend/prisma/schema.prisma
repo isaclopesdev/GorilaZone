@@ -97,6 +97,11 @@ enum StatusExecucaoTreino {
   CANCELADO
 }
 
+enum TipoFrequencia {
+  QR
+  MANUAL
+}
+
 enum StatusLeadComercial {
   NOVO
   EM_CONTATO
@@ -145,6 +150,7 @@ model Academia {
   treinos          Treino[]
   execucoesTreinos ExecucaoTreino[]
   avaliacoesFisicas AvaliacaoFisica[]
+  frequencias Frequencia[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -171,6 +177,7 @@ model MembroAcademia {
   pagamentosEstornados  Pagamento[] @relation("PagamentosEstornados")
   treinosCriados Treino[] @relation("TreinosCriados")
   avaliacoesRealizadas AvaliacaoFisica[] @relation("AvaliacoesRealizadas")
+  frequenciasRegistradas Frequencia[] @relation("FrequenciasRegistradas")
 
   @@unique([academiaId, usuarioId])
   @@unique([academiaId, id])
@@ -196,6 +203,7 @@ model Aluno {
   treinos         Treino[]
   execucoesTreino ExecucaoTreino[]
   avaliacoesFisicas AvaliacaoFisica[]
+  frequencias Frequencia[]
 
     membro MembroAcademia @relation("MembroAluno", fields: [academiaId, membroId], references: [academiaId, id], onDelete: Restrict)
 
@@ -444,6 +452,26 @@ model AvaliacaoFisica {
   @@index([academiaId, avaliadoEm])
   @@index([avaliadoPorMembroId])
   @@map("avaliacoes_fisicas")
+}
+
+model Frequencia {
+  id                     String         @id @default(uuid()) @db.Uuid
+  academiaId             String         @map("academia_id") @db.Uuid
+  alunoId                String         @map("aluno_id") @db.Uuid
+  registradoPorMembroId  String         @map("registrado_por_membro_id") @db.Uuid
+  tipo                    TipoFrequencia
+  entradaEm               DateTime       @default(now()) @map("entrada_em") @db.Timestamptz(3)
+  observacoes             String?        @db.Text
+  criadoEm                DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  aluno Aluno @relation(fields: [academiaId, alunoId], references: [academiaId, id], onDelete: Restrict)
+  registradoPorMembro MembroAcademia @relation("FrequenciasRegistradas", fields: [academiaId, registradoPorMembroId], references: [academiaId, id], onDelete: Restrict)
+
+  @@index([academiaId, entradaEm])
+  @@index([academiaId, alunoId, entradaEm])
+  @@index([academiaId, tipo, entradaEm])
+  @@map("frequencias")
 }
 
 model ConviteAcademia {
