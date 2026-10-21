@@ -1,0 +1,150 @@
+.page {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 1440px);
+  margin: 0 auto;
+}
+
+.eyebrow {
+  color: var(--gz-color-primary);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.page > header h1 {
+  margin: 7px 0 5px;
+  color: var(--gz-color-text-primary);
+  font-size: clamp(28px, 4vw, 40px);
+}
+
+.page > header p {
+  margin: 0;
+  color: var(--gz-color-text-secondary);
+}
+
+.period {
+  display: flex;
+  gap: 10px;
+}
+
+.period label {
+  display: grid;
+  gap: 5px;
+}
+
+.period span {
+  color: var(--gz-color-text-secondary);
+  font-size: 9px;
+}
+
+.period input {
+  padding: 10px;
+  border: 1px solid var(--gz-color-border);
+  border-radius: 9px;
+  color: var(--gz-color-text-primary);
+  background: var(--gz-color-surface);
+}
+
+.sectionTitle {
+  margin: 8px 0 -5px;
+  color: var(--gz-color-text-primary);
+  font-size: 17px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.metrics article {
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+  border: 1px solid var(--gz-color-border);
+  border-radius: 14px;
+  background: var(--gz-color-surface);
+}
+
+.metrics svg {
+  color: var(--gz-color-primary);
+}
+
+.metrics span {
+  color: var(--gz-color-text-secondary);
+  font-size: 9px;
+}
+
+.metrics strong {
+  color: var(--gz-color-text-primary);
+  font-size: 22px;
+}
+
+.panel {
+  padding: 18px;
+  border: 1px solid var(--gz-color-border);
+  border-radius: 16px;
+  background: var(--gz-color-surface);
+}
+
+.panel h2 {
+  margin-top: 0;
+  color: var(--gz-color-text-primary);
+}
+
+.ranking {
+  display: grid;
+}
+
+.ranking div {
+  display: grid;
+  grid-template-columns: 50px 1fr 140px 110px;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--gz-color-border);
+}
+
+.ranking strong {
+  color: var(--gz-color-primary);
+}
+
+.ranking span,
+.ranking b {
+  color: var(--gz-color-text-primary);
+}
+
+.ranking small {
+  color: var(--gz-color-text-secondary);
+}
+
+.loading {
+  display: grid;
+  min-height: 60vh;
+  place-items: center;
+}
+
+.loading svg {
+  color: var(--gz-color-primary);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .period {
+    flex-direction: column;
+  }
+
+  .ranking div {
+    grid-template-columns: 40px 1fr;
+  }
+}

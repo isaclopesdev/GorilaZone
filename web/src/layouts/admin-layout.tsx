@@ -137,7 +137,7 @@ const itensMenu: ItemMenu[] = [
     caminho: '/app/comunicacao',
     icone: MessageSquareText,
     papeis: papeisGestao,
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Risco de abandono',
@@ -149,14 +149,14 @@ const itensMenu: ItemMenu[] = [
       'RECEPCIONISTA',
       'PROFESSOR',
     ],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Relatórios',
     caminho: '/app/relatorios',
     icone: ChartNoAxesCombined,
     papeis: ['PROPRIETARIO', 'ADMINISTRADOR'],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Configurações',

@@ -18,6 +18,9 @@ import { PagamentosPage } from '@/features/pagamentos/pages/pagamentos-page'
 import { TreinosPage } from '@/features/treinos/pages/treinos-page'
 import { AvaliacoesPage } from '@/features/avaliacoes/pages/avaliacoes-page'
 import { FrequenciaPage } from '@/features/frequencia/pages/frequencia-page'
+import { ComunicacaoPage } from '@/features/comunicacao/pages/comunicacao-page'
+import { RetencaoPage } from '@/features/retencao/pages/retencao-page'
+import { RelatoriosPage } from '@/features/relatorios/pages/relatorios-page'
 
 import styles from './app-routes.module.css'
 
@@ -299,6 +302,27 @@ export function AppRoutes() {
           path="frequencia"
           element={
             <FrequenciaPage />
+          }
+        />
+
+        <Route
+          path="comunicacao"
+          element={
+            <ComunicacaoPage />
+          }
+        />
+
+        <Route
+          path="retencao"
+          element={
+            <RetencaoPage />
+          }
+        />
+
+        <Route
+          path="relatorios"
+          element={
+            <RelatoriosPage />
           }
         />
       </Route>
