@@ -90,7 +90,7 @@ const itensMenu: ItemMenu[] = [
       'ADMINISTRADOR',
       'RECEPCIONISTA',
     ],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Pagamentos',
