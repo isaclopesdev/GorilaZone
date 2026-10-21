@@ -144,6 +144,7 @@ model Academia {
   pagamentos   Pagamento[]
   treinos          Treino[]
   execucoesTreinos ExecucaoTreino[]
+  avaliacoesFisicas AvaliacaoFisica[]
 
   @@index([status])
   @@index([canceladaEm])
@@ -169,6 +170,7 @@ model MembroAcademia {
   pagamentosRegistrados Pagamento[] @relation("PagamentosRegistrados")
   pagamentosEstornados  Pagamento[] @relation("PagamentosEstornados")
   treinosCriados Treino[] @relation("TreinosCriados")
+  avaliacoesRealizadas AvaliacaoFisica[] @relation("AvaliacoesRealizadas")
 
   @@unique([academiaId, usuarioId])
   @@unique([academiaId, id])
@@ -193,6 +195,7 @@ model Aluno {
   vinculosPlanos Matricula[]
   treinos         Treino[]
   execucoesTreino ExecucaoTreino[]
+  avaliacoesFisicas AvaliacaoFisica[]
 
     membro MembroAcademia @relation("MembroAluno", fields: [academiaId, membroId], references: [academiaId, id], onDelete: Restrict)
 
@@ -399,6 +402,48 @@ model ExecucaoExercicio {
   @@index([execucaoTreinoId])
   @@index([treinoExercicioId])
   @@map("execucoes_exercicios")
+}
+
+model AvaliacaoFisica {
+  id                     String   @id @default(uuid()) @db.Uuid
+  academiaId             String   @map("academia_id") @db.Uuid
+  alunoId                String   @map("aluno_id") @db.Uuid
+  avaliadoPorMembroId    String   @map("avaliado_por_membro_id") @db.Uuid
+
+  pesoKg                 Float?   @map("peso_kg")
+  alturaCm               Float?   @map("altura_cm")
+  imc                     Float?
+
+  gorduraPercentual      Float?   @map("gordura_percentual")
+  massaMuscularKg        Float?   @map("massa_muscular_kg")
+
+  cinturaCm              Float?   @map("cintura_cm")
+  quadrilCm              Float?   @map("quadril_cm")
+  peitoralCm             Float?   @map("peitoral_cm")
+
+  bracoDireitoCm         Float?   @map("braco_direito_cm")
+  bracoEsquerdoCm        Float?   @map("braco_esquerdo_cm")
+
+  coxaDireitaCm          Float?   @map("coxa_direita_cm")
+  coxaEsquerdaCm         Float?   @map("coxa_esquerda_cm")
+
+  panturrilhaDireitaCm   Float?   @map("panturrilha_direita_cm")
+  panturrilhaEsquerdaCm  Float?   @map("panturrilha_esquerda_cm")
+
+  observacoes             String?  @db.Text
+  avaliadoEm              DateTime @map("avaliado_em") @db.Date
+
+  criadoEm                DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm            DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  aluno Aluno @relation(fields: [academiaId, alunoId], references: [academiaId, id], onDelete: Restrict)
+  avaliadoPorMembro MembroAcademia @relation("AvaliacoesRealizadas", fields: [academiaId, avaliadoPorMembroId], references: [academiaId, id], onDelete: Restrict)
+
+  @@index([academiaId, alunoId, avaliadoEm])
+  @@index([academiaId, avaliadoEm])
+  @@index([avaliadoPorMembroId])
+  @@map("avaliacoes_fisicas")
 }
 
 model ConviteAcademia {
