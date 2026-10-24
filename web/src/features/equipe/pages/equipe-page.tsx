@@ -8,6 +8,7 @@ import {
   ChevronRight,
   RefreshCw,
   Search,
+  UserPlus,
   UserRoundCog,
 } from 'lucide-react'
 import {
@@ -19,6 +20,8 @@ import { ApiError } from '@/core/http/api-error'
 import { useAuth } from '@/features/auth/context/auth.context'
 import type { StatusMembro } from '@/features/auth/types/auth.types'
 
+import { ConviteEquipeModal } from '../components/convite-equipe-modal'
+import { EquipeDetalhesModal } from '../components/equipe-detalhes-modal'
 import { listarEquipe } from '../services/equipe.service'
 import type {
   MembroEquipeListagem,
@@ -56,40 +59,60 @@ function obterIniciais(nome: string): string {
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((parte) => parte.charAt(0))
+    .map((parte) =>
+      parte.charAt(0),
+    )
     .join('')
     .toUpperCase()
 }
 
-function formatarData(data: string | null): string {
+function formatarData(
+  data: string | null,
+): string {
   if (!data) {
     return 'Não informado'
   }
 
-  return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-  }).format(new Date(data))
+  return new Intl.DateTimeFormat(
+    'pt-BR',
+    {
+      dateStyle: 'short',
+    },
+  ).format(new Date(data))
 }
 
 function LinhaMembro({
   membro,
+  onVerDetalhes,
 }: {
   membro: MembroEquipeListagem
+  onVerDetalhes: (
+    membroId: string,
+  ) => void
 }) {
   const especialidades =
-    membro.professor?.especialidades ?? []
+    membro.professor
+      ?.especialidades ??
+    []
 
   return (
     <tr>
       <td>
         <div className={styles.memberIdentity}>
           <div className={styles.avatar}>
-            {obterIniciais(membro.usuario.nome)}
+            {obterIniciais(
+              membro.usuario.nome,
+            )}
           </div>
 
           <div>
-            <strong>{membro.usuario.nome}</strong>
-            <span>{membro.usuario.email}</span>
+            <strong>
+              {membro.usuario.nome}
+            </strong>
+
+            <span>
+              {membro.usuario.email}
+            </span>
           </div>
         </div>
       </td>
@@ -103,7 +126,9 @@ function LinhaMembro({
       <td>
         <span
           className={`${styles.status} ${
-            styles[`status${membro.status}`]
+            styles[
+              `status${membro.status}`
+            ]
           }`}
         >
           {rotulosStatus[membro.status]}
@@ -111,7 +136,8 @@ function LinhaMembro({
       </td>
 
       <td>
-        {membro.professor?.cref ?? 'Não se aplica'}
+        {membro.professor?.cref ??
+          'Não se aplica'}
       </td>
 
       <td>
@@ -121,7 +147,23 @@ function LinhaMembro({
       </td>
 
       <td>
-        {formatarData(membro.entrouEm)}
+        {formatarData(
+          membro.entrouEm,
+        )}
+      </td>
+
+      <td>
+        <button
+          type="button"
+          className={styles.actionButton}
+          onClick={() =>
+            onVerDetalhes(
+              membro.id,
+            )
+          }
+        >
+          Ver detalhes
+        </button>
       </td>
     </tr>
   )
@@ -131,12 +173,32 @@ export function EquipePage() {
   const { sessao } = useAuth()
 
   const academiaId =
-    sessao?.academiaAtual.id ?? null
+    sessao?.academiaAtual.id ??
+    null
 
-  const [pagina, setPagina] = useState(1)
+  const membroSolicitanteId =
+    sessao?.academiaAtual
+      .membroId ??
+    null
 
-  const [buscaDigitada, setBuscaDigitada] =
-    useState('')
+  const papelAtual =
+    sessao?.academiaAtual.papel
+
+  const papelGerencia =
+    papelAtual ===
+      'PROPRIETARIO' ||
+    papelAtual ===
+      'ADMINISTRADOR'
+      ? papelAtual
+      : null
+
+  const [pagina, setPagina] =
+    useState(1)
+
+  const [
+    buscaDigitada,
+    setBuscaDigitada,
+  ] = useState('')
 
   const [busca, setBusca] =
     useState('')
@@ -146,6 +208,18 @@ export function EquipePage() {
 
   const [status, setStatus] =
     useState<StatusMembro | ''>('')
+
+  const [
+    membroSelecionadoId,
+    setMembroSelecionadoId,
+  ] = useState<string | null>(
+    null,
+  )
+
+  const [
+    conviteAberto,
+    setConviteAberto,
+  ] = useState(false)
 
   const consultaEquipe = useQuery({
     queryKey: [
@@ -162,7 +236,8 @@ export function EquipePage() {
     queryFn: () =>
       listarEquipe({
         pagina,
-        limite: limitePorPagina,
+        limite:
+          limitePorPagina,
 
         busca:
           busca || undefined,
@@ -174,25 +249,31 @@ export function EquipePage() {
           status || undefined,
       }),
 
-    enabled: Boolean(academiaId),
+    enabled:
+      Boolean(academiaId),
 
     placeholderData:
       keepPreviousData,
   })
 
   const membros =
-    consultaEquipe.data?.membros ?? []
+    consultaEquipe.data
+      ?.membros ?? []
 
   const paginacao =
-    consultaEquipe.data?.paginacao
+    consultaEquipe.data
+      ?.paginacao
 
   function pesquisar(
-    event: FormEvent<HTMLFormElement>,
+    event:
+      FormEvent<HTMLFormElement>,
   ): void {
     event.preventDefault()
 
     setPagina(1)
-    setBusca(buscaDigitada.trim())
+    setBusca(
+      buscaDigitada.trim(),
+    )
   }
 
   function alterarPapel(
@@ -201,7 +282,9 @@ export function EquipePage() {
     setPagina(1)
 
     setPapel(
-      novoPapel as PapelEquipe | '',
+      novoPapel as
+        | PapelEquipe
+        | '',
     )
   }
 
@@ -211,7 +294,9 @@ export function EquipePage() {
     setPagina(1)
 
     setStatus(
-      novoStatus as StatusMembro | '',
+      novoStatus as
+        | StatusMembro
+        | '',
     )
   }
 
@@ -231,13 +316,27 @@ export function EquipePage() {
             Gestão da equipe
           </span>
 
-          <h1>Professores e funcionários</h1>
+          <h1>
+            Professores e funcionários
+          </h1>
 
           <p>
-            Consulte e administre os profissionais
-            vinculados à academia.
+            Consulte e administre os
+            profissionais vinculados
+            à academia.
           </p>
         </div>
+
+        <button
+          type="button"
+          className={styles.primaryButton}
+          onClick={() =>
+            setConviteAberto(true)
+          }
+        >
+          <UserPlus size={19} />
+          Convidar profissional
+        </button>
       </header>
 
       <section
@@ -257,8 +356,8 @@ export function EquipePage() {
         </div>
 
         <p>
-          Membros correspondentes aos filtros
-          selecionados.
+          Membros correspondentes
+          aos filtros selecionados.
         </p>
       </section>
 
@@ -370,7 +469,9 @@ export function EquipePage() {
             />
           </button>
 
-          {(busca || papel || status) && (
+          {(busca ||
+            papel ||
+            status) && (
             <button
               type="button"
               className={styles.clearButton}
@@ -390,8 +491,8 @@ export function EquipePage() {
             </strong>
 
             <span>
-              Aguarde enquanto buscamos os
-              profissionais da academia.
+              Aguarde enquanto buscamos
+              os profissionais da academia.
             </span>
           </div>
         ) : consultaEquipe.isError ? (
@@ -399,7 +500,8 @@ export function EquipePage() {
             <AlertCircle size={42} />
 
             <strong>
-              Não foi possível carregar a equipe
+              Não foi possível carregar
+              a equipe
             </strong>
 
             <span>
@@ -426,9 +528,20 @@ export function EquipePage() {
             </strong>
 
             <span>
-              Ajuste os filtros ou convide
-              profissionais para a academia.
+              Ajuste os filtros ou
+              convide profissionais para
+              a academia.
             </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setConviteAberto(true)
+              }
+            >
+              <UserPlus size={17} />
+              Convidar profissional
+            </button>
           </div>
         ) : (
           <>
@@ -444,30 +557,36 @@ export function EquipePage() {
                     <th>CREF</th>
                     <th>Especialidades</th>
                     <th>Entrada</th>
+                    <th>Ações</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {membros.map((membro) => (
-                    <LinhaMembro
-                      key={membro.id}
-                      membro={membro}
-                    />
-                  ))}
+                  {membros.map(
+                    (membro) => (
+                      <LinhaMembro
+                        key={membro.id}
+                        membro={membro}
+                        onVerDetalhes={
+                          setMembroSelecionadoId
+                        }
+                      />
+                    ),
+                  )}
                 </tbody>
               </table>
             </div>
 
-            <footer
-              className={styles.pagination}
-            >
+            <footer className={styles.pagination}>
               <span>
                 Página{' '}
-                {paginacao?.pagina ?? 1}{' '}
+                {paginacao?.pagina ??
+                  1}{' '}
                 de{' '}
                 {Math.max(
                   paginacao
-                    ?.totalPaginas ?? 1,
+                    ?.totalPaginas ??
+                    1,
                   1,
                 )}
               </span>
@@ -475,7 +594,9 @@ export function EquipePage() {
               <div>
                 <button
                   type="button"
-                  disabled={pagina <= 1}
+                  disabled={
+                    pagina <= 1
+                  }
                   onClick={() =>
                     setPagina(
                       (atual) =>
@@ -483,7 +604,9 @@ export function EquipePage() {
                     )
                   }
                 >
-                  <ChevronLeft size={18} />
+                  <ChevronLeft
+                    size={18}
+                  />
                   Anterior
                 </button>
 
@@ -492,7 +615,8 @@ export function EquipePage() {
                   disabled={
                     !paginacao ||
                     pagina >=
-                      paginacao.totalPaginas
+                      paginacao
+                        .totalPaginas
                   }
                   onClick={() =>
                     setPagina(
@@ -502,13 +626,55 @@ export function EquipePage() {
                   }
                 >
                   Próxima
-                  <ChevronRight size={18} />
+                  <ChevronRight
+                    size={18}
+                  />
                 </button>
               </div>
             </footer>
           </>
         )}
       </section>
+
+      {conviteAberto &&
+        academiaId &&
+        papelGerencia && (
+          <ConviteEquipeModal
+            academiaId={academiaId}
+            papelSolicitante={
+              papelGerencia
+            }
+            onFechar={() =>
+              setConviteAberto(false)
+            }
+          />
+        )}
+
+      {membroSelecionadoId &&
+        academiaId &&
+        membroSolicitanteId &&
+        papelGerencia && (
+          <EquipeDetalhesModal
+            key={
+              membroSelecionadoId
+            }
+            academiaId={academiaId}
+            membroId={
+              membroSelecionadoId
+            }
+            membroSolicitanteId={
+              membroSolicitanteId
+            }
+            papelSolicitante={
+              papelGerencia
+            }
+            onFechar={() =>
+              setMembroSelecionadoId(
+                null,
+              )
+            }
+          />
+        )}
     </div>
   )
 }
