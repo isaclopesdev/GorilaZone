@@ -4,7 +4,6 @@ import {
   BellRing,
   CalendarCheck,
   ChartNoAxesCombined,
-  ChevronDown,
   CreditCard,
   Dumbbell,
   QrCode,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import dashboardNotebook from '@/assets/home/dashboard-notebook.png'
 import homeHero from '@/assets/home/home-hero-gorilazone.png'
 import logoGorilaZone from '@/assets/logo_gorilazone.png'
 
@@ -49,8 +49,8 @@ export function HomePage() {
               Recursos
             </a>
 
-            <a href="#inteligencia">
-              Inteligência
+            <a href="#retencao">
+              Retenção
             </a>
 
             <a href="#ecossistema">
@@ -80,110 +80,65 @@ export function HomePage() {
 
       <main>
         <section className={styles.hero}>
-  <div className={styles.heroMedia}>
-    <img
-      src={homeHero}
-      alt="Profissional acompanhando aluno durante o treino"
-    />
+          <div className={styles.heroMedia}>
+            <img
+              src={homeHero}
+              alt="Profissional acompanhando aluno durante o treino"
+            />
 
-    <div className={styles.heroOverlay} />
-    <div className={styles.heroOrangeGlow} />
-  </div>
+            <div className={styles.heroOverlay} />
+          </div>
 
-  <div className={styles.heroNoise} />
+          <div className={styles.heroContent}>
+            <div className={styles.heroCopy}>
+              <span className={styles.heroTag}>
+                Gestão inteligente para academias
+              </span>
 
-  <div className={styles.heroContent}>
-    <div className={styles.heroCopy}>
-      <span className={styles.heroTag}>
-        Gestão inteligente para academias
-      </span>
+              <h1>
+                Sua academia.
+                <br />
 
-      <h1>
-        Sua academia.
-        <br />
+                Mais forte.
+                <br />
 
-        Mais forte.
-        <br />
+                <strong>
+                  Mais conectada.
+                </strong>
+              </h1>
 
-        <strong>
-          Mais conectada.
-        </strong>
-      </h1>
+              <p>
+                Alunos, treinos, pagamentos e gestão
+                em um só lugar.
+              </p>
 
-      <p>
-        Alunos, treinos, pagamentos e gestão em um só lugar.
-      </p>
+              <div className={styles.heroActions}>
+                <Link
+                  className={styles.primaryButton}
+                  to="/contato"
+                >
+                  Conhecer a plataforma
 
-      <div className={styles.heroActions}>
-        <Link
-          className={styles.primaryButton}
-          to="/contato"
+                  <ArrowRight size={18} />
+                </Link>
+
+                <a
+                  className={styles.textLink}
+                  href="#plataforma"
+                >
+                  Ver o produto
+
+                  <ArrowRight size={17} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className={styles.marquee}
+          aria-label="Recursos da plataforma"
         >
-          Conhecer a plataforma
-
-          <ArrowRight size={18} />
-        </Link>
-
-        <a
-          className={styles.heroTextLink}
-          href="#recursos"
-        >
-          Ver recursos
-
-          <ArrowRight size={17} />
-        </a>
-      </div>
-    </div>
-
-    <aside className={styles.heroSideInfo}>
-      <strong className={styles.heroSideTitle}>
-        Tudo conectado
-      </strong>
-
-      <div>
-        <ChartNoAxesCombined size={20} />
-
-        <span>
-          Gestão da academia
-        </span>
-
-        <ArrowRight size={15} />
-      </div>
-
-      <div>
-        <Dumbbell size={20} />
-
-        <span>
-          Treino do aluno
-        </span>
-
-        <ArrowRight size={15} />
-      </div>
-
-      <div>
-        <UsersRound size={20} />
-
-        <span>
-          Acompanhamento
-        </span>
-
-        <ArrowRight size={15} />
-      </div>
-    </aside>
-  </div>
-
-  <a
-    href="#plataforma"
-    className={styles.scrollIndicator}
-    aria-label="Conhecer a plataforma"
-  >
-    <span>DESCUBRA</span>
-
-    <ChevronDown size={19} />
-  </a>
-</section>
-
-        <section className={styles.marquee}>
           <div className={styles.marqueeTrack}>
             <span>ALUNOS</span>
             <i />
@@ -211,353 +166,179 @@ export function HomePage() {
           className={styles.platform}
           id="plataforma"
         >
-          <div className={styles.sectionIntro}>
-            <span>GORILAZONE</span>
+          <div className={styles.platformHeading}>
+            <span>
+              PRODUTO REAL
+            </span>
 
             <h2>
               Toda a operação.
               <br />
+
               <strong>
                 Em uma única zona.
               </strong>
             </h2>
 
             <p>
-              Criamos uma plataforma para conectar as
-              principais áreas da academia sem transformar
-              a gestão em uma sequência de sistemas
-              separados.
+              Uma visão clara do que acontece
+              na sua academia.
             </p>
           </div>
 
-          <div
-            className={styles.platformCards}
-            id="recursos"
-          >
-            <article
-              className={`${styles.featureCard} ${styles.featureCardLarge}`}
-            >
-              <div className={styles.featureIcon}>
-                <UsersRound size={26} />
-              </div>
+          <div className={styles.platformNotebook}>
+            <img
+              src={dashboardNotebook}
+              alt="Dashboard real do GorilaZone exibido em notebook"
+            />
+          </div>
+
+          <div className={styles.productProof}>
+            <div>
+              <ChartNoAxesCombined size={20} />
+
+              <span>
+                <strong>
+                  Gestão centralizada
+                </strong>
+
+                Alunos, planos e operação conectados.
+              </span>
+            </div>
+
+            <div>
+              <Activity size={20} />
+
+              <span>
+                <strong>
+                  Visão da rotina
+                </strong>
+
+                Indicadores para acompanhar a academia.
+              </span>
+            </div>
+
+            <div>
+              <ShieldAlert size={20} />
+
+              <span>
+                <strong>
+                  Retenção preventiva
+                </strong>
+
+                Sinais de atenção antes do cancelamento.
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className={styles.features}
+          id="recursos"
+        >
+          <div className={styles.featuresHeading}>
+            <span>
+              O ESSENCIAL, CONECTADO
+            </span>
+
+            <h2>
+              Menos sistemas.
+              <br />
+
+              <strong>
+                Mais controle.
+              </strong>
+            </h2>
+          </div>
+
+          <div className={styles.featureGrid}>
+            <article>
+              <UsersRound size={25} />
 
               <span>GESTÃO</span>
 
               <h3>
-                Sua academia organizada.
+                Alunos e equipe.
               </h3>
 
               <p>
-                Centralize alunos, equipe, planos e
-                matrículas em uma operação mais simples.
+                Cadastros, matrículas e operação
+                organizados em um só lugar.
               </p>
-
-              <div className={styles.featureStats}>
-                <div>
-                  <strong>286</strong>
-                  <small>alunos ativos</small>
-                </div>
-
-                <div>
-                  <strong>03</strong>
-                  <small>planos ativos</small>
-                </div>
-              </div>
             </article>
 
-            <article className={styles.featureCard}>
-              <div className={styles.featureIcon}>
-                <Dumbbell size={25} />
-              </div>
+            <article>
+              <Dumbbell size={25} />
 
               <span>PERFORMANCE</span>
 
               <h3>
-                Treino e evolução conectados.
+                Treino e evolução.
               </h3>
 
               <p>
-                Professores montam fichas e acompanham a
-                evolução física dos alunos.
+                Professores acompanham a jornada
+                do aluno de forma integrada.
               </p>
             </article>
 
-            <article className={styles.featureCard}>
-              <div className={styles.featureIcon}>
-                <CreditCard size={25} />
-              </div>
+            <article>
+              <CreditCard size={25} />
 
               <span>FINANCEIRO</span>
 
               <h3>
-                Mais controle.
-                Menos improviso.
+                Pagamentos claros.
               </h3>
 
               <p>
-                Planos, pagamentos e pendências organizados
-                dentro da mesma plataforma.
-              </p>
-            </article>
-
-            <article className={styles.featureCard}>
-              <div className={styles.featureIcon}>
-                <CalendarCheck size={25} />
-              </div>
-
-              <span>OPERAÇÃO</span>
-
-              <h3>
-                Saiba quem está presente.
-              </h3>
-
-              <p>
-                Check-in manual e QR Code conectados ao
-                histórico de frequência.
+                Planos, mensalidades e pendências
+                dentro da mesma operação.
               </p>
             </article>
           </div>
         </section>
 
         <section
-          className={styles.productSection}
-          id="inteligencia"
+          className={styles.retention}
+          id="retencao"
         >
-          <div className={styles.productHeader}>
-            <div>
-              <span>
-                DECISÕES MAIS INTELIGENTES
-              </span>
-
-              <h2>
-                Veja o que está acontecendo
-                <br />
-
-                <strong>
-                  antes que vire um problema.
-                </strong>
-              </h2>
-            </div>
-
-            <p>
-              O GorilaZone transforma dados da rotina da
-              academia em uma visão clara da operação.
-            </p>
-          </div>
-
-          <div className={styles.dashboardShowcase}>
-            <div className={styles.browserTop}>
-              <div>
-                <i />
-                <i />
-                <i />
-              </div>
-
-              <span>
-                app.gorilazone.com
-              </span>
-            </div>
-
-            <div className={styles.dashboard}>
-              <aside>
-                <img
-                  src={logoGorilaZone}
-                  alt=""
-                />
-
-                <span className={styles.menuActive} />
-                <span />
-                <span />
-                <span />
-                <span />
-                <span />
-              </aside>
-
-              <div className={styles.dashboardContent}>
-                <header>
-                  <div>
-                    <span>
-                      VISÃO GERAL
-                    </span>
-
-                    <h3>
-                      Sua academia hoje
-                    </h3>
-                  </div>
-
-                  <div className={styles.dashboardAvatar}>
-                    GZ
-                  </div>
-                </header>
-
-                <div className={styles.dashboardMetrics}>
-                  <article>
-                    <UsersRound size={19} />
-
-                    <span>
-                      Alunos ativos
-                    </span>
-
-                    <strong>
-                      286
-                    </strong>
-
-                    <small>
-                      +12 este mês
-                    </small>
-                  </article>
-
-                  <article>
-                    <CalendarCheck size={19} />
-
-                    <span>
-                      Presenças hoje
-                    </span>
-
-                    <strong>
-                      74
-                    </strong>
-
-                    <small>
-                      movimento atual
-                    </small>
-                  </article>
-
-                  <article>
-                    <CreditCard size={19} />
-
-                    <span>
-                      Receita no mês
-                    </span>
-
-                    <strong>
-                      R$ 28,4k
-                    </strong>
-
-                    <small>
-                      pagamentos confirmados
-                    </small>
-                  </article>
-
-                  <article>
-                    <ShieldAlert size={19} />
-
-                    <span>
-                      Precisam de atenção
-                    </span>
-
-                    <strong>
-                      18
-                    </strong>
-
-                    <small>
-                      retenção preventiva
-                    </small>
-                  </article>
-                </div>
-
-                <div className={styles.dashboardLower}>
-                  <article className={styles.graphCard}>
-                    <div>
-                      <span>
-                        PRESENÇAS
-                      </span>
-
-                      <strong>
-                        Movimento semanal
-                      </strong>
-                    </div>
-
-                    <div className={styles.graph}>
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </div>
-                  </article>
-
-                  <article className={styles.riskCard}>
-                    <div className={styles.riskHeading}>
-                      <ShieldAlert size={20} />
-
-                      <span>
-                        RETENÇÃO
-                      </span>
-                    </div>
-
-                    <strong>
-                      Alunos em atenção
-                    </strong>
-
-                    <div className={styles.riskPerson}>
-                      <div>
-                        BR
-                      </div>
-
-                      <span>
-                        Bruno Lima
-                        <small>
-                          22 dias sem frequência
-                        </small>
-                      </span>
-
-                      <b>
-                        ALTO
-                      </b>
-                    </div>
-
-                    <div className={styles.riskPerson}>
-                      <div>
-                        CM
-                      </div>
-
-                      <span>
-                        Carlos Mendes
-                        <small>
-                          queda de frequência
-                        </small>
-                      </span>
-
-                      <b>
-                        MÉDIO
-                      </b>
-                    </div>
-                  </article>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.retention}>
           <div className={styles.retentionVisual}>
-            <span className={styles.bigNumber}>
-              100
-            </span>
+            <div className={styles.riskPanel}>
+              <div className={styles.riskPanelHeader}>
+                <ShieldAlert size={25} />
 
-            <div className={styles.scoreCard}>
-              <ShieldAlert size={28} />
-
-              <span>
-                SCORE DE RISCO
-              </span>
+                <span>
+                  RETENÇÃO
+                </span>
+              </div>
 
               <strong>
-                78
+                3
               </strong>
 
-              <small>
-                Atenção recomendada
-              </small>
+              <p>
+                alunos precisam
+                de atenção
+              </p>
+
+              <div className={styles.riskLevels}>
+                <div>
+                  <span>ALTO</span>
+                  <strong>2</strong>
+                </div>
+
+                <div>
+                  <span>MÉDIO</span>
+                  <strong>1</strong>
+                </div>
+              </div>
             </div>
           </div>
 
           <div className={styles.retentionCopy}>
             <span>
-              RETENÇÃO
+              RETENÇÃO PREVENTIVA
             </span>
 
             <h2>
@@ -570,27 +351,24 @@ export function HomePage() {
             </h2>
 
             <p>
-              Frequência, atividade recente e histórico do
-              aluno ajudam a equipe a identificar sinais de
-              afastamento com antecedência.
+              Frequência e atividade recente ajudam
+              a equipe a identificar quem precisa
+              de atenção.
             </p>
 
             <div className={styles.retentionItems}>
               <div>
-                <Activity size={19} />
-
+                <CalendarCheck size={18} />
                 Frequência recente
               </div>
 
               <div>
-                <Dumbbell size={19} />
-
-                Treinos concluídos
+                <Dumbbell size={18} />
+                Atividade nos treinos
               </div>
 
               <div>
-                <ChartNoAxesCombined size={19} />
-
+                <ChartNoAxesCombined size={18} />
                 Indicadores transparentes
               </div>
             </div>
@@ -603,7 +381,7 @@ export function HomePage() {
         >
           <div className={styles.ecosystemCopy}>
             <span>
-              UM ECOSSISTEMA EM EVOLUÇÃO
+              WEB + MOBILE
             </span>
 
             <h2>
@@ -616,46 +394,44 @@ export function HomePage() {
             </h2>
 
             <p>
-              A plataforma Web concentra a gestão da
-              academia enquanto a experiência Mobile foi
-              pensada para acompanhar o aluno durante sua
-              jornada.
+              A operação fica na Web.
+              A jornada acompanha o aluno no Mobile.
             </p>
 
             <div className={styles.mobileFeatures}>
               <div>
-                <Dumbbell size={20} />
+                <Dumbbell size={19} />
 
                 <span>
                   <strong>
-                    Treino do dia
+                    Treino
                   </strong>
 
-                  Fichas e evolução.
+                  Fichas e evolução
                 </span>
               </div>
 
               <div>
-                <QrCode size={20} />
+                <QrCode size={19} />
 
                 <span>
                   <strong>
-                    Acesso por QR
+                    QR Code
                   </strong>
 
-                  Entrada simples.
+                  Acesso rápido
                 </span>
               </div>
 
               <div>
-                <BellRing size={20} />
+                <BellRing size={19} />
 
                 <span>
                   <strong>
                     Comunicação
                   </strong>
 
-                  Academia e aluno conectados.
+                  Academia conectada
                 </span>
               </div>
             </div>
@@ -673,58 +449,58 @@ export function HomePage() {
                   alt=""
                 />
 
-                <span>
-                  Bom treino, Ana.
-                </span>
+                <small>
+                  OLÁ, ANA
+                </small>
 
                 <h3>
-                  Treino A
+                  Seu treino
                 </h3>
 
                 <div>
-                  <Dumbbell size={22} />
+                  <Dumbbell size={21} />
 
                   <strong>
-                    Superiores
+                    Treino A
                   </strong>
 
-                  <small>
-                    6 exercícios
-                  </small>
+                  <span>
+                    Superiores
+                  </span>
                 </div>
 
                 <div>
-                  <QrCode size={22} />
+                  <QrCode size={21} />
 
                   <strong>
                     Meu acesso
                   </strong>
 
-                  <small>
+                  <span>
                     QR Code
-                  </small>
+                  </span>
                 </div>
               </div>
             </div>
 
             <Smartphone
               className={styles.phoneIcon}
-              size={42}
+              size={38}
             />
           </div>
         </section>
 
         <section className={styles.finalCta}>
           <span>
-            MAIS CONTROLE. MAIS PRESENÇA. MAIS GORILAZONE.
+            GORILAZONE
           </span>
 
           <h2>
-            Sua academia pode operar
+            Sua academia.
             <br />
 
             <strong>
-              em outro nível.
+              Melhor conectada.
             </strong>
           </h2>
 
@@ -764,7 +540,7 @@ export function HomePage() {
             </strong>
 
             <span>
-              Gestão que acompanha sua evolução.
+              Gestão inteligente para academias.
             </span>
           </div>
         </Link>
@@ -778,8 +554,8 @@ export function HomePage() {
             Recursos
           </a>
 
-          <a href="#inteligencia">
-            Inteligência
+          <a href="#retencao">
+            Retenção
           </a>
         </div>
 
@@ -793,7 +569,7 @@ export function HomePage() {
           </Link>
 
           <Link to="/contato">
-            Solicitar demonstração
+            Demonstração
           </Link>
         </div>
 
