@@ -21,6 +21,7 @@ import { FrequenciaPage } from '@/features/frequencia/pages/frequencia-page'
 import { ComunicacaoPage } from '@/features/comunicacao/pages/comunicacao-page'
 import { RetencaoPage } from '@/features/retencao/pages/retencao-page'
 import { RelatoriosPage } from '@/features/relatorios/pages/relatorios-page'
+import { EquipePage } from '@/features/equipe/pages/equipe-page'
 
 import styles from './app-routes.module.css'
 
@@ -267,6 +268,13 @@ export function AppRoutes() {
           path="alunos"
           element={
             <AlunosPage />
+          }
+        />
+
+        <Route
+          path="equipe"
+          element={
+            <EquipePage />
           }
         />
 

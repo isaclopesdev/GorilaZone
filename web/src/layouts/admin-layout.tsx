@@ -79,7 +79,7 @@ const itensMenu: ItemMenu[] = [
     caminho: '/app/equipe',
     icone: UserRoundCog,
     papeis: ['PROPRIETARIO', 'ADMINISTRADOR'],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Planos e matrículas',
