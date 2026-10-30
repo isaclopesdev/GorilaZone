@@ -13,8 +13,8 @@ BEGIN
         RAISE EXCEPTION
             'Existem alunos com mais de uma matrícula ativa/trancada. Corrija os registros antes de aplicar esta migração.';
     END IF;
-END
-$$;
+END;
+$;
 
 CREATE UNIQUE INDEX "matriculas_uma_atual_por_aluno_key"
     ON "matriculas" ("academia_id", "aluno_id")
