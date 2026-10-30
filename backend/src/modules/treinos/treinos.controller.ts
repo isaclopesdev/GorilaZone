@@ -11,6 +11,8 @@ import type {
 import { AppError } from '../../lib/app-error.js'
 
 import {
+  atualizarProgressoExecucaoSchema,
+  cancelarExecucaoSchema,
   atualizarStatusTreinoSchema,
   atualizarTreinoSchema,
   criarTreinoSchema,
@@ -21,6 +23,9 @@ import {
 } from './treinos.schema.js'
 
 import {
+  atualizarProgressoExecucaoTreino,
+  buscarExecucaoEmAndamento,
+  cancelarExecucaoTreino,
   atualizarStatusTreino,
   atualizarTreino,
   buscarTreinoHoje,
@@ -368,6 +373,118 @@ export async function iniciarExecucaoTreinoController(
     response.status(201).json({
       message:
         'Treino iniciado com sucesso.',
+      data: {
+        execucao,
+      },
+    })
+  } catch (erro) {
+    next(erro)
+  }
+}
+
+export async function buscarExecucaoEmAndamentoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const execucao = await buscarExecucaoEmAndamento(
+      obterAcademiaId(request),
+      obterMembroId(request),
+    )
+
+    response.status(200).json({
+      message: execucao
+        ? 'Execução em andamento encontrada.'
+        : 'Nenhuma execução em andamento.',
+      data: {
+        execucao,
+      },
+    })
+  } catch (erro) {
+    next(erro)
+  }
+}
+
+export async function atualizarProgressoExecucaoTreinoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const params = execucaoIdParamsSchema.safeParse(request.params)
+
+    if (!params.success) {
+      throw erroValidacao(
+        'O identificador da execução é inválido.',
+        params.error,
+      )
+    }
+
+    const body = atualizarProgressoExecucaoSchema.safeParse(
+      request.body,
+    )
+
+    if (!body.success) {
+      throw erroValidacao(
+        'Os dados de progresso são inválidos.',
+        body.error,
+      )
+    }
+
+    const execucao = await atualizarProgressoExecucaoTreino(
+      obterAcademiaId(request),
+      obterMembroId(request),
+      params.data.execucaoId,
+      body.data,
+    )
+
+    response.status(200).json({
+      message: 'Progresso do treino salvo com sucesso.',
+      data: {
+        execucao,
+      },
+    })
+  } catch (erro) {
+    next(erro)
+  }
+}
+
+export async function cancelarExecucaoTreinoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const params = execucaoIdParamsSchema.safeParse(request.params)
+
+    if (!params.success) {
+      throw erroValidacao(
+        'O identificador da execução é inválido.',
+        params.error,
+      )
+    }
+
+    const body = cancelarExecucaoSchema.safeParse(
+      request.body ?? {},
+    )
+
+    if (!body.success) {
+      throw erroValidacao(
+        'Os dados de cancelamento são inválidos.',
+        body.error,
+      )
+    }
+
+    const execucao = await cancelarExecucaoTreino(
+      obterAcademiaId(request),
+      obterMembroId(request),
+      params.data.execucaoId,
+      body.data,
+    )
+
+    response.status(200).json({
+      message: 'Execução cancelada com sucesso.',
       data: {
         execucao,
       },
