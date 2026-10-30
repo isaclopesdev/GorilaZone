@@ -132,6 +132,14 @@ async function verificarAlunoDisponivel(
     )
   }
 
+  if (aluno.membro.status !== 'ATIVO') {
+    throw new AppError(
+      'O vínculo do aluno com a academia não está ativo.',
+      409,
+      'VINCULO_ALUNO_INATIVO',
+    )
+  }
+
   if (
     aluno.vinculosPlanos.length ===
     0
@@ -177,6 +185,29 @@ async function registrarEntrada(
           'O responsável pelo registro não possui vínculo ativo com a academia.',
           403,
           'RESPONSAVEL_FREQUENCIA_INVALIDO',
+        )
+      }
+
+      // Bloqueia a linha do aluno até o fim da transação.
+      // Assim, dois check-ins simultâneos do mesmo aluno não passam
+      // juntos pela consulta de duplicidade.
+      const alunoReservado =
+        await transacao.aluno.updateMany({
+          where: {
+            id: alunoId,
+            academiaId,
+            status: 'ATIVO',
+          },
+          data: {
+            atualizadoEm: new Date(),
+          },
+        })
+
+      if (alunoReservado.count !== 1) {
+        throw new AppError(
+          'O aluno não está ativo.',
+          409,
+          'ALUNO_INATIVO',
         )
       }
 
