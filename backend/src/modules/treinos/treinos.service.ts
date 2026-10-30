@@ -86,6 +86,8 @@ const execucaoSelect = {
   status: true,
   iniciadoEm: true,
   finalizadoEm: true,
+  canceladoEm: true,
+  motivoCancelamento: true,
   observacoes: true,
   criadoEm: true,
   atualizadoEm: true,
@@ -1374,10 +1376,18 @@ export async function finalizarExecucaoTreino(
         },
         data: {
           concluido: resultado.concluido,
-          seriesRealizadas: resultado.seriesRealizadas ?? null,
-          repeticoesRealizadas: resultado.repeticoesRealizadas ?? null,
-          cargaKg: resultado.cargaKg ?? null,
-          observacoes: resultado.observacoes ?? null,
+          ...(resultado.seriesRealizadas !== undefined
+            ? { seriesRealizadas: resultado.seriesRealizadas }
+            : {}),
+          ...(resultado.repeticoesRealizadas !== undefined
+            ? { repeticoesRealizadas: resultado.repeticoesRealizadas }
+            : {}),
+          ...(resultado.cargaKg !== undefined
+            ? { cargaKg: resultado.cargaKg }
+            : {}),
+          ...(resultado.observacoes !== undefined
+            ? { observacoes: resultado.observacoes }
+            : {}),
         },
       })
     }
