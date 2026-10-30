@@ -180,12 +180,38 @@ function calcularProximaCobranca(
   }
 }
 
+async function executarComTratamentoMatriculaDuplicada<T>(
+  operacao: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await operacao()
+  } catch (erro) {
+    const codigo =
+      typeof erro === 'object' &&
+      erro !== null &&
+      'code' in erro
+        ? (erro as { code?: unknown }).code
+        : undefined
+
+    if (codigo === 'P2002') {
+      throw new AppError(
+        'O aluno já possui uma matrícula ativa ou trancada.',
+        409,
+        'ALUNO_JA_POSSUI_MATRICULA_ATUAL',
+      )
+    }
+
+    throw erro
+  }
+}
+
 export async function criarMatricula(
   academiaId: string,
   criadaPorMembroId: string,
   dados: CriarMatriculaInput,
 ) {
-  return prisma.$transaction(
+  return executarComTratamentoMatriculaDuplicada(() =>
+    prisma.$transaction(
     async (transacao) => {
       const [
         membroResponsavel,
@@ -387,7 +413,7 @@ export async function criarMatricula(
         select: matriculaSelect,
       })
     },
-  )
+  ))
 }
 
 export async function listarMatriculas(
@@ -641,7 +667,8 @@ export async function atualizarStatusMatricula(
   matriculaId: string,
   dados: AtualizarStatusMatriculaInput,
 ) {
-  return prisma.$transaction(
+  return executarComTratamentoMatriculaDuplicada(() =>
+    prisma.$transaction(
     async (transacao) => {
       const matricula =
         await transacao.matricula.findFirst({
@@ -820,5 +847,5 @@ export async function atualizarStatusMatricula(
         select: matriculaSelect,
       })
     },
-  )
+  ))
 }
