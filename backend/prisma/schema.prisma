@@ -154,6 +154,7 @@ model Academia {
   canceladaEm  DateTime?         @map("cancelada_em") @db.Timestamptz(3)
   membros      MembroAcademia[]
   convites     ConviteAcademia[]
+  ativacoesAlunos AtivacaoAluno[]
   planos       Plano[]
   matriculas   Matricula[]
   pagamentos   Pagamento[]
@@ -182,6 +183,7 @@ model MembroAcademia {
   academia        Academia          @relation(fields: [academiaId], references: [id], onDelete: Restrict)
   usuario         Usuario           @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
   convitesCriados ConviteAcademia[] @relation("ConvitesCriados")
+  ativacoesAlunosCriadas AtivacaoAluno[] @relation("AtivacoesAlunosCriadas")
   perfilAluno     Aluno?            @relation("MembroAluno")
   perfilProfessor Professor? @relation("MembroProfessor")
   matriculasCriadas Matricula[] @relation("MatriculasCriadas")
@@ -214,6 +216,7 @@ model Aluno {
   criadoEm       DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm   DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz(3)
   vinculosPlanos Matricula[]
+  ativacoes AtivacaoAluno[]
   treinos         Treino[]
   execucoesTreino ExecucaoTreino[]
   avaliacoesFisicas AvaliacaoFisica[]
@@ -389,6 +392,8 @@ model ExecucaoTreino {
   status      StatusExecucaoTreino @default(EM_ANDAMENTO)
   iniciadoEm  DateTime             @default(now()) @map("iniciado_em") @db.Timestamptz(3)
   finalizadoEm DateTime?           @map("finalizado_em") @db.Timestamptz(3)
+  canceladoEm DateTime?             @map("cancelado_em") @db.Timestamptz(3)
+  motivoCancelamento String?        @map("motivo_cancelamento") @db.VarChar(500)
   observacoes String?              @db.Text
   criadoEm    DateTime             @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm DateTime            @updatedAt @map("atualizado_em") @db.Timestamptz(3)
@@ -546,6 +551,27 @@ model ConviteAcademia {
   @@index([criadoPorMembroId])
   @@index([expiraEm])
   @@map("convites_academias")
+}
+
+model AtivacaoAluno {
+  id                String         @id @default(uuid()) @db.Uuid
+  academiaId        String         @map("academia_id") @db.Uuid
+  alunoId           String         @map("aluno_id") @db.Uuid
+  criadoPorMembroId String         @map("criado_por_membro_id") @db.Uuid
+  codigoHash        String         @unique @map("codigo_hash") @db.Char(64)
+  expiraEm          DateTime       @map("expira_em") @db.Timestamptz(3)
+  utilizadoEm       DateTime?      @map("utilizado_em") @db.Timestamptz(3)
+  revogadoEm        DateTime?      @map("revogado_em") @db.Timestamptz(3)
+  criadoEm          DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm      DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  academia Academia @relation(fields: [academiaId], references: [id], onDelete: Restrict)
+  aluno Aluno @relation(fields: [academiaId, alunoId], references: [academiaId, id], onDelete: Restrict)
+  criadoPorMembro MembroAcademia @relation("AtivacoesAlunosCriadas", fields: [academiaId, criadoPorMembroId], references: [academiaId, id], onDelete: Restrict)
+
+  @@index([academiaId, alunoId, expiraEm])
+  @@index([criadoPorMembroId])
+  @@map("ativacoes_alunos")
 }
 
 model SessaoUsuario {

@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit'
 
 import { criarLeadComercialController } from '../modules/comercial/comercial.controller.js'
 import { aceitarConviteEquipeController } from '../modules/equipe/equipe.controller.js'
+import { ativarContaAlunoController } from '../modules/alunos/alunos.controller.js'
 
 const limiteSolicitacoesComerciais = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -32,12 +33,32 @@ const limiteAceiteConvite = rateLimit({
   },
 })
 
+const limiteAtivacaoAluno = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: 'RATE_LIMIT_EXCEEDED',
+      message:
+        'Muitas tentativas de ativação. Aguarde alguns minutos e tente novamente.',
+    },
+  },
+})
+
 export const publicRouter = Router()
 
 publicRouter.post(
   '/leads',
   limiteSolicitacoesComerciais,
   criarLeadComercialController,
+)
+
+publicRouter.post(
+  '/alunos/ativar',
+  limiteAtivacaoAluno,
+  ativarContaAlunoController,
 )
 
 publicRouter.post(

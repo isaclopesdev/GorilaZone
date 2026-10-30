@@ -4,16 +4,35 @@ import { autenticar } from '../middlewares/auth.middleware.js'
 import { autorizarPapeis } from '../middlewares/authorization.middleware.js'
 
 import {
+  ativarContaAlunoController,
   atualizarDadosAlunoController,
   atualizarStatusAlunoController,
   buscarAlunoPorIdController,
+  buscarMeuPerfilAlunoController,
   criarAlunoController,
+  criarCodigoAtivacaoAlunoController,
   listarAlunosController,
 } from '../modules/alunos/alunos.controller.js'
 
 export const alunosRouter = Router()
 
 alunosRouter.use(autenticar)
+
+alunosRouter.get(
+  '/meu-perfil',
+  autorizarPapeis('ALUNO'),
+  buscarMeuPerfilAlunoController,
+)
+
+alunosRouter.post(
+  '/:alunoId/ativacao',
+  autorizarPapeis(
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+    'RECEPCIONISTA',
+  ),
+  criarCodigoAtivacaoAlunoController,
+)
 
 alunosRouter.get(
   '/',
