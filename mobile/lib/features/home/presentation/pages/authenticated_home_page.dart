@@ -3,6 +3,7 @@ import 'package:gorilazone_app/core/network/api_exception.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
 import 'package:gorilazone_app/features/auth/data/models/login_response_model.dart';
 import 'package:gorilazone_app/features/auth/data/models/sessao_atual_model.dart';
+import 'package:gorilazone_app/features/treinos/presentation/widgets/treinos_aluno.dart';
 
 class AuthenticatedHomePage extends StatelessWidget {
   AuthenticatedHomePage({
@@ -162,6 +163,10 @@ class AuthenticatedHomePage extends StatelessWidget {
                 ],
               ),
             ),
+            if (academia?.papel.toUpperCase() == 'ALUNO') ...[
+              const SizedBox(height: 28),
+              const TreinosAluno(),
+            ],
           ],
         ),
       ),
