@@ -5,10 +5,7 @@ import 'package:gorilazone_app/features/treinos/data/models/execucao_treino_mode
 import 'package:gorilazone_app/features/treinos/data/services/treinos_service.dart';
 
 class HistoricoTreinosPage extends StatefulWidget {
-  const HistoricoTreinosPage({
-    required this.service,
-    super.key,
-  });
+  const HistoricoTreinosPage({required this.service, super.key});
 
   final TreinosService service;
 
@@ -242,8 +239,7 @@ class _ItemHistoricoExercicio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metricas = [
-      if (item.seriesRealizadas != null)
-        '${item.seriesRealizadas} séries',
+      if (item.seriesRealizadas != null) '${item.seriesRealizadas} séries',
       if ((item.repeticoesRealizadas ?? '').isNotEmpty)
         '${item.repeticoesRealizadas} reps',
       if (item.cargaKg != null) '${item.cargaKg} kg',
@@ -258,9 +254,7 @@ class _ItemHistoricoExercicio extends StatelessWidget {
             item.concluido
                 ? Icons.check_circle_rounded
                 : Icons.radio_button_unchecked_rounded,
-            color: item.concluido
-                ? AppColors.success
-                : AppColors.textSecondary,
+            color: item.concluido ? AppColors.success : AppColors.textSecondary,
             size: 19,
           ),
           const SizedBox(width: 10),

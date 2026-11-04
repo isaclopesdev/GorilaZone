@@ -18,9 +18,7 @@ class TreinosService {
       final dados = _obterDados(response.data);
       final itens = _obterLista(dados['treinos'], 'treinos');
 
-      return itens
-          .map(TreinoModel.fromJson)
-          .toList(growable: false);
+      return itens.map(TreinoModel.fromJson).toList(growable: false);
     });
   }
 
@@ -33,9 +31,7 @@ class TreinosService {
       final dados = _obterDados(response.data);
       final itens = _obterLista(dados['treinos'], 'treinos');
 
-      return itens
-          .map(TreinoModel.fromJson)
-          .toList(growable: false);
+      return itens.map(TreinoModel.fromJson).toList(growable: false);
     });
   }
 
@@ -95,8 +91,7 @@ class TreinosService {
         '/treinos/execucoes/$execucaoId/finalizar',
         data: {
           'exercicios': exercicios,
-          if (observacoesTratadas != null &&
-              observacoesTratadas.isNotEmpty)
+          if (observacoesTratadas != null && observacoesTratadas.isNotEmpty)
             'observacoes': observacoesTratadas,
         },
       );
@@ -132,9 +127,7 @@ class TreinosService {
       final dados = _obterDados(response.data);
       final itens = _obterLista(dados['execucoes'], 'execucoes');
 
-      return itens
-          .map(ExecucaoTreinoModel.fromJson)
-          .toList(growable: false);
+      return itens.map(ExecucaoTreinoModel.fromJson).toList(growable: false);
     });
   }
 
@@ -148,9 +141,7 @@ class TreinosService {
       );
     }
 
-    return ExecucaoTreinoModel.fromJson(
-      _converterMapa(execucao, 'execucao'),
-    );
+    return ExecucaoTreinoModel.fromJson(_converterMapa(execucao, 'execucao'));
   }
 
   Map<String, dynamic> _obterDados(Map<String, dynamic>? resposta) {

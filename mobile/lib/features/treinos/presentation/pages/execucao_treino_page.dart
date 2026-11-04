@@ -25,8 +25,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
   bool _finalizando = false;
   bool _cancelando = false;
 
-  int get _concluidos =>
-      _exercicios.where((item) => item.concluido).length;
+  int get _concluidos => _exercicios.where((item) => item.concluido).length;
 
   double get _progresso =>
       _exercicios.isEmpty ? 0 : _concluidos / _exercicios.length;
@@ -91,9 +90,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
         exercicio.salvo = true;
       });
 
-      _mostrarMensagem(
-        'Progresso de ${exercicio.item.exercicio.nome} salvo.',
-      );
+      _mostrarMensagem('Progresso de ${exercicio.item.exercicio.nome} salvo.');
     } catch (error) {
       if (!mounted) return;
 
@@ -119,10 +116,10 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
           content: Text(
             pendentes == 0
                 ? 'Todos os exercícios foram marcados como concluídos. '
-                    'Deseja finalizar e salvar seu treino?'
+                      'Deseja finalizar e salvar seu treino?'
                 : 'Ainda existem $pendentes exercícios não concluídos. '
-                    'Você pode finalizar mesmo assim; eles ficarão registrados '
-                    'como pendentes.',
+                      'Você pode finalizar mesmo assim; eles ficarão registrados '
+                      'como pendentes.',
           ),
           actions: [
             TextButton(
@@ -182,9 +179,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.danger,
-              ),
+              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
               child: const Text('Cancelar treino'),
             ),
           ],
@@ -199,9 +194,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
     });
 
     try {
-      await widget.service.cancelarExecucao(
-        execucaoId: widget.execucao.id,
-      );
+      await widget.service.cancelarExecucao(execucaoId: widget.execucao.id);
 
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -319,10 +312,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
           const SizedBox(height: 14),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(10),
@@ -432,9 +422,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
     final objetivo = widget.execucao.treino?.objetivo;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Treino em andamento'),
-      ),
+      appBar: AppBar(title: const Text('Treino em andamento')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -445,10 +433,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.surfaceElevated,
-                    AppColors.surface,
-                  ],
+                  colors: [AppColors.surfaceElevated, AppColors.surface],
                 ),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AppColors.border),
@@ -563,17 +548,13 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           decoration: const BoxDecoration(
             color: AppColors.background,
-            border: Border(
-              top: BorderSide(color: AppColors.border),
-            ),
+            border: Border(top: BorderSide(color: AppColors.border)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               FilledButton.icon(
-                onPressed: _finalizando ||
-                        _cancelando ||
-                        _exercicios.isEmpty
+                onPressed: _finalizando || _cancelando || _exercicios.isEmpty
                     ? null
                     : _finalizarTreino,
                 icon: _finalizando
@@ -592,9 +573,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
               ),
               const SizedBox(height: 4),
               TextButton(
-                onPressed: _finalizando || _cancelando
-                    ? null
-                    : _cancelarTreino,
+                onPressed: _finalizando || _cancelando ? null : _cancelarTreino,
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.textSecondary,
                 ),

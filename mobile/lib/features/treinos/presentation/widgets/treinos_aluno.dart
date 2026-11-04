@@ -36,10 +36,7 @@ class _TreinosAlunoState extends State<TreinosAluno> {
 
     final execucaoAtual = await _service.buscarExecucaoEmAndamento();
 
-    return _TreinosDashboard(
-      treinos: treinos,
-      execucaoAtual: execucaoAtual,
-    );
+    return _TreinosDashboard(treinos: treinos, execucaoAtual: execucaoAtual);
   }
 
   void _recarregar() {
@@ -72,10 +69,8 @@ class _TreinosAlunoState extends State<TreinosAluno> {
   Future<void> _abrirExecucao(ExecucaoTreinoModel execucao) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => ExecucaoTreinoPage(
-          execucao: execucao,
-          service: _service,
-        ),
+        builder: (_) =>
+            ExecucaoTreinoPage(execucao: execucao, service: _service),
       ),
     );
 
@@ -128,9 +123,7 @@ class _TreinosAlunoState extends State<TreinosAluno> {
       decoration: BoxDecoration(
         color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.65),
-        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.65)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,10 +148,7 @@ class _TreinosAlunoState extends State<TreinosAluno> {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            nome,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text(nome, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 5),
           Text(
             '$concluidos de $total exercícios concluídos',
@@ -237,9 +227,7 @@ class _TreinosAlunoState extends State<TreinosAluno> {
               return const Padding(
                 padding: EdgeInsets.all(32),
                 child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primary,
-                  ),
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 ),
               );
             }
@@ -330,10 +318,7 @@ class _TreinosAlunoState extends State<TreinosAluno> {
 }
 
 class _TreinosDashboard {
-  const _TreinosDashboard({
-    required this.treinos,
-    required this.execucaoAtual,
-  });
+  const _TreinosDashboard({required this.treinos, required this.execucaoAtual});
 
   final List<TreinoModel> treinos;
   final ExecucaoTreinoModel? execucaoAtual;
@@ -390,10 +375,7 @@ class _TreinoCard extends StatelessWidget {
             if (objetivo.isNotEmpty) objetivo,
             '${treino.exercicios.length} exercícios',
           ].join(' • '),
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-          ),
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
@@ -416,11 +398,7 @@ class _TreinoCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.circle,
-                    color: AppColors.primary,
-                    size: 7,
-                  ),
+                  const Icon(Icons.circle, color: AppColors.primary, size: 7),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

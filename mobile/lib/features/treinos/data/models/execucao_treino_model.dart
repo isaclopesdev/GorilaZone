@@ -30,14 +30,10 @@ class ExecucaoTreinoModel {
       id: json['id']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
       iniciadoEm: DateTime.tryParse(json['iniciadoEm']?.toString() ?? ''),
-      finalizadoEm: DateTime.tryParse(
-        json['finalizadoEm']?.toString() ?? '',
-      ),
+      finalizadoEm: DateTime.tryParse(json['finalizadoEm']?.toString() ?? ''),
       observacoes: json['observacoes']?.toString(),
       treino: treinoJson is Map
-          ? TreinoResumoModel.fromJson(
-              Map<String, dynamic>.from(treinoJson),
-            )
+          ? TreinoResumoModel.fromJson(Map<String, dynamic>.from(treinoJson))
           : null,
       exercicios: exerciciosJson is List
           ? exerciciosJson
