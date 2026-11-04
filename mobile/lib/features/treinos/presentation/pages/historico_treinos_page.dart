@@ -34,12 +34,13 @@ class _HistoricoTreinosPageState extends State<HistoricoTreinosPage> {
   String _formatarData(DateTime? data) {
     if (data == null) return 'Data não disponível';
 
-    final dia = data.day.toString().padLeft(2, '0');
-    final mes = data.month.toString().padLeft(2, '0');
-    final hora = data.hour.toString().padLeft(2, '0');
-    final minuto = data.minute.toString().padLeft(2, '0');
+    final local = data.toLocal();
+    final dia = local.day.toString().padLeft(2, '0');
+    final mes = local.month.toString().padLeft(2, '0');
+    final hora = local.hour.toString().padLeft(2, '0');
+    final minuto = local.minute.toString().padLeft(2, '0');
 
-    return '$dia/$mes/${data.year} às $hora:$minuto';
+    return '$dia/$mes/${local.year} às $hora:$minuto';
   }
 
   String _formatarDuracao(ExecucaoTreinoModel execucao) {
