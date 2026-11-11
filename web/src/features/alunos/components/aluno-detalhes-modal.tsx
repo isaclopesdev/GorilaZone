@@ -7,10 +7,12 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 
 import { ApiError } from '@/core/http/api-error'
+import { useAuth } from '@/features/auth/context/auth.context'
 
 import {
   atualizarStatusAluno,
   buscarAlunoPorId,
+  gerarAtivacaoAluno,
 } from '../services/alunos.service'
 import type { StatusAluno } from '../types/aluno.types'
 import { AlunoEditarDados } from './aluno-editar-dados'
@@ -43,10 +45,12 @@ export function AlunoDetalhesModal({
   onFechar,
 }: AlunoDetalhesModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const { sessao } = useAuth()
 
   const consulta = useQuery({
-    queryKey: ['aluno-detalhes', alunoId],
-    queryFn: () => buscarAlunoPorId(alunoId),
+    queryKey: ['aluno-detalhes', sessao?.usuario.id, sessao?.academiaAtual.id, alunoId],
+    enabled: Boolean(sessao),
+    queryFn: ({ signal }) => buscarAlunoPorId(alunoId, signal),
   })
 
   useEffect(() => {
@@ -182,6 +186,8 @@ export function AlunoDetalhesModal({
             aluno={aluno}
           />
 
+          <AtivacaoAluno key={`ativacao-${aluno.id}`} alunoId={aluno.id} />
+
           <FormularioStatusAluno
             key={aluno.id}
             alunoId={aluno.id}
@@ -211,6 +217,8 @@ function FormularioStatusAluno({
   statusAtual: StatusAluno
 }) {
   const queryClient = useQueryClient()
+  const { sessao } = useAuth()
+  const detalhesQueryKey = ['aluno-detalhes', sessao?.usuario.id, sessao?.academiaAtual.id, alunoId]
   const [novoStatus, setNovoStatus] =
     useState<StatusAluno>(statusAtual)
 
@@ -220,7 +228,7 @@ function FormularioStatusAluno({
 
     onSuccess: async (dados) => {
       queryClient.setQueryData(
-        ['aluno-detalhes', alunoId],
+        detalhesQueryKey,
         dados,
       )
 
@@ -312,5 +320,90 @@ function FormularioStatusAluno({
         </p>
       )}
     </form>
+  )
+}
+
+function AtivacaoAluno({ alunoId }: { alunoId: string }) {
+  const [codigo, setCodigo] = useState<Awaited<ReturnType<typeof gerarAtivacaoAluno>> | null>(null)
+  const [pendente, setPendente] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [copiado, setCopiado] = useState(false)
+
+  async function gerar() {
+    if (pendente) return
+
+    setPendente(true)
+    setErro(null)
+    setCopiado(false)
+    try {
+      setCodigo(await gerarAtivacaoAluno(alunoId))
+    } catch (error) {
+      setErro(error instanceof ApiError ? error.message : 'Não foi possível gerar o código.')
+    } finally {
+      setPendente(false)
+    }
+  }
+
+  async function copiar() {
+    if (!codigo) return
+    setErro(null)
+    try {
+      await navigator.clipboard.writeText(codigo.codigo)
+      setCopiado(true)
+    } catch {
+      setErro('Selecione o código no campo para copiar manualmente.')
+    }
+  }
+
+  return (
+    <section className={styles.editSection} aria-labelledby="titulo-ativacao-aluno">
+      <div>
+        <h3 id="titulo-ativacao-aluno" className={styles.editTitle}>Primeiro acesso ao app</h3>
+        <p className={styles.editHint}>
+          Entregue o código ao aluno para ele ativar o acesso. O código vale por 24 horas
+          e a emissão de um novo invalida o anterior.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        className={styles.primaryButton}
+        disabled={pendente}
+        onClick={() => void gerar()}
+      >
+        {pendente ? 'Gerando…' : codigo ? 'Gerar novo código' : 'Gerar código de ativação'}
+      </button>
+
+      {codigo && (
+        <>
+          <div className={styles.formGrid}>
+            <label className={styles.fullField}>
+              <span>Código de uso único</span>
+              <input
+                readOnly
+                value={codigo.codigo}
+                onFocus={(event) => event.currentTarget.select()}
+              />
+            </label>
+          </div>
+          <p className={styles.editHint}>
+            Válido até {new Intl.DateTimeFormat('pt-BR', {
+              dateStyle: 'short',
+              timeStyle: 'short',
+            }).format(new Date(codigo.expiraEm))}
+          </p>
+          <button
+            type="button"
+            className={styles.cancelButton}
+            disabled={pendente}
+            onClick={() => void copiar()}
+          >
+            Copiar código
+          </button>
+          {copiado && <p role="status" className={styles.statusSuccess}>Código copiado.</p>}
+        </>
+      )}
+      {erro && <p role="alert" className={styles.formError}>{erro}</p>}
+    </section>
   )
 }

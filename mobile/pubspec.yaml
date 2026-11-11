@@ -1,10 +1,10 @@
 name: gorilazone_app
-description: "A new Flutter project."
+description: "Área do aluno da GorilaZone."
 
 publish_to: 'none' 
 
 
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.12.2
@@ -15,9 +15,13 @@ dependencies:
     sdk: flutter
 
   
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
   cupertino_icons: ^1.0.8
   dio: ^5.11.1
   flutter_secure_storage: 10.3.1
+  qr_flutter: 4.1.0
 
 dev_dependencies:
   flutter_test:
@@ -33,5 +37,14 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/fonts/OFL-Manrope.txt
+    - assets/fonts/OFL-BarlowCondensed.txt
 
-  
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/manrope-variable.ttf
+    - family: Barlow Condensed
+      fonts:
+        - asset: assets/fonts/barlow-condensed-semibold.ttf
+          weight: 600

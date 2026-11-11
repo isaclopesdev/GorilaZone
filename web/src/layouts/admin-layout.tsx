@@ -60,7 +60,7 @@ const itensMenu: ItemMenu[] = [
     nome: 'Visão geral',
     caminho: '/app/dashboard',
     icone: LayoutDashboard,
-    papeis: papeisGestao,
+    papeis: ['PROPRIETARIO', 'ADMINISTRADOR', 'RECEPCIONISTA'],
     disponivel: true,
   },
   {
@@ -79,7 +79,7 @@ const itensMenu: ItemMenu[] = [
     caminho: '/app/equipe',
     icone: UserRoundCog,
     papeis: ['PROPRIETARIO', 'ADMINISTRADOR'],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Planos e matrículas',
@@ -90,7 +90,7 @@ const itensMenu: ItemMenu[] = [
       'ADMINISTRADOR',
       'RECEPCIONISTA',
     ],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Pagamentos',
@@ -101,7 +101,7 @@ const itensMenu: ItemMenu[] = [
       'ADMINISTRADOR',
       'RECEPCIONISTA',
     ],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Treinos',
@@ -112,21 +112,28 @@ const itensMenu: ItemMenu[] = [
       'ADMINISTRADOR',
       'PROFESSOR',
     ],
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Frequência',
     caminho: '/app/frequencia',
     icone: CalendarCheck,
-    papeis: papeisGestao,
-    disponivel: false,
+    papeis: ['PROPRIETARIO', 'ADMINISTRADOR', 'RECEPCIONISTA'],
+    disponivel: true,
+  },
+  {
+    nome: 'Avaliações',
+    caminho: '/app/avaliacoes',
+    icone: ClipboardList,
+    papeis: ['PROPRIETARIO', 'ADMINISTRADOR', 'PROFESSOR'],
+    disponivel: true,
   },
   {
     nome: 'Comunicação',
     caminho: '/app/comunicacao',
     icone: MessageSquareText,
     papeis: papeisGestao,
-    disponivel: false,
+    disponivel: true,
   },
   {
     nome: 'Risco de abandono',

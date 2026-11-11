@@ -77,7 +77,9 @@ class ExercicioTreinoModel {
       grupoMuscular: json['grupoMuscular']?.toString(),
       series: series is num ? series.toInt() : 0,
       repeticoes: json['repeticoes']?.toString() ?? '-',
-      cargaKg: carga is num ? carga.toDouble() : null,
+      cargaKg: carga is num
+          ? carga.toDouble()
+          : double.tryParse(carga?.toString() ?? ''),
       descansoSegundos: descanso is num ? descanso.toInt() : null,
       observacoes: json['observacoes']?.toString(),
     );

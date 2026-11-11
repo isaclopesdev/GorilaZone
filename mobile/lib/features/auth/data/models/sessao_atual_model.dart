@@ -5,11 +5,13 @@ class SessaoAtualModel {
     required this.mensagem,
     required this.usuario,
     required this.academias,
+    required this.academiaAtual,
   });
 
   final String mensagem;
   final UsuarioAutenticadoModel usuario;
   final List<AcademiaVinculadaModel> academias;
+  final AcademiaVinculadaModel academiaAtual;
 
   factory SessaoAtualModel.fromJson(Map<String, dynamic> json) {
     final message = json['message'];
@@ -40,14 +42,17 @@ class SessaoAtualModel {
 
     final academiaAtualJson = dataJson['academiaAtual'];
 
-    if (academias.isEmpty && academiaAtualJson is Map<String, dynamic>) {
-      academias.add(AcademiaVinculadaModel.fromJson(academiaAtualJson));
+    if (academiaAtualJson is! Map<String, dynamic>) {
+      throw const FormatException('Sessão sem academia ativa.');
     }
+    final academiaAtual = AcademiaVinculadaModel.fromJson(academiaAtualJson);
+    if (academias.isEmpty) academias.add(academiaAtual);
 
     return SessaoAtualModel(
       mensagem: message,
       usuario: UsuarioAutenticadoModel.fromJson(usuarioJson),
       academias: List.unmodifiable(academias),
+      academiaAtual: academiaAtual,
     );
   }
 }

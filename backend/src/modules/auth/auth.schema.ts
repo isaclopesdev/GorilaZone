@@ -238,6 +238,8 @@ export const loginSchema = z
         'A senha informada é inválida.',
       ),
 
+    academiaSlug: z.string().trim().min(1).max(100).regex(/^[a-z0-9-]+$/).optional(),
+
     cliente: z
       .enum(['WEB', 'MOBILE'])
       .default('WEB'),

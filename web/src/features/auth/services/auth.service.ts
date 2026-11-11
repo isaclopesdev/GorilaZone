@@ -12,6 +12,7 @@ import type {
 export type CredenciaisLogin = {
   email: string
   senha: string
+  academiaSlug?: string
 }
 
 export async function realizarLogin(
@@ -23,6 +24,7 @@ export async function realizarLogin(
     email: credenciais.email.trim().toLowerCase(),
     senha: credenciais.senha,
     cliente: 'WEB',
+    ...(credenciais.academiaSlug ? { academiaSlug: credenciais.academiaSlug } : {}),
   })
 
   const dados = response.data.data

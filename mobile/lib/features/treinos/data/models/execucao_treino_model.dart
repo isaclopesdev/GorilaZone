@@ -119,7 +119,9 @@ class ExecucaoExercicioModel {
       concluido: json['concluido'] == true,
       seriesRealizadas: series is num ? series.toInt() : null,
       repeticoesRealizadas: json['repeticoesRealizadas']?.toString(),
-      cargaKg: carga is num ? carga.toDouble() : null,
+      cargaKg: carga is num
+          ? carga.toDouble()
+          : double.tryParse(carga?.toString() ?? ''),
       observacoes: json['observacoes']?.toString(),
       exercicio: exercicio,
     );

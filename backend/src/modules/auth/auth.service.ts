@@ -1,3 +1,4 @@
+import { travarUsuario } from '../../lib/travar-usuario.js'
 import { env } from '../../config/env.js'
 import { AppError } from '../../lib/app-error.js'
 import {
@@ -31,12 +32,15 @@ type CadastroAcademiaInput = {
 type LoginInput = {
   email: string
   senha: string
+  cliente: 'WEB' | 'MOBILE'
+  academiaSlug?: string
   enderecoIp?: string | null
   agenteUsuario?: string | null
 }
 
 type RenovarSessaoInput = {
   refreshToken: string
+  cliente: 'WEB' | 'MOBILE'
   enderecoIp?: string | null
   agenteUsuario?: string | null
 }
@@ -411,12 +415,37 @@ export async function realizarLogin(
     )
   }
 
-  const membroAtual =
-    usuario.membrosAcademias.at(0)
+  const membrosDisponiveis = dados.cliente === 'MOBILE'
+    ? usuario.membrosAcademias.filter((membro) => membro.papel === 'ALUNO')
+    : usuario.membrosAcademias
+
+  if (dados.cliente === 'MOBILE' && membrosDisponiveis.length === 0) {
+    throw new AppError(
+      'Este aplicativo é para alunos com acesso ativo. Consulte sua academia para ativar o acesso.',
+      403,
+      'ACESSO_ALUNO_NECESSARIO',
+    )
+  }
+
+  if (dados.cliente === 'MOBILE' && !dados.academiaSlug && membrosDisponiveis.length > 1) {
+    throw new AppError(
+      'Escolha em qual academia você quer entrar.',
+      409,
+      'ACADEMIA_SELECAO_NECESSARIA',
+      membrosDisponiveis.map(({ academia }) => ({
+        mensagem: academia.nome,
+        opcaoAcademia: { slug: academia.slug, nome: academia.nome },
+      })),
+    )
+  }
+
+  const membroAtual = dados.academiaSlug
+    ? membrosDisponiveis.find((membro) => membro.academia.slug === dados.academiaSlug)
+    : membrosDisponiveis.at(0)
 
   if (!membroAtual) {
     throw new AppError(
-      'O usuário não possui vínculo ativo com uma academia.',
+      'Você não possui vínculo ativo com essa academia.',
       403,
       'SEM_ACADEMIA_ATIVA',
     )
@@ -450,10 +479,8 @@ export async function realizarLogin(
   const sessao =
     await prisma.$transaction(
       async (transacao) => {
-        await transacao.usuario.update({
-          where: {
-            id: usuario.id,
-          },
+        const atualizacaoUsuario = await transacao.usuario.updateMany({
+          where: { id: usuario.id, senhaHash: usuario.senhaHash, status: 'ATIVO' },
           data: {
             ultimoLoginEm: agora,
             ...(novaSenhaHash
@@ -465,10 +492,16 @@ export async function realizarLogin(
           },
         })
 
+        if (atualizacaoUsuario.count !== 1) {
+          throw new AppError('E-mail ou senha inválidos.', 401, 'CREDENCIAIS_INVALIDAS')
+        }
+        const vinculoAtivo = await transacao.membroAcademia.findFirst({ where: { id: membroAtual.id, status: 'ATIVO', papel: membroAtual.papel, academia: { status: 'ATIVA' } }, select: { id: true } })
+        if (!vinculoAtivo) throw new AppError('O vínculo com a academia não está ativo. Entre novamente.', 403, 'VINCULO_NAO_ATIVO')
         return transacao.sessaoUsuario.create({
           data: {
             usuarioId: usuario.id,
             familiaId,
+            membroAcademiaId: membroAtual.id,
             refreshTokenHash,
             enderecoIp:
               dados.enderecoIp ?? null,
@@ -533,6 +566,7 @@ export async function renovarSessao(
         id: true,
         usuarioId: true,
         familiaId: true,
+        membroAcademiaId: true,
         expiraEm: true,
         revogadaEm: true,
         usuario: {
@@ -622,21 +656,17 @@ export async function renovarSessao(
     )
   }
 
-  const membroAtual =
-    sessaoAtual.usuario
-      .membrosAcademias
-      .at(0)
+  const membroAtual = sessaoAtual.usuario.membrosAcademias.find(
+    (membro) => membro.id === sessaoAtual.membroAcademiaId,
+  )
 
-  if (!membroAtual) {
-    await revogarFamiliaSessao(
-      sessaoAtual.familiaId,
-      'SEM_ACADEMIA_ATIVA',
-    )
+  if (!membroAtual || (dados.cliente === 'MOBILE' && membroAtual.papel !== 'ALUNO')) {
+    await revogarFamiliaSessao(sessaoAtual.familiaId, 'VINCULO_SESSAO_INVALIDO')
 
     throw new AppError(
-      'O usuário não possui vínculo ativo com uma academia.',
-      403,
-      'SEM_ACADEMIA_ATIVA',
+      'O vínculo desta sessão mudou. Entre novamente e escolha sua academia.',
+      401,
+      'VINCULO_SESSAO_INVALIDO',
     )
   }
 
@@ -651,6 +681,10 @@ export async function renovarSessao(
   const rotacao =
     await prisma.$transaction(
       async (transacao) => {
+        await travarUsuario(transacao, sessaoAtual.usuarioId)
+        const vinculoAtivo = await transacao.membroAcademia.findFirst({ where: { id: membroAtual.id, status: 'ATIVO', papel: membroAtual.papel, academia: { status: 'ATIVA' } }, select: { id: true } })
+        if (!vinculoAtivo) throw new AppError('O vínculo com a academia não está ativo. Entre novamente.', 403, 'VINCULO_NAO_ATIVO')
+
         const atualizacao =
           await transacao.sessaoUsuario.updateMany({
             where: {
@@ -694,6 +728,7 @@ export async function renovarSessao(
                 sessaoAtual.usuarioId,
               familiaId:
                 sessaoAtual.familiaId,
+              membroAcademiaId: membroAtual.id,
               refreshTokenHash:
                 novoRefreshTokenHash,
               enderecoIp:
@@ -774,18 +809,26 @@ export async function encerrarSessao(
   const refreshTokenHash =
     await criarHashToken(refreshToken)
 
-  const agora = new Date()
+  const sessao = await prisma.sessaoUsuario.findUnique({
+    where: { refreshTokenHash },
+    select: { id: true, familiaId: true },
+  })
 
-  await prisma.sessaoUsuario.updateMany({
-    where: {
-      refreshTokenHash,
-      revogadaEm: null,
-    },
-    data: {
-      ultimoUsoEm: agora,
-      revogadaEm: agora,
-      motivoRevogacao: 'LOGOUT',
-    },
+  if (!sessao) return
+
+  const agora = new Date()
+  const revogacao = { revogadaEm: agora, motivoRevogacao: 'LOGOUT' }
+
+  await prisma.$transaction(async (transacao) => {
+    // Lock the token being presented before checking for a new rotation.
+    await transacao.sessaoUsuario.updateMany({
+      where: { id: sessao.id, revogadaEm: null },
+      data: { ...revogacao, ultimoUsoEm: agora },
+    })
+    await transacao.sessaoUsuario.updateMany({
+      where: { familiaId: sessao.familiaId, revogadaEm: null },
+      data: revogacao,
+    })
   })
 }
 

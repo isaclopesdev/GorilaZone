@@ -180,12 +180,38 @@ function calcularProximaCobranca(
   }
 }
 
+async function executarComTratamentoMatriculaDuplicada<T>(
+  operacao: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await operacao()
+  } catch (erro) {
+    const codigo =
+      typeof erro === 'object' &&
+      erro !== null &&
+      'code' in erro
+        ? (erro as { code?: unknown }).code
+        : undefined
+
+    if (codigo === 'P2002') {
+      throw new AppError(
+        'O aluno já possui uma matrícula ativa ou trancada.',
+        409,
+        'ALUNO_JA_POSSUI_MATRICULA_ATUAL',
+      )
+    }
+
+    throw erro
+  }
+}
+
 export async function criarMatricula(
   academiaId: string,
   criadaPorMembroId: string,
   dados: CriarMatriculaInput,
 ) {
-  return prisma.$transaction(
+  return executarComTratamentoMatriculaDuplicada(() =>
+    prisma.$transaction(
     async (transacao) => {
       const [
         membroResponsavel,
@@ -217,7 +243,15 @@ export async function criarMatricula(
 
             membro: {
               select: {
+                id: true,
                 status: true,
+                entrouEm: true,
+                usuario: {
+                  select: {
+                    status: true,
+                    senhaHash: true,
+                  },
+                },
               },
             },
           },
@@ -273,16 +307,22 @@ export async function criarMatricula(
         )
       }
 
-      if (
-        aluno.membro.status ===
-          'BLOQUEADO' ||
-        aluno.membro.status ===
-          'INATIVO'
-      ) {
+      if (aluno.membro.status === 'BLOQUEADO') {
         throw new AppError(
-          'O acesso deste aluno não permite uma nova matrícula.',
+          'O acesso deste aluno está bloqueado e não permite uma nova matrícula.',
           409,
           'ALUNO_NAO_DISPONIVEL',
+        )
+      }
+
+      if (
+        aluno.membro.usuario.status === 'BLOQUEADO' ||
+        aluno.membro.usuario.status === 'DESATIVADO'
+      ) {
+        throw new AppError(
+          'A conta associada a este aluno não está disponível.',
+          409,
+          'USUARIO_NAO_DISPONIVEL',
         )
       }
 
@@ -331,6 +371,27 @@ export async function criarMatricula(
         },
       })
 
+      if (aluno.membro.status === 'INATIVO') {
+        const contaPodeAcessar =
+          aluno.membro.usuario.status === 'ATIVO' &&
+          Boolean(aluno.membro.usuario.senhaHash)
+
+        await transacao.membroAcademia.update({
+          where: {
+            id: aluno.membro.id,
+          },
+          data: {
+            status: contaPodeAcessar ? 'ATIVO' : 'CONVIDADO',
+            desativadoEm: null,
+            ...(contaPodeAcessar && !aluno.membro.entrouEm
+              ? {
+                  entrouEm: new Date(),
+                }
+              : {}),
+          },
+        })
+      }
+
       return transacao.matricula.create({
         data: {
           academiaId,
@@ -352,7 +413,7 @@ export async function criarMatricula(
         select: matriculaSelect,
       })
     },
-  )
+  ))
 }
 
 export async function listarMatriculas(
@@ -606,7 +667,8 @@ export async function atualizarStatusMatricula(
   matriculaId: string,
   dados: AtualizarStatusMatriculaInput,
 ) {
-  return prisma.$transaction(
+  return executarComTratamentoMatriculaDuplicada(() =>
+    prisma.$transaction(
     async (transacao) => {
       const matricula =
         await transacao.matricula.findFirst({
@@ -614,11 +676,28 @@ export async function atualizarStatusMatricula(
             id: matriculaId,
             academiaId,
           },
-
           select: {
             id: true,
             alunoId: true,
             status: true,
+            aluno: {
+              select: {
+                membro: {
+                  select: {
+                    id: true,
+                    status: true,
+                    entrouEm: true,
+                    desativadoEm: true,
+                    usuario: {
+                      select: {
+                        status: true,
+                        senhaHash: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
         })
 
@@ -630,24 +709,18 @@ export async function atualizarStatusMatricula(
         )
       }
 
-      if (
-        matricula.status ===
-        dados.status
-      ) {
+      if (matricula.status === dados.status) {
         return transacao.matricula.findUniqueOrThrow({
           where: {
             id: matricula.id,
           },
-
           select: matriculaSelect,
         })
       }
 
       if (
-        matricula.status ===
-          'CANCELADA' ||
-        matricula.status ===
-          'ENCERRADA'
+        matricula.status === 'CANCELADA' ||
+        matricula.status === 'ENCERRADA'
       ) {
         throw new AppError(
           'Uma matrícula cancelada ou encerrada não pode ter seu status alterado.',
@@ -658,42 +731,45 @@ export async function atualizarStatusMatricula(
 
       const agora = new Date()
 
-      const matriculaAtualizada =
-        await transacao.matricula.update({
+      await transacao.matricula.update({
+        where: {
+          id: matricula.id,
+        },
+        data: {
+          status: dados.status,
+          trancadaEm:
+            dados.status === 'TRANCADA'
+              ? agora
+              : null,
+          canceladaEm:
+            dados.status === 'CANCELADA'
+              ? agora
+              : null,
+          encerradaEm:
+            dados.status === 'ENCERRADA'
+              ? agora
+              : null,
+        },
+      })
+
+      const matriculasAtuais =
+        await transacao.matricula.findMany({
           where: {
-            id: matricula.id,
+            academiaId,
+            alunoId: matricula.alunoId,
+            status: {
+              in: ['ATIVA', 'TRANCADA'],
+            },
           },
-
-          data: {
-            status: dados.status,
-
-            trancadaEm:
-              dados.status ===
-              'TRANCADA'
-                ? agora
-                : null,
-
-            canceladaEm:
-              dados.status ===
-              'CANCELADA'
-                ? agora
-                : null,
-
-            encerradaEm:
-              dados.status ===
-              'ENCERRADA'
-                ? agora
-                : null,
+          select: {
+            status: true,
           },
-
-          select: matriculaSelect,
         })
 
       const statusAluno =
-        dados.status === 'ATIVA'
+        matriculasAtuais.some((item) => item.status === 'ATIVA')
           ? 'ATIVO'
-          : dados.status ===
-              'TRANCADA'
+          : matriculasAtuais.some((item) => item.status === 'TRANCADA')
             ? 'TRANCADO'
             : 'CANCELADO'
 
@@ -701,19 +777,75 @@ export async function atualizarStatusMatricula(
         where: {
           id: matricula.alunoId,
         },
-
         data: {
           status: statusAluno,
-
-          canceladoEm:
-            statusAluno ===
-            'CANCELADO'
-              ? agora
-              : null,
+          canceladoEm: statusAluno === 'CANCELADO' ? agora : null,
         },
       })
 
-      return matriculaAtualizada
+      const membro = matricula.aluno.membro
+
+      if (
+        statusAluno === 'CANCELADO' &&
+        membro.status !== 'BLOQUEADO'
+      ) {
+        await transacao.membroAcademia.update({
+          where: {
+            id: membro.id,
+          },
+          data: {
+            status: 'INATIVO',
+            desativadoEm: membro.desativadoEm ?? agora,
+          },
+        })
+      } else if (
+        statusAluno === 'ATIVO' &&
+        membro.status === 'INATIVO'
+      ) {
+        const contaPodeAcessar =
+          membro.usuario.status === 'ATIVO' &&
+          Boolean(membro.usuario.senhaHash)
+
+        await transacao.membroAcademia.update({
+          where: {
+            id: membro.id,
+          },
+          data: {
+            status: contaPodeAcessar ? 'ATIVO' : 'CONVIDADO',
+            desativadoEm: null,
+            ...(contaPodeAcessar && !membro.entrouEm
+              ? {
+                  entrouEm: agora,
+                }
+              : {}),
+          },
+        })
+      }
+
+      if (statusAluno !== 'ATIVO') {
+        await transacao.execucaoTreino.updateMany({
+          where: {
+            academiaId,
+            alunoId: matricula.alunoId,
+            status: 'EM_ANDAMENTO',
+          },
+          data: {
+            status: 'CANCELADO',
+            canceladoEm: agora,
+            motivoCancelamento:
+              statusAluno === 'TRANCADO'
+                ? 'Execução encerrada porque a matrícula do aluno foi trancada.'
+                : 'Execução encerrada porque o aluno não possui matrícula ativa.',
+          },
+        })
+      }
+
+      return transacao.matricula.findUniqueOrThrow({
+        where: {
+          id: matricula.id,
+        },
+        select: matriculaSelect,
+      })
     },
-  )
+  ))
 }

@@ -7,6 +7,7 @@ import {
 } from 'react'
 
 import { EVENTO_SESSAO_EXPIRADA } from '@/core/http/api'
+import { queryClient } from '@/app/query-client'
 import { normalizarErroApi } from '@/core/http/api-error'
 import {
   obterSessaoAtual,
@@ -85,6 +86,8 @@ export function AuthProvider({
       credenciais: CredenciaisLogin,
     ): Promise<void> => {
       await realizarLogin(credenciais)
+      await queryClient.cancelQueries()
+      queryClient.clear()
 
       const sessaoAtual =
         await obterSessaoAtual()
@@ -97,11 +100,10 @@ export function AuthProvider({
 
   const sair =
     useCallback(async (): Promise<void> => {
-      try {
-        await realizarLogout()
-      } finally {
-        setSessao(null)
-      }
+      await queryClient.cancelQueries()
+      queryClient.clear()
+      setSessao(null)
+      await realizarLogout()
     }, [])
 
   useEffect(() => {
@@ -142,6 +144,7 @@ export function AuthProvider({
 
   useEffect(() => {
     const encerrarSessaoLocal = () => {
+      void queryClient.cancelQueries().then(() => queryClient.clear())
       setSessao(null)
     }
 

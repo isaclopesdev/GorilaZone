@@ -10,6 +10,7 @@ class LoginController extends ChangeNotifier {
 
   bool _carregando = false;
   String? _mensagemErro;
+  List<({String slug, String nome})> academiasDisponiveis = const [];
 
   bool get carregando => _carregando;
   String? get mensagemErro => _mensagemErro;
@@ -17,6 +18,7 @@ class LoginController extends ChangeNotifier {
   Future<LoginResponseModel?> entrar({
     required String email,
     required String senha,
+    String? academiaSlug,
   }) async {
     if (_carregando) {
       return null;
@@ -24,12 +26,27 @@ class LoginController extends ChangeNotifier {
 
     _carregando = true;
     _mensagemErro = null;
+    academiasDisponiveis = const [];
     notifyListeners();
 
     try {
-      return await _authService.realizarLogin(email: email, senha: senha);
+      return await _authService.realizarLogin(
+        email: email,
+        senha: senha,
+        academiaSlug: academiaSlug,
+      );
     } on ApiException catch (error) {
       _mensagemErro = error.message;
+      if (error.code == 'ACADEMIA_SELECAO_NECESSARIA') {
+        academiasDisponiveis = [
+          for (final item in error.details)
+            if (item['opcaoAcademia'] case {
+              'slug': String slug,
+              'nome': String nome,
+            })
+              (slug: slug, nome: nome),
+        ];
+      }
       return null;
     } catch (_) {
       _mensagemErro = 'Ocorreu um erro inesperado. Tente novamente.';

@@ -127,6 +127,25 @@ export const criarAlunoSchema = z
   })
   .strict()
 
+
+export const ativarContaAlunoSchema = z
+  .object({
+    codigo: z
+      .string()
+      .trim()
+      .regex(/^\d{12}$/, 'O código de ativação deve conter 12 números.'),
+
+    senha: z
+      .string()
+      .min(10, 'A senha precisa ter pelo menos 10 caracteres.')
+      .max(128, 'A senha pode ter no máximo 128 caracteres.')
+      .regex(/[a-z]/, 'A senha precisa possuir uma letra minúscula.')
+      .regex(/[A-Z]/, 'A senha precisa possuir uma letra maiúscula.')
+      .regex(/[0-9]/, 'A senha precisa possuir um número.')
+      .optional(),
+  })
+  .strict()
+
 export const listarAlunosQuerySchema = z
   .object({
     pagina: z.coerce
@@ -179,6 +198,8 @@ export const atualizarStatusAlunoSchema = z
   
 export type CriarAlunoInput = z.infer<typeof criarAlunoSchema>
 
+export type AtivarContaAlunoInput = z.infer<typeof ativarContaAlunoSchema>
+
 export type ListarAlunosQuery = z.infer<
   typeof listarAlunosQuerySchema
 >
@@ -214,3 +235,9 @@ export const atualizarDadosAlunoSchema = z
 export type AtualizarDadosAlunoInput = z.infer<
   typeof atualizarDadosAlunoSchema
 >
+
+export const atualizarMeuPerfilSchema = z.strictObject({
+  nome: z.string().trim().min(3).max(160),
+  telefone: z.string().trim().regex(/^\d{10,13}$/, 'Informe um telefone de 10 a 13 dígitos.').nullable(),
+})
+export type AtualizarMeuPerfilInput = z.infer<typeof atualizarMeuPerfilSchema>

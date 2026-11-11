@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gorilazone_app/features/treinos/presentation/widgets/descanso_treino.dart';
 import 'package:flutter/services.dart';
 import 'package:gorilazone_app/core/network/api_exception.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
@@ -24,6 +25,9 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
 
   bool _finalizando = false;
   bool _cancelando = false;
+
+  bool get _ocupado =>
+      _finalizando || _cancelando || _exercicios.any((item) => item.salvando);
 
   int get _concluidos => _exercicios.where((item) => item.concluido).length;
 
@@ -61,15 +65,39 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
   }
 
   void _marcarAlterado(_ExercicioDraft exercicio) {
-    if (exercicio.salvo) {
-      setState(() {
-        exercicio.salvo = false;
-      });
-    }
+    if (exercicio.alterado) return;
+    setState(() {
+      exercicio.alterado = true;
+      exercicio.salvo = false;
+    });
+  }
+
+  Future<void> _confirmarSaida() async {
+    if (_ocupado) return;
+    final sair = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sair do treino?'),
+        content: const Text(
+          'Há alterações ainda não salvas. Você pode continuar de onde parou no último registro.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Continuar aqui'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sair sem salvar'),
+          ),
+        ],
+      ),
+    );
+    if (sair == true && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _salvarExercicio(_ExercicioDraft exercicio) async {
-    if (exercicio.salvando || _finalizando || _cancelando) {
+    if (_ocupado) {
       return;
     }
 
@@ -88,6 +116,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
       setState(() {
         exercicio.salvando = false;
         exercicio.salvo = true;
+        exercicio.alterado = false;
       });
 
       _mostrarMensagem('Progresso de ${exercicio.item.exercicio.nome} salvo.');
@@ -103,7 +132,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
   }
 
   Future<void> _finalizarTreino() async {
-    if (_finalizando || _cancelando || _exercicios.isEmpty) {
+    if (_ocupado || _exercicios.isEmpty) {
       return;
     }
 
@@ -161,7 +190,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
   }
 
   Future<void> _cancelarTreino() async {
-    if (_finalizando || _cancelando) return;
+    if (_ocupado) return;
 
     final confirmou = await showDialog<bool>(
       context: context,
@@ -217,6 +246,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
   }) {
     return Expanded(
       child: TextField(
+        enabled: !_ocupado,
         controller: controller,
         keyboardType: teclado,
         inputFormatters: teclado == TextInputType.number
@@ -300,12 +330,15 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
               Checkbox(
                 value: draft.concluido,
                 activeColor: AppColors.primary,
-                onChanged: (valor) {
-                  setState(() {
-                    draft.concluido = valor ?? false;
-                    draft.salvo = false;
-                  });
-                },
+                onChanged: _ocupado
+                    ? null
+                    : (valor) {
+                        setState(() {
+                          draft.concluido = valor ?? false;
+                          draft.alterado = true;
+                          draft.salvo = false;
+                        });
+                      },
               ),
             ],
           ),
@@ -348,6 +381,21 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
               ],
             ),
           ),
+          if (exercicio.descansoSegundos case final int descanso
+              when descanso > 0) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                showDragHandle: true,
+                useSafeArea: true,
+                isScrollControlled: true,
+                builder: (_) => DescansoTreino(segundos: descanso),
+              ),
+              icon: const Icon(Icons.timer_outlined),
+              label: const Text('Iniciar descanso'),
+            ),
+          ],
           const SizedBox(height: 14),
           Row(
             children: [
@@ -375,6 +423,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
           ),
           const SizedBox(height: 10),
           TextField(
+            enabled: !_ocupado,
             controller: draft.observacoesController,
             onChanged: (_) => _marcarAlterado(draft),
             minLines: 1,
@@ -388,9 +437,7 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: draft.salvando || _finalizando || _cancelando
-                  ? null
-                  : () => _salvarExercicio(draft),
+              onPressed: _ocupado ? null : () => _salvarExercicio(draft),
               icon: draft.salvando
                   ? const SizedBox(
                       width: 17,
@@ -421,167 +468,173 @@ class _ExecucaoTreinoPageState extends State<ExecucaoTreinoPage> {
     final nomeTreino = widget.execucao.treino?.nome ?? 'Treino';
     final objetivo = widget.execucao.treino?.objetivo;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Treino em andamento')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.surfaceElevated, AppColors.surface],
+    return PopScope(
+      canPop: !_ocupado && !_exercicios.any((item) => item.alterado),
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu && !_ocupado) _confirmarSaida();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Treino em andamento')),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.surfaceElevated, AppColors.surface],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(
-                        Icons.fitness_center_rounded,
-                        color: AppColors.primary,
-                        size: 18,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'SESSÃO ATIVA',
-                        style: TextStyle(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.fitness_center_rounded,
                           color: AppColors.primary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
+                          size: 18,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'SESSÃO ATIVA',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      nomeTreino,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    if ((objetivo ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        objetivo!,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          height: 1.4,
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    nomeTreino,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  if ((objetivo ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      objetivo!,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        height: 1.4,
+                    const SizedBox(height: 18),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Progresso do treino',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          '$_concluidos/${_exercicios.length}',
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 9),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: LinearProgressIndicator(
+                        value: _progresso,
+                        minHeight: 8,
+                        backgroundColor: AppColors.border,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Progresso do treino',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                        ),
-                      ),
-                      Text(
-                        '$_concluidos/${_exercicios.length}',
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Exercícios',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
-                  const SizedBox(height: 9),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: LinearProgressIndicator(
-                      value: _progresso,
-                      minHeight: 8,
-                      backgroundColor: AppColors.border,
-                      color: AppColors.primary,
+                  Text(
+                    '${_exercicios.length} no total',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
+              const SizedBox(height: 12),
+              if (_exercicios.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 28),
                   child: Text(
-                    'Exercícios',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    'Este treino não possui exercícios cadastrados.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                )
+              else
+                for (var indice = 0; indice < _exercicios.length; indice++)
+                  _cartaoExercicio(_exercicios[indice], indice),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            decoration: const BoxDecoration(
+              color: AppColors.background,
+              border: Border(top: BorderSide(color: AppColors.border)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FilledButton.icon(
+                  onPressed: _ocupado || _exercicios.isEmpty
+                      ? null
+                      : _finalizarTreino,
+                  icon: _finalizando
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.textOnPrimary,
+                          ),
+                        )
+                      : const Icon(Icons.flag_rounded),
+                  label: Text(
+                    _finalizando ? 'Finalizando...' : 'Finalizar treino',
                   ),
                 ),
-                Text(
-                  '${_exercicios.length} no total',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
+                const SizedBox(height: 4),
+                TextButton(
+                  onPressed: _ocupado ? null : _cancelarTreino,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                  ),
+                  child: Text(
+                    _cancelando ? 'Cancelando...' : 'Cancelar execução',
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            if (_exercicios.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28),
-                child: Text(
-                  'Este treino não possui exercícios cadastrados.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              )
-            else
-              for (var indice = 0; indice < _exercicios.length; indice++)
-                _cartaoExercicio(_exercicios[indice], indice),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: const BoxDecoration(
-            color: AppColors.background,
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FilledButton.icon(
-                onPressed: _finalizando || _cancelando || _exercicios.isEmpty
-                    ? null
-                    : _finalizarTreino,
-                icon: _finalizando
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.textOnPrimary,
-                        ),
-                      )
-                    : const Icon(Icons.flag_rounded),
-                label: Text(
-                  _finalizando ? 'Finalizando...' : 'Finalizar treino',
-                ),
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: _finalizando || _cancelando ? null : _cancelarTreino,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
-                ),
-                child: Text(
-                  _cancelando ? 'Cancelando...' : 'Cancelar execução',
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -614,36 +667,47 @@ class _ExercicioDraft {
   bool concluido;
   bool salvando = false;
   bool salvo = false;
+  bool alterado = false;
 
   Map<String, dynamic> toPayload() {
-    final payload = <String, dynamic>{
-      'treinoExercicioId': item.treinoExercicioId,
-      'concluido': concluido,
-    };
+    final seriesTexto = seriesController.text.trim();
+    final series = int.tryParse(seriesTexto);
+    if (seriesTexto.isNotEmpty &&
+        (series == null || series < 0 || series > 100)) {
+      throw ApiException(
+        code: 'SERIES_INVALIDAS',
+        message: 'Informe de 0 a 100 séries para ${item.exercicio.nome}.',
+      );
+    }
 
-    final series = int.tryParse(seriesController.text.trim());
-    if (series != null) {
-      payload['seriesRealizadas'] = series;
+    final cargaTexto = cargaController.text.trim().replaceAll(',', '.');
+    final carga = double.tryParse(cargaTexto);
+    if (cargaTexto.isNotEmpty &&
+        (carga == null || !carga.isFinite || carga < 0 || carga > 2000)) {
+      throw ApiException(
+        code: 'CARGA_INVALIDA',
+        message: 'Informe uma carga válida para ${item.exercicio.nome}.',
+      );
     }
 
     final repeticoes = repeticoesController.text.trim();
-    if (repeticoes.isNotEmpty) {
-      payload['repeticoesRealizadas'] = repeticoes;
-    }
-
-    final carga = double.tryParse(
-      cargaController.text.trim().replaceAll(',', '.'),
-    );
-    if (carga != null) {
-      payload['cargaKg'] = carga;
-    }
-
     final observacoes = observacoesController.text.trim();
-    if (observacoes.isNotEmpty) {
-      payload['observacoes'] = observacoes;
+    if (repeticoes.length > 100 || observacoes.length > 1000) {
+      throw ApiException(
+        code: 'TEXTO_LONGO',
+        message:
+            'Resuma as repetições ou observações de ${item.exercicio.nome}.',
+      );
     }
 
-    return payload;
+    return {
+      'treinoExercicioId': item.treinoExercicioId,
+      'concluido': concluido,
+      'seriesRealizadas': series,
+      'repeticoesRealizadas': repeticoes.isEmpty ? null : repeticoes,
+      'cargaKg': carga,
+      'observacoes': observacoes.isEmpty ? null : observacoes,
+    };
   }
 
   void dispose() {

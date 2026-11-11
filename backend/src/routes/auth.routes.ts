@@ -31,6 +31,9 @@ const limiteLogin = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true,
+  // The only 409 from login requests a gym after checking the password.
+  requestWasSuccessful: (_request, response) =>
+    response.statusCode < 400 || response.statusCode === 409,
   message: {
     error: {
       code: 'RATE_LIMIT_EXCEEDED',

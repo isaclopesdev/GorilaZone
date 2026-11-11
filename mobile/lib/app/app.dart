@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:gorilazone_app/core/widgets/gz_motion.dart';
 import 'package:gorilazone_app/core/network/api_client.dart';
 import 'package:gorilazone_app/core/network/api_exception.dart';
 import 'package:gorilazone_app/core/storage/token_storage.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
 import 'package:gorilazone_app/core/theme/app_theme.dart';
+import 'package:gorilazone_app/features/aluno/data/aluno_service.dart';
+import 'package:gorilazone_app/features/treinos/data/services/treinos_service.dart';
 import 'package:gorilazone_app/features/auth/data/models/sessao_atual_model.dart';
 import 'package:gorilazone_app/features/auth/data/services/auth_service.dart';
 import 'package:gorilazone_app/features/auth/presentation/pages/welcome_page.dart';
@@ -17,7 +21,10 @@ class GorilaZoneApp extends StatefulWidget {
 }
 
 class _GorilaZoneAppState extends State<GorilaZoneApp> {
+  final _navigator = GlobalKey<NavigatorState>();
   late final AuthService _authService;
+  late final AlunoService _alunoService;
+  late final TreinosService _treinosService;
 
   late Future<SessaoAtualModel?> _restauracaoDaSessao;
 
@@ -26,9 +33,14 @@ class _GorilaZoneAppState extends State<GorilaZoneApp> {
     super.initState();
 
     final tokenStorage = TokenStorage();
-    final apiClient = ApiClient(tokenStorage: tokenStorage);
+    final apiClient = ApiClient(
+      tokenStorage: tokenStorage,
+      onSessaoExpirada: _voltarAoInicio,
+    );
 
     _authService = AuthService(apiClient, tokenStorage);
+    _alunoService = AlunoService(apiClient);
+    _treinosService = TreinosService(apiClient);
 
     _restauracaoDaSessao = _authService.restaurarSessao();
   }
@@ -44,12 +56,12 @@ class _GorilaZoneAppState extends State<GorilaZoneApp> {
   }
 
   Future<void> _encerrarSessao() async {
-    await _authService.encerrarSessao();
+    await _authService.encerrarSessao(aposLimpezaLocal: _voltarAoInicio);
+  }
 
-    if (!mounted) {
-      return;
-    }
-
+  void _voltarAoInicio() {
+    if (!mounted) return;
+    _navigator.currentState?.popUntil((route) => route.isFirst);
     setState(() {
       _restauracaoDaSessao = Future<SessaoAtualModel?>.value(null);
     });
@@ -69,7 +81,11 @@ class _GorilaZoneAppState extends State<GorilaZoneApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'GorilaZone',
+      navigatorKey: _navigator,
       theme: AppTheme.dark,
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: FutureBuilder<SessaoAtualModel?>(
         future: _restauracaoDaSessao,
         builder: (context, snapshot) {
@@ -93,8 +109,12 @@ class _GorilaZoneAppState extends State<GorilaZoneApp> {
             );
           }
 
-          return AuthenticatedHomePage.fromSessao(
+          return AuthenticatedHomePage(
+            key: ValueKey(sessao.academiaAtual.membroId),
             sessao: sessao,
+            authService: _authService,
+            alunoService: _alunoService,
+            treinosService: _treinosService,
             onLogout: _encerrarSessao,
           );
         },
@@ -107,31 +127,54 @@ class _SessionLoadingPage extends StatelessWidget {
   const _SessionLoadingPage();
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                'assets/images/logo_gorilazone.png',
-                width: 88,
-                height: 88,
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: GzAparecer(
+            child: SizedBox(
+              width: 248,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/logo_gorilazone.png',
+                    width: 100,
+                    height: 100,
+                    excludeFromSemantics: true,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'GORILAZONE',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontFamily: 'Barlow Condensed',
+                      letterSpacing: 4,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  if (!MediaQuery.disableAnimationsOf(context))
+                    const LinearProgressIndicator(
+                      semanticsLabel: 'Verificando sua sessão',
+                      color: AppColors.primary,
+                      backgroundColor: AppColors.surfaceElevated,
+                    ),
+                  const SizedBox(height: 14),
+                  Semantics(
+                    liveRegion: true,
+                    child: const Text(
+                      'Verificando sua sessão…',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              const CircularProgressIndicator(color: AppColors.primary),
-              const SizedBox(height: 18),
-              const Text(
-                'Verificando sua sessão...',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-              ),
-            ],
+            ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _SessionErrorPage extends StatelessWidget {

@@ -5,11 +5,13 @@ class ApiException implements Exception {
     required this.code,
     required this.message,
     this.statusCode,
+    this.details = const [],
   });
 
   final String code;
   final String message;
   final int? statusCode;
+  final List<Map<String, dynamic>> details;
 
   factory ApiException.fromDio(DioException exception) {
     final responseData = exception.response?.data;
@@ -20,12 +22,18 @@ class ApiException implements Exception {
       if (errorData is Map) {
         final code = errorData['code'];
         final message = errorData['message'];
+        final details = errorData['details'];
 
         if (code is String && message is String) {
           return ApiException(
             code: code,
             message: message,
             statusCode: exception.response?.statusCode,
+            details: details is List
+                ? details.whereType<Map<String, dynamic>>().toList(
+                    growable: false,
+                  )
+                : const [],
           );
         }
       }

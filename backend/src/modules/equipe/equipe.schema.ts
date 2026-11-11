@@ -169,6 +169,7 @@ const dadosProfessorConviteSchema = z
   .strict()
 
 const dadosComunsConvite = {
+  enviarEmail: z.boolean().optional(),
   nome: nomeConviteSchema,
   email: emailConviteSchema,
 }
@@ -203,44 +204,15 @@ export const criarConviteEquipeSchema =
       .strict(),
   ])
 
-export const aceitarConviteEquipeSchema = z
-  .object({
-    token: z
-      .string()
-      .trim()
-      .min(
-        40,
-        'O token do convite é inválido.',
-      )
-      .max(
-        512,
-        'O token do convite é inválido.',
-      ),
-
-    senha: z
-      .string()
-      .min(
-        10,
-        'A senha precisa ter pelo menos 10 caracteres.',
-      )
-      .max(
-        128,
-        'A senha pode ter no máximo 128 caracteres.',
-      )
-      .regex(
-        /[a-z]/,
-        'A senha precisa possuir uma letra minúscula.',
-      )
-      .regex(
-        /[A-Z]/,
-        'A senha precisa possuir uma letra maiúscula.',
-      )
-      .regex(
-        /[0-9]/,
-        'A senha precisa possuir um número.',
-      ),
-  })
-  .strict()
+export const senhaNovaEquipeSchema = z.string().min(10, 'Use pelo menos 10 caracteres.').max(128)
+  .regex(/[a-z]/, 'Inclua uma letra min?scula.').regex(/[A-Z]/, 'Inclua uma letra mai?scula.').regex(/[0-9]/, 'Inclua um n?mero.')
+export const consultarConviteEquipeSchema = z.object({ token: z.string().trim().min(40).max(512) }).strict()
+export const aceitarConviteEquipeSchema = consultarConviteEquipeSchema.extend({
+  senha: z.string().min(1, 'Informe sua senha.').max(128),
+  confirmacaoSenha: z.string().max(128).optional(),
+}).strict()
+export const conviteEquipeIdParamsSchema = z.object({ conviteId: z.uuid() }).strict()
+export const reemitirConviteEquipeSchema = z.object({ enviarEmail: z.boolean().optional() }).strict()
 
 function normalizarCampoEditavelNullable(
   valor: unknown,

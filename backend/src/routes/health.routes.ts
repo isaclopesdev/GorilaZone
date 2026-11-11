@@ -11,7 +11,7 @@ healthRouter.get('/', async (_request, response) => {
       status: 'online',
       database: 'online',
       application: 'GorilaZone API',
-      version: '0.2.0',
+      version: '1.1.0',
       timestamp: new Date().toISOString(),
     })
   } catch (error) {

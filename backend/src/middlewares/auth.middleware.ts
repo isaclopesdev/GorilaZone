@@ -108,6 +108,8 @@ export async function autenticar(
         select: {
           id: true,
           usuarioId: true,
+          membroAcademiaId: true,
+          criadoEm: true,
           expiraEm: true,
           revogadaEm: true,
           usuario: {
@@ -139,6 +141,7 @@ export async function autenticar(
     if (
       !sessao ||
       sessao.usuarioId !== usuarioId ||
+      (sessao.membroAcademiaId !== null && sessao.membroAcademiaId !== membroId) ||
       sessao.revogadaEm ||
       sessao.expiraEm.getTime() <=
         agora.getTime()
@@ -160,6 +163,14 @@ export async function autenticar(
 
     const membro =
       sessao.usuario.membrosAcademias.at(0)
+
+    // Legacy sessions have no stored membership. Revoke only the JWT's academy context.
+    if (sessao.membroAcademiaId === null && await prisma.operacaoEquipe.findFirst({
+      where: { academiaId, alvoMembroId: membroId, acao: 'ALTERAR_SITUACAO', criadoEm: { gte: sessao.criadoEm } },
+      select: { id: true },
+    })) {
+      throw new AppError('O acesso deste vínculo foi encerrado. Entre novamente.', 401, 'SESSAO_INVALIDA')
+    }
 
     if (!membro) {
       throw new AppError(

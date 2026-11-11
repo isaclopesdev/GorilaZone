@@ -132,6 +132,8 @@ export async function realizarLoginController(
       await realizarLogin({
         email: dados.email,
         senha: dados.senha,
+        cliente: dados.cliente,
+        academiaSlug: dados.academiaSlug,
         enderecoIp:
           obterEnderecoIp(request),
         agenteUsuario:
@@ -197,6 +199,7 @@ export async function renovarSessaoController(
     const resultado =
       await renovarSessao({
         refreshToken,
+        cliente: dados.cliente,
         enderecoIp:
           obterEnderecoIp(request),
         agenteUsuario:

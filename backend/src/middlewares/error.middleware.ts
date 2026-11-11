@@ -24,6 +24,9 @@ export const tratarErro: ErrorRequestHandler = (
   response,
   _next,
 ) => {
+  if (error instanceof SyntaxError && 'body' in error) {
+    return response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Envie um corpo JSON válido.' } })
+  }
   if (error instanceof AppError) {
     return response.status(error.statusCode).json({
       error: {
@@ -47,13 +50,17 @@ export const tratarErro: ErrorRequestHandler = (
     })
   }
 
-  console.error('Erro não tratado:', error)
+  if (_request.path.includes('/equipe/convites')) {
+    console.error('Falha interna em operação de convite.')
+  } else {
+    console.error('Erro não tratado:', error)
+  }
 
   return response.status(500).json({
     error: {
       code: 'INTERNAL_SERVER_ERROR',
       message: 'Ocorreu um erro interno no servidor.',
-      ...(env.nodeEnv === 'development' && error instanceof Error
+      ...(env.nodeEnv === 'development' && !_request.path.includes('/equipe/convites') && error instanceof Error
         ? { developmentMessage: error.message }
         : {}),
     },

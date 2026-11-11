@@ -9,6 +9,8 @@ import {
   buscarMembroEquipePorIdController,
   criarConviteEquipeController,
   listarEquipeController,
+  reemitirConviteEquipeController,
+  revogarConviteEquipeController,
 } from '../modules/equipe/equipe.controller.js'
 
 export const equipeRouter = Router()
@@ -22,6 +24,8 @@ equipeRouter.get(
     'ADMINISTRADOR',
   ),
   listarEquipeController,
+  reemitirConviteEquipeController,
+  revogarConviteEquipeController,
 )
 
 equipeRouter.post(
@@ -32,6 +36,9 @@ equipeRouter.post(
   ),
   criarConviteEquipeController,
 )
+
+equipeRouter.post('/convites/:conviteId/reemitir', autorizarPapeis('PROPRIETARIO', 'ADMINISTRADOR'), reemitirConviteEquipeController)
+equipeRouter.post('/convites/:conviteId/revogar', autorizarPapeis('PROPRIETARIO', 'ADMINISTRADOR'), revogarConviteEquipeController)
 
 equipeRouter.get(
   '/:membroId',

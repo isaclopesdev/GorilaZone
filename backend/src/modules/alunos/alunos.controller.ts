@@ -7,18 +7,24 @@ import type {
 import { AppError } from '../../lib/app-error.js'
 
 import {
+  ativarContaAlunoSchema,
   alunoIdParamsSchema,
   atualizarDadosAlunoSchema,
+  atualizarMeuPerfilSchema,
   atualizarStatusAlunoSchema,
   criarAlunoSchema,
   listarAlunosQuerySchema,
 } from './alunos.schema.js'
 
 import {
+  ativarContaAluno,
   atualizarDadosAluno,
+  atualizarMeuPerfilAluno,
   atualizarStatusAluno,
   buscarAlunoPorId,
+  buscarMeuPerfilAluno,
   criarAluno,
+  criarCodigoAtivacaoAluno,
   listarAlunos,
 } from './alunos.service.js'
 
@@ -34,6 +40,21 @@ function obterAcademiaId(request: Request): string {
   }
 
   return academiaId
+}
+
+
+function obterMembroId(request: Request): string {
+  const membroId = request.autenticacao?.membroId
+
+  if (!membroId) {
+    throw new AppError(
+      'O vínculo autenticado não está disponível.',
+      401,
+      'CONTEXTO_MEMBRO_AUSENTE',
+    )
+  }
+
+  return membroId
 }
 
 export async function criarAlunoController(
@@ -208,6 +229,117 @@ export async function buscarAlunoPorIdController(
           },
         },
       },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function atualizarMeuPerfilAlunoController(request: Request, response: Response) {
+  const dados = atualizarMeuPerfilSchema.parse(request.body)
+  const { academiaId, membroId, usuarioId } = request.autenticacao!
+  const { membro, ...aluno } = await atualizarMeuPerfilAluno(academiaId, membroId, usuarioId, dados)
+  response.status(200).json({
+    message: 'Perfil atualizado.',
+    data: { aluno: { ...aluno, usuario: membro.usuario, acesso: { membroId: membro.id, status: membro.status } } },
+  })
+}
+
+export async function buscarMeuPerfilAlunoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const aluno = await buscarMeuPerfilAluno(
+      obterAcademiaId(request),
+      obterMembroId(request),
+    )
+
+    const { membro, ...dadosAluno } = aluno
+
+    response.status(200).json({
+      message: 'Perfil do aluno encontrado com sucesso.',
+      data: {
+        aluno: {
+          ...dadosAluno,
+          usuario: membro.usuario,
+          acesso: {
+            membroId: membro.id,
+            status: membro.status,
+          },
+        },
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function criarCodigoAtivacaoAlunoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const paramsValidacao =
+      alunoIdParamsSchema.safeParse(request.params)
+
+    if (!paramsValidacao.success) {
+      throw new AppError(
+        'O identificador do aluno é inválido.',
+        422,
+        'VALIDATION_ERROR',
+        paramsValidacao.error.issues.map((erro) => ({
+          campo: erro.path.join('.'),
+          mensagem: erro.message,
+        })),
+      )
+    }
+
+    const ativacao = await criarCodigoAtivacaoAluno(
+      obterAcademiaId(request),
+      paramsValidacao.data.alunoId,
+      obterMembroId(request),
+    )
+
+    response.status(201).json({
+      message: 'Código de ativação gerado com sucesso.',
+      data: {
+        ativacao,
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function ativarContaAlunoController(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const validacao =
+      ativarContaAlunoSchema.safeParse(request.body)
+
+    if (!validacao.success) {
+      throw new AppError(
+        'Os dados de ativação são inválidos.',
+        422,
+        'VALIDATION_ERROR',
+        validacao.error.issues.map((erro) => ({
+          campo: erro.path.join('.'),
+          mensagem: erro.message,
+        })),
+      )
+    }
+
+    const resultado = await ativarContaAluno(validacao.data)
+
+    response.status(200).json({
+      message: 'Conta do aluno ativada com sucesso.',
+      data: resultado,
     })
   } catch (error) {
     next(error)

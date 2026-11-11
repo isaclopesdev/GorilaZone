@@ -5,6 +5,18 @@ import 'package:gorilazone_app/core/storage/token_storage.dart';
 import 'package:gorilazone_app/features/auth/data/models/login_response_model.dart';
 import 'package:gorilazone_app/features/auth/data/models/sessao_atual_model.dart';
 
+class SegurancaConta {
+  const SegurancaConta({
+    required this.email,
+    required this.emailVerificado,
+    required this.emailDisponivel,
+  });
+
+  final String email;
+  final bool emailVerificado;
+  final bool emailDisponivel;
+}
+
 class AuthService {
   AuthService(this._apiClient, this._tokenStorage);
 
@@ -14,6 +26,7 @@ class AuthService {
   Future<LoginResponseModel> realizarLogin({
     required String email,
     required String senha,
+    String? academiaSlug,
   }) async {
     try {
       final response = await _apiClient.dio.post<Map<String, dynamic>>(
@@ -22,6 +35,7 @@ class AuthService {
           'email': email.trim().toLowerCase(),
           'senha': senha,
           'cliente': 'MOBILE',
+          'academiaSlug': ?academiaSlug,
         },
       );
 
@@ -66,40 +80,99 @@ class AuthService {
     }
   }
 
-  Future<void> encerrarSessao() async {
-    late final String? refreshToken;
-
+  Future<void> ativarAcesso({required String codigo, String? senha}) async {
     try {
-      refreshToken = await _tokenStorage.lerRefreshToken();
-    } catch (_) {
-      throw const ApiException(
-        code: 'TOKEN_STORAGE_ERROR',
-        message: 'Não foi possível acessar sua sessão armazenada.',
+      final resposta = await _apiClient.dio.post<Map<String, dynamic>>(
+        '/public/alunos/ativar',
+        data: {'codigo': codigo, 'senha': ?senha},
       );
+      final dados = resposta.data?['data'];
+      if (dados is! Map || dados['contaAtivada'] != true) {
+        throw const ApiException(
+          code: 'INVALID_RESPONSE',
+          message: 'A API não confirmou a ativação. Consulte sua academia.',
+        );
+      }
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
     }
+  }
 
-    if (refreshToken == null || refreshToken.trim().isEmpty) {
-      await _removerTokensAposLogout();
-      return;
+  Future<SegurancaConta> consultarSeguranca() async {
+    try {
+      final resposta = await _apiClient.dio.get<Map<String, dynamic>>(
+        '/conta/seguranca',
+      );
+      final dados = resposta.data?['data'];
+      if (dados is! Map || dados['email'] is! String) {
+        throw const ApiException(
+          code: 'INVALID_RESPONSE',
+          message: 'Não foi possível consultar a segurança da conta.',
+        );
+      }
+      return SegurancaConta(
+        email: dados['email'] as String,
+        emailVerificado: dados['emailVerificadoEm'] != null,
+        emailDisponivel: dados['emailDisponivel'] == true,
+      );
+    } on DioException catch (erro) {
+      throw ApiException.fromDio(erro);
     }
+  }
 
+  Future<void> solicitarVerificacao() => _enviar('/conta/email/solicitar');
+
+  Future<void> confirmarEmail(String codigo) =>
+      _enviar('/conta/email/confirmar', {'codigo': codigo});
+
+  Future<void> solicitarRecuperacao(String email) =>
+      _enviar('/conta/recuperacao', {'email': email.trim().toLowerCase()});
+
+  Future<void> confirmarRecuperacao({
+    required String email,
+    required String codigo,
+    required String novaSenha,
+  }) => _enviar('/conta/recuperacao/confirmar', {
+    'email': email.trim().toLowerCase(),
+    'codigo': codigo,
+    'novaSenha': novaSenha,
+  });
+
+  Future<void> alterarSenha(String senhaAtual, String novaSenha) async {
+    try {
+      await _apiClient.dio.patch<void>(
+        '/conta/senha',
+        data: {'senhaAtual': senhaAtual, 'novaSenha': novaSenha},
+      );
+    } on DioException catch (erro) {
+      throw ApiException.fromDio(erro);
+    }
+  }
+
+  Future<void> _enviar(String rota, [Map<String, dynamic>? dados]) async {
+    try {
+      await _apiClient.dio.post<void>(rota, data: dados);
+    } on DioException catch (erro) {
+      throw ApiException.fromDio(erro);
+    }
+  }
+
+  Future<void> encerrarSessao({void Function()? aposLimpezaLocal}) async {
+    final tokens = await _removerTokensAposLogout();
+    aposLimpezaLocal?.call();
+    if (tokens == null) return;
     try {
       await _apiClient.dio.post<Map<String, dynamic>>(
         '/auth/logout',
-        data: {'cliente': 'MOBILE', 'refreshToken': refreshToken},
+        data: {'cliente': 'MOBILE', 'refreshToken': tokens.refreshToken},
       );
-    } on DioException catch (error) {
-      final statusCode = error.response?.statusCode;
-
-      if (statusCode != 400 && statusCode != 401 && statusCode != 403) {
-        throw ApiException.fromDio(error);
-      }
+    } on DioException {
+      // Local credentials were already removed, including when offline.
     }
-
-    await _removerTokensAposLogout();
   }
 
   Future<SessaoAtualModel?> restaurarSessao() async {
+    final versao = _tokenStorage.versao;
     try {
       final tokens = await _tokenStorage.lerTokens();
 
@@ -117,7 +190,7 @@ class AuthService {
       return await _consultarSessaoAtual();
     } on DioException catch (error) {
       if (error.response?.statusCode == 401) {
-        await _removerTokensSemFalhar();
+        await _removerTokensSemFalhar(versaoEsperada: versao);
         return null;
       }
 
@@ -147,9 +220,9 @@ class AuthService {
     return SessaoAtualModel.fromJson(responseData);
   }
 
-  Future<void> _removerTokensAposLogout() async {
+  Future<TokensArmazenados?> _removerTokensAposLogout() async {
     try {
-      await _tokenStorage.removerTokens();
+      return await _tokenStorage.encerrarSessaoLocal();
     } catch (_) {
       throw const ApiException(
         code: 'TOKEN_STORAGE_ERROR',
@@ -158,9 +231,9 @@ class AuthService {
     }
   }
 
-  Future<void> _removerTokensSemFalhar() async {
+  Future<void> _removerTokensSemFalhar({int? versaoEsperada}) async {
     try {
-      await _tokenStorage.removerTokens();
+      await _tokenStorage.removerTokens(versaoEsperada: versaoEsperada);
     } catch (_) {
       // Um erro na limpeza não deve esconder o erro original.
     }

@@ -5,9 +5,12 @@ import { autorizarPapeis } from '../middlewares/authorization.middleware.js'
 
 import {
   atualizarDadosAlunoController,
+  atualizarMeuPerfilAlunoController,
   atualizarStatusAlunoController,
   buscarAlunoPorIdController,
+  buscarMeuPerfilAlunoController,
   criarAlunoController,
+  criarCodigoAtivacaoAlunoController,
   listarAlunosController,
 } from '../modules/alunos/alunos.controller.js'
 
@@ -16,11 +19,30 @@ export const alunosRouter = Router()
 alunosRouter.use(autenticar)
 
 alunosRouter.get(
+  '/meu-perfil',
+  autorizarPapeis('ALUNO'),
+  buscarMeuPerfilAlunoController,
+)
+
+alunosRouter.patch('/meu-perfil', autorizarPapeis('ALUNO'), atualizarMeuPerfilAlunoController)
+
+alunosRouter.post(
+  '/:alunoId/ativacao',
+  autorizarPapeis(
+    'PROPRIETARIO',
+    'ADMINISTRADOR',
+    'RECEPCIONISTA',
+  ),
+  criarCodigoAtivacaoAlunoController,
+)
+
+alunosRouter.get(
   '/',
   autorizarPapeis(
     'PROPRIETARIO',
     'ADMINISTRADOR',
     'RECEPCIONISTA',
+    'PROFESSOR',
   ),
   listarAlunosController,
 )
@@ -41,6 +63,7 @@ alunosRouter.get(
     'PROPRIETARIO',
     'ADMINISTRADOR',
     'RECEPCIONISTA',
+    'PROFESSOR',
   ),
   buscarAlunoPorIdController,
 )

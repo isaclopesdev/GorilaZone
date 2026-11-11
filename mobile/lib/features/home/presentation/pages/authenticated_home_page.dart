@@ -1,314 +1,193 @@
 import 'package:flutter/material.dart';
-import 'package:gorilazone_app/core/network/api_exception.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
-import 'package:gorilazone_app/features/auth/data/models/login_response_model.dart';
+import 'package:gorilazone_app/core/widgets/gz_motion.dart';
+import 'package:gorilazone_app/features/auth/data/services/auth_service.dart';
+import 'package:gorilazone_app/features/aluno/data/aluno_service.dart';
+import 'package:gorilazone_app/features/aluno/presentation/aluno_ui.dart';
+import 'package:gorilazone_app/features/aluno/presentation/avisos_aluno_page.dart';
+import 'package:gorilazone_app/features/aluno/presentation/evolucao_aluno_page.dart';
+import 'package:gorilazone_app/features/aluno/presentation/perfil_aluno_page.dart';
+import 'package:gorilazone_app/features/aluno/presentation/presenca_aluno_page.dart';
 import 'package:gorilazone_app/features/auth/data/models/sessao_atual_model.dart';
+import 'package:gorilazone_app/features/home/presentation/pages/inicio_aluno.dart';
+import 'package:gorilazone_app/features/treinos/data/services/treinos_service.dart';
 import 'package:gorilazone_app/features/treinos/presentation/widgets/treinos_aluno.dart';
 
-class AuthenticatedHomePage extends StatelessWidget {
-  AuthenticatedHomePage({
-    required LoginResponseModel login,
-    required this.onLogout,
+class AuthenticatedHomePage extends StatefulWidget {
+  const AuthenticatedHomePage({
     super.key,
-  }) : usuario = login.usuario,
-       academias = login.academias;
-
-  AuthenticatedHomePage.fromSessao({
-    required SessaoAtualModel sessao,
+    required this.sessao,
+    required this.alunoService,
+    required this.authService,
+    required this.treinosService,
     required this.onLogout,
-    super.key,
-  }) : usuario = sessao.usuario,
-       academias = sessao.academias;
+  });
 
-  final UsuarioAutenticadoModel usuario;
-  final List<AcademiaVinculadaModel> academias;
+  final SessaoAtualModel sessao;
+  final AlunoService alunoService;
+  final AuthService authService;
+  final TreinosService treinosService;
   final Future<void> Function() onLogout;
 
   @override
+  State<AuthenticatedHomePage> createState() => _AuthenticatedHomePageState();
+}
+
+enum _Aba { inicio, treinos, presenca, evolucao, perfil }
+
+class _AuthenticatedHomePageState extends State<AuthenticatedHomePage> {
+  _Aba _aba = _Aba.inicio;
+  bool _somenteHoje = true;
+  late String _nome = widget.sessao.usuario.nome;
+  late Future<CaixaDeAvisos> _caixa = widget.alunoService.listarAvisos(
+    1,
+    limite: 1,
+  );
+
+  void _abrir(_Aba aba) => setState(() => _aba = aba);
+
+  Future<void> _abrirAvisos() async {
+    await abrirTelaGz<void>(
+      context,
+      AvisosAlunoPage(service: widget.alunoService),
+    );
+    if (mounted) {
+      setState(() {
+        _caixa = widget.alunoService.listarAvisos(1, limite: 1);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final nomeCompleto = usuario.nome.trim();
-
-    final primeiroNome = nomeCompleto.isEmpty
-        ? 'Aluno'
-        : nomeCompleto.split(RegExp(r'\s+')).first;
-
-    final academia = academias.isEmpty ? null : academias.first;
-
+    final academia = widget.sessao.academiaAtual;
+    final acessoAluno = academia.papel == 'ALUNO';
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        titleSpacing: 18,
         title: Row(
           children: [
             Image.asset(
               'assets/images/logo_gorilazone.png',
               width: 36,
               height: 36,
+              excludeFromSemantics: true,
             ),
-            const SizedBox(width: 10),
-            const Text(
-              'GORILAZONE',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                academia.nome,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
           ],
         ),
         actions: [
-          _LogoutButton(onLogout: onLogout),
-          const SizedBox(width: 8),
+          if (acessoAluno)
+            IconButton(
+              tooltip: 'Avisos da academia',
+              onPressed: _abrirAvisos,
+              icon: FutureBuilder<CaixaDeAvisos>(
+                future: _caixa,
+                builder: (context, snapshot) {
+                  final novos = snapshot.data?.naoLidos ?? 0;
+                  const sino = Icon(Icons.notifications_none_rounded);
+                  return novos > 0
+                      ? Badge.count(count: novos, child: sino)
+                      : sino;
+                },
+              ),
+            ),
+          const SizedBox(width: 10),
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-          children: [
-            Text(
-              'Olá, $primeiroNome!',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Sua jornada de evolução começa aqui.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
-            ),
-            const SizedBox(height: 28),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.success.withValues(alpha: 0.45),
-                ),
+        bottom: !acessoAluno,
+        child: !acessoAluno
+            ? _perfil()
+            : GzAparecer(
+                key: ValueKey(_aba),
+                child: switch (_aba) {
+                  _Aba.inicio => InicioAluno(
+                    nome: _nome,
+                    treinosService: widget.treinosService,
+                    onTreinos: (hoje) => setState(() {
+                      _somenteHoje = hoje;
+                      _aba = _Aba.treinos;
+                    }),
+                    onPresenca: () => _abrir(_Aba.presenca),
+                    onAvisos: _abrirAvisos,
+                  ),
+                  _Aba.treinos => AlunoConteudo(
+                    filhos: [
+                      TreinosAluno(
+                        service: widget.treinosService,
+                        somenteHoje: _somenteHoje,
+                      ),
+                    ],
+                  ),
+                  _Aba.presenca => PresencaAlunoPage(
+                    service: widget.alunoService,
+                  ),
+                  _Aba.evolucao => EvolucaoAlunoPage(
+                    service: widget.alunoService,
+                  ),
+                  _Aba.perfil => _perfil(),
+                },
               ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.verified_user_rounded,
-                    color: AppColors.success,
-                    size: 30,
-                  ),
-                  SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Sessão autenticada',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Aplicativo conectado ao backend GorilaZone.',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'SEU ACESSO',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  _InformationRow(
-                    icon: Icons.person_outline_rounded,
-                    label: 'Usuário',
-                    value: usuario.nome,
-                  ),
-                  const SizedBox(height: 16),
-                  _InformationRow(
-                    icon: Icons.alternate_email_rounded,
-                    label: 'E-mail',
-                    value: usuario.email,
-                  ),
-                  const SizedBox(height: 16),
-                  _InformationRow(
-                    icon: Icons.fitness_center_rounded,
-                    label: 'Academia',
-                    value: academia?.nome ?? 'Nenhuma academia vinculada',
-                  ),
-                  const SizedBox(height: 16),
-                  _InformationRow(
-                    icon: Icons.badge_outlined,
-                    label: 'Perfil',
-                    value: academia?.papel ?? 'Não definido',
-                  ),
-                ],
-              ),
-            ),
-            if (academia?.papel.toUpperCase() == 'ALUNO') ...[
-              const SizedBox(height: 28),
-              const TreinosAluno(),
-            ],
-          ],
-        ),
       ),
-    );
-  }
-}
-
-class _LogoutButton extends StatefulWidget {
-  const _LogoutButton({required this.onLogout});
-
-  final Future<void> Function() onLogout;
-
-  @override
-  State<_LogoutButton> createState() => _LogoutButtonState();
-}
-
-class _LogoutButtonState extends State<_LogoutButton> {
-  bool _carregando = false;
-
-  Future<void> _confirmarLogout() async {
-    if (_carregando) {
-      return;
-    }
-
-    final confirmou = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Sair da conta?'),
-          content: const Text(
-            'Sua sessão será encerrada neste dispositivo. '
-            'Para entrar novamente, será necessário informar seu e-mail e senha.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(false);
-              },
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(true);
-              },
-              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-              child: const Text('Sair'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (confirmou != true || !mounted) {
-      return;
-    }
-
-    setState(() {
-      _carregando = true;
-    });
-
-    try {
-      await widget.onLogout();
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _carregando = false;
-      });
-
-      final mensagem = error is ApiException
-          ? error.message
-          : 'Não foi possível encerrar sua sessão. Tente novamente.';
-
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(mensagem)));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: _carregando ? null : _confirmarLogout,
-      tooltip: 'Sair',
-      icon: _carregando
-          ? const SizedBox(
-              width: 21,
-              height: 21,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.3,
-                color: AppColors.primary,
+      bottomNavigationBar: acessoAluno
+          ? NavigationBar(
+              height: 68,
+              selectedIndex: _aba.index,
+              onDestinationSelected: (indice) => _abrir(_Aba.values[indice]),
+              backgroundColor: AppColors.surface,
+              indicatorColor: const Color(0xFF513519),
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (estados) => TextStyle(
+                  fontSize: 10,
+                  fontWeight: estados.contains(WidgetState.selected)
+                      ? FontWeight.w800
+                      : FontWeight.w600,
+                ),
               ),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: 'Início',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.fitness_center_rounded),
+                  label: 'Treinos',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.qr_code_2_rounded),
+                  label: 'Presença',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.show_chart_rounded),
+                  label: 'Evolução',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline_rounded),
+                  selectedIcon: Icon(Icons.person_rounded),
+                  label: 'Perfil',
+                ),
+              ],
             )
-          : const Icon(Icons.logout_rounded),
+          : null,
     );
   }
-}
 
-class _InformationRow extends StatelessWidget {
-  const _InformationRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: AppColors.primary, size: 22),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  PerfilAlunoPage _perfil() => PerfilAlunoPage(
+    sessao: widget.sessao,
+    service: widget.alunoService,
+    authService: widget.authService,
+    nome: _nome,
+    onNomeAlterado: (nome) => setState(() => _nome = nome),
+    onLogout: widget.onLogout,
+  );
 }

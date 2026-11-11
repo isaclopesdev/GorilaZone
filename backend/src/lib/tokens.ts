@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { SignJWT, jwtVerify } from 'jose'
 import { env } from '../config/env.js'
 
@@ -86,6 +86,12 @@ export function criarTokenOpaco(): string {
 
 export function criarHashToken(token: string): string {
   return createHash('sha256').update(token, 'utf8').digest('hex')
+}
+
+export function criarHashCodigoAtivacao(codigo: string): string {
+  return createHmac('sha256', env.jwtAccessSecret)
+    .update('gorilazone:ativacao-aluno:' + codigo, 'utf8')
+    .digest('hex')
 }
 
 export function criarFamiliaSessaoId(): string {

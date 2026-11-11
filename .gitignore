@@ -1,15 +1,98 @@
+# Dependências e arquivos compilados
 node_modules/
 dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Cliente Prisma gerado
+/backend/src/generated/prisma/
+
+# Configurações privadas
 .env
 .env.*
 !.env.example
+!.env.*.example
+.tokens
+
+# Chaves e assinatura
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Flutter e Dart
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
-build/
-coverage/
-*.log
+.pub-cache/
+.pub/
+**/doc/api/
+**/Flutter/.last_build_id
+**/Flutter/ephemeral/
+**/flutter/ephemeral/
+app.*.symbols
+app.*.map.json
+
+# Android
+.gradle/
+/mobile/android/local.properties
+/mobile/android/key.properties
+/mobile/android/app/debug/
+/mobile/android/app/profile/
+/mobile/android/app/release/
+
+# Integração, backups e sessões locais
+/.integration-backup/
+/.integration-runtime/
+/.playwright-cli/
+/playwright/.auth/
+/backups/
+*.dump
+*.backup
+
+# Ferramentas locais de desenvolvimento
+/.agents/
+/GorilaZone_Ferramentas_Codex/
+
+# Editores e arquivos temporários
 .idea/
 .vscode/
+.atom/
+.history/
+.svn/
+.swiftpm/
+.build/
+.buildlog/
+migrate_working_dir/
+__pycache__/
+*.iml
+*.ipr
+*.iws
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db
 
-.tokens
+# React / ferramentas de build
+.next/
+.nuxt/
+.vite/
+.turbo/
+out/
+
+# Backups e tempor?rios (migra??es SQL permanecem versionadas)
+*.bak
+*.old
+*.orig
+*.tmp
+*.temp
+*.sql.gz
+*.sql.zip
+*.sqlite
+*.sqlite3
+/skills-lock.json

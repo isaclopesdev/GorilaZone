@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gorilazone_app/core/network/api_client.dart';
 import 'package:gorilazone_app/core/network/api_exception.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
 import 'package:gorilazone_app/features/treinos/data/models/execucao_treino_model.dart';
@@ -9,32 +8,41 @@ import 'package:gorilazone_app/features/treinos/presentation/pages/execucao_trei
 import 'package:gorilazone_app/features/treinos/presentation/pages/historico_treinos_page.dart';
 
 class TreinosAluno extends StatefulWidget {
-  const TreinosAluno({super.key});
+  const TreinosAluno({
+    super.key,
+    required this.service,
+    this.somenteHoje = true,
+  });
+
+  final bool somenteHoje;
+
+  final TreinosService service;
 
   @override
   State<TreinosAluno> createState() => _TreinosAlunoState();
 }
 
 class _TreinosAlunoState extends State<TreinosAluno> {
-  late final TreinosService _service;
+  TreinosService get _service => widget.service;
   late Future<_TreinosDashboard> _consulta;
 
-  bool _somenteHoje = true;
+  late bool _somenteHoje;
   String? _iniciandoTreinoId;
 
   @override
   void initState() {
     super.initState();
-    _service = TreinosService(ApiClient());
+    _somenteHoje = widget.somenteHoje;
     _consulta = _buscarDados();
   }
 
   Future<_TreinosDashboard> _buscarDados() async {
-    final treinos = _somenteHoje
-        ? await _service.listarTreinosHoje()
-        : await _service.listarMeusTreinos();
-
-    final execucaoAtual = await _service.buscarExecucaoEmAndamento();
+    final (treinos, execucaoAtual) = await (
+      _somenteHoje
+          ? _service.listarTreinosHoje()
+          : _service.listarMeusTreinos(),
+      _service.buscarExecucaoEmAndamento(),
+    ).wait;
 
     return _TreinosDashboard(treinos: treinos, execucaoAtual: execucaoAtual);
   }
@@ -183,14 +191,11 @@ class _TreinosAlunoState extends State<TreinosAluno> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Text('Seus treinos', style: Theme.of(context).textTheme.titleLarge),
+        Wrap(
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                'Seus treinos',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
             TextButton.icon(
               onPressed: _abrirHistorico,
               icon: const Icon(Icons.history_rounded, size: 18),

@@ -14,6 +14,7 @@ import type {
 
 export async function listarAlunos(
   filtros: ListarAlunosFiltros = {},
+  signal?: AbortSignal,
 ): Promise<DadosListagemAlunos> {
   try {
     const response = await api.get<
@@ -33,6 +34,7 @@ export async function listarAlunos(
             }
           : {}),
       },
+      signal,
     })
 
     return response.data.data
@@ -84,11 +86,12 @@ export async function criarAluno(
 
 export async function buscarAlunoPorId(
   alunoId: string,
+  signal?: AbortSignal,
 ): Promise<DadosDetalhesAluno> {
   try {
     const response = await api.get<
       RespostaApi<DadosDetalhesAluno>
-    >(`/alunos/${encodeURIComponent(alunoId)}`)
+    >(`/alunos/${encodeURIComponent(alunoId)}`, { signal })
 
     return response.data.data
   } catch (error) {
@@ -123,6 +126,18 @@ export async function atualizarDadosAluno(
     >(`/alunos/${encodeURIComponent(alunoId)}`, dados)
 
     return response.data.data
+  } catch (error) {
+    throw normalizarErroApi(error)
+  }
+}
+
+export async function gerarAtivacaoAluno(alunoId: string) {
+  try {
+    const response = await api.post<
+      RespostaApi<{ ativacao: { codigo: string; expiraEm: string } }>
+    >(`/alunos/${encodeURIComponent(alunoId)}/ativacao`)
+
+    return response.data.data.ativacao
   } catch (error) {
     throw normalizarErroApi(error)
   }

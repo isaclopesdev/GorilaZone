@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
-  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -23,6 +22,7 @@ import {
 import { useForm } from 'react-hook-form'
 
 import { ApiError } from '@/core/http/api-error'
+import { useAuth } from '@/features/auth/context/auth.context'
 
 import {
   criarAlunoFormularioSchema,
@@ -161,6 +161,7 @@ function LinhaAluno({
 
 export function AlunosPage() {
   const queryClient = useQueryClient()
+  const { sessao } = useAuth()
   
     const [alunoSelecionadoId, setAlunoSelecionadoId] =
     useState<string | null>(null)
@@ -199,20 +200,22 @@ export function AlunosPage() {
   const consultaAlunos = useQuery({
     queryKey: [
       'alunos',
+      sessao?.usuario.id,
+      sessao?.academiaAtual.id,
       {
         pagina,
         busca,
         status,
       },
     ],
-    queryFn: () =>
+    enabled: Boolean(sessao),
+    queryFn: ({ signal }) =>
       listarAlunos({
         pagina,
         limite: limitePorPagina,
         busca: busca || undefined,
         status: status || undefined,
-      }),
-    placeholderData: keepPreviousData,
+      }, signal),
   })
 
   const cadastroAluno = useMutation({

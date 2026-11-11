@@ -5,6 +5,7 @@ import {
 import { useState, type FormEvent } from 'react'
 
 import { ApiError } from '@/core/http/api-error'
+import { useAuth } from '@/features/auth/context/auth.context'
 
 import { atualizarDadosAluno } from '../services/alunos.service'
 import type {
@@ -26,6 +27,8 @@ export function AlunoEditarDados({
   aluno,
 }: AlunoEditarDadosProps) {
   const queryClient = useQueryClient()
+  const { sessao } = useAuth()
+  const detalhesQueryKey = ['aluno-detalhes', sessao?.usuario.id, sessao?.academiaAtual.id, aluno.id]
 
   const [editando, setEditando] = useState(false)
   const [cpf, setCpf] = useState('')
@@ -39,14 +42,14 @@ export function AlunoEditarDados({
 
     onMutate: async () => {
       await queryClient.cancelQueries({
-        queryKey: ['aluno-detalhes', aluno.id],
+        queryKey: detalhesQueryKey,
         exact: true,
       })
     },
 
     onSuccess: async (dados) => {
       queryClient.setQueryData(
-        ['aluno-detalhes', aluno.id],
+        detalhesQueryKey,
         dados,
       )
 

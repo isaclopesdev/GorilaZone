@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import atletaLogin from '@/assets/login_athlete.png'
 import logoGorilaZone from '@/assets/logo_gorilazone.png'
@@ -23,6 +23,8 @@ import styles from './login-page.module.css'
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const convite = location.state as { email?: string; academiaSlug?: string; academiaNome?: string } | null
   const { entrar } = useAuth()
 
   const [mostrarSenha, setMostrarSenha] = useState(false)
@@ -37,7 +39,7 @@ export function LoginPage() {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
+      email: convite?.email ?? '',
       senha: '',
     },
   })
@@ -48,9 +50,9 @@ export function LoginPage() {
     setErroDaApi(null)
 
     try {
-      await entrar(dados)
+      await entrar({ ...dados, academiaSlug: convite?.academiaSlug })
 
-      navigate('/app/dashboard', {
+      navigate('/app', {
         replace: true,
       })
     } catch (error) {
@@ -130,6 +132,7 @@ export function LoginPage() {
             </p>
           </header>
 
+          {convite?.academiaNome && <p>Entre para acessar {convite.academiaNome}.</p>}
           <form
             className={styles.form}
             onSubmit={handleSubmit(enviarFormulario)}

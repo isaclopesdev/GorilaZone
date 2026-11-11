@@ -1,4 +1,4 @@
-import {
+﻿import {
   ArrowRight,
   BellRing,
   ChartNoAxesCombined,
@@ -140,20 +140,20 @@ export function HomePage() {
                   <div className={styles.metrics}>
                     <article>
                       <UsersRound size={20} />
-                      <span>Alunos ativos</span>
-                      <strong>286</strong>
+                      <span>Cadastros e matrículas</span>
+                      <strong>Gestão diária</strong>
                     </article>
 
                     <article>
                       <Dumbbell size={20} />
-                      <span>Treinos ativos</span>
-                      <strong>174</strong>
+                      <span>Rotina dos professores</span>
+                      <strong>Treinos conectados</strong>
                     </article>
 
                     <article>
                       <BellRing size={20} />
-                      <span>Precisam de atenção</span>
-                      <strong>18</strong>
+                      <span>Experiência do aluno</span>
+                      <strong>Acompanhamento</strong>
                     </article>
                   </div>
 
@@ -184,8 +184,7 @@ export function HomePage() {
                           Acompanhamento ativo
                         </strong>
                         <small>
-                          Identifique quedas de frequência
-                          antes do abandono.
+                          Perceba sinais de queda na frequência e decida quem acompanhar.
                         </small>
                       </div>
                     </article>
@@ -270,6 +269,22 @@ export function HomePage() {
             frequência e evolução retornam para a equipe
             acompanhar.
           </p>
+        </section>
+
+        <section className={styles.workflow} aria-labelledby="workflow-title">
+          <div className={styles.workflowHeading}>
+            <span>UMA ROTINA CONECTADA</span>
+            <h2 id="workflow-title">Cada pessoa vê o que precisa para fazer seu trabalho.</h2>
+          </div>
+          <div className={styles.workflowGrid}>
+            <article><span>01</span><h3>Gestão organiza</h3><p>Alunos, equipe, planos, matrículas e financeiro em um painel para a academia.</p></article>
+            <article><span>02</span><h3>Professor acompanha</h3><p>Fichas, avaliações e frequência ajudam a equipe a entender a evolução do aluno.</p></article>
+            <article><span>03</span><h3>Aluno participa</h3><p>No aplicativo, consulta o treino e registra cargas, repetições e presença.</p></article>
+          </div>
+          <div className={styles.finalCta}>
+            <div><span>GORILAZONE PARA A SUA ACADEMIA</span><h2>Conheça a plataforma na rotina da sua equipe.</h2></div>
+            <Link className={styles.primaryButton} to="/contato">Solicitar demonstração <ArrowRight size={18} /></Link>
+          </div>
         </section>
       </main>
     </div>

@@ -572,3 +572,48 @@
     gap: 18px;
   }
 }
+.header { position: sticky; top: 0; border-bottom-color: #25282b; background: rgb(9 10 11 / 92%); }
+.headerContent, .heroContent, .resources { width: min(1240px, calc(100% - 64px)); }
+.headerContent { min-height: 80px; }
+.brand { letter-spacing: .12em; }
+.navigation a, .loginLink { min-height: 44px; display: inline-flex; align-items: center; }
+.headerCta { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border-radius: 10px; font-size: 13px; }
+.hero { min-height: 680px; }
+.heroContent { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: clamp(40px, 6vw, 84px); padding: 74px 0 84px; }
+.heroCopy h1 { max-width: 620px; font-size: clamp(48px, 5.5vw, 78px); line-height: 1.02; }
+.heroCopy > p { font-size: 17px; line-height: 1.75; }
+.badge { color: #ffb167; }
+.primaryButton, .secondaryButton { min-height: 52px; border-radius: 10px; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.primaryButton:hover, .secondaryButton:hover { transform: translateY(-2px); }
+.primaryButton { background: var(--gz-color-primary); box-shadow: none; }
+.productPreview { border-radius: 14px; transform: none; box-shadow: 0 32px 90px rgb(0 0 0 / 40%); }
+.previewBody { min-height: 380px; }
+.metrics { grid-template-columns: 1fr; }
+.metrics article { grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
+.metrics article svg { grid-row: span 2; }
+.metrics span { white-space: normal; }
+.metrics strong { font-size: 14px; }
+.previewGrid { grid-template-columns: 1fr; }
+.resources { padding: 104px 0; }
+.sectionHeading { max-width: 720px; }
+.sectionHeading h2 { max-width: 680px; font-size: clamp(34px, 4vw, 52px); line-height: 1.08; letter-spacing: -.04em; }
+.sectionHeading p, .integration > p { color: var(--gz-color-text-secondary); font-size: 16px; line-height: 1.75; }
+.resourceGrid { margin-top: 44px; gap: 16px; }
+.resourceGrid article { min-height: 230px; padding: 28px; border-radius: 14px; background: linear-gradient(145deg, #191c1f, #101214); }
+.resourceGrid h3 { margin: 25px 0 10px; font-size: 19px; }
+.resourceGrid p { color: #adb2b8; font-size: 14px; line-height: 1.65; }
+.integration { width: min(1240px, calc(100% - 64px)); margin-bottom: 64px; padding: clamp(28px, 5vw, 58px); border-radius: 16px; }
+.integration h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.08; letter-spacing: -.04em; }
+.workflow { width: min(1240px, calc(100% - 64px)); margin: 0 auto; padding: 36px 0 104px; }
+.workflowHeading { max-width: 680px; }
+.workflowHeading > span, .finalCta > div > span { color: var(--gz-color-primary); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+.workflowHeading h2, .finalCta h2 { margin: 14px 0 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -.04em; }
+.workflowGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 38px; }
+.workflowGrid article { padding: 24px; border: 1px solid var(--gz-color-border); border-radius: 14px; background: var(--gz-color-surface); }
+.workflowGrid article > span { color: var(--gz-color-primary); font-size: 12px; font-weight: 850; letter-spacing: .12em; }
+.workflowGrid h3 { margin: 28px 0 9px; font-size: 18px; }
+.workflowGrid p { margin: 0; color: var(--gz-color-text-secondary); font-size: 14px; line-height: 1.65; }
+.finalCta { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-top: 68px; padding: 34px; border: 1px solid #44301f; border-radius: 15px; background: linear-gradient(110deg, rgb(255 138 36 / 9%), #121416 60%); }
+.finalCta h2 { max-width: 620px; font-size: clamp(27px, 3vw, 38px); }
+@media (max-width: 1000px) { .heroContent { grid-template-columns: 1fr; } .productPreview { max-width: 760px; width: 100%; margin: auto; } }
+@media (max-width: 720px) { .headerContent, .heroContent, .resources, .integration, .workflow { width: min(100% - 36px, 1240px); } .headerContent { min-height: 68px; } .headerCta { display: inline-flex; padding-inline: 11px; font-size: 11px; } .headerActions { gap: 12px; } .hero { min-height: auto; } .heroContent { padding: 56px 0 66px; gap: 38px; } .heroCopy h1 { font-size: clamp(42px, 12vw, 58px); } .productPreview { display: block; } .previewContent { padding: 16px; } .previewBody { grid-template-columns: 44px 1fr; } .metrics { grid-template-columns: 1fr; } .resourceGrid, .workflowGrid { grid-template-columns: 1fr; } .resources { padding: 68px 0; } .integration { margin-bottom: 36px; } .workflow { padding-bottom: 68px; } .finalCta { align-items: stretch; flex-direction: column; margin-top: 42px; padding: 24px; } .finalCta .primaryButton { width: 100%; } }

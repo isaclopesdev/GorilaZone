@@ -104,7 +104,7 @@ api.interceptors.response.use(
     const rotaSemRenovacao =
       rota.includes('/auth/login') ||
       rota.includes('/auth/refresh') ||
-      rota.includes('/auth/logout')
+      rota.includes('/auth/logout') || rota.includes('/public/equipe/convites/')
 
     if (
       error.response?.status !== 401 ||

@@ -300,22 +300,71 @@ const resultadoExercicioSchema = z
       .int()
       .min(0)
       .max(100)
+      .nullable()
       .optional(),
 
     repeticoesRealizadas: z
       .string()
       .trim()
       .max(100)
+      .nullable()
       .optional(),
 
     cargaKg: z
       .number()
       .min(0)
       .max(2000)
+      .nullable()
       .optional(),
 
     observacoes:
-      textoOpcional(1000),
+      textoOpcional(1000).nullable(),
+  })
+  .strict()
+
+const atualizarProgressoExercicioSchema = z
+  .object({
+    treinoExercicioId: z.string().uuid(),
+    concluido: z.boolean().optional(),
+    seriesRealizadas: z.number().int().min(0).max(100).nullable().optional(),
+    repeticoesRealizadas: z.string().trim().min(1).max(100).nullable().optional(),
+    cargaKg: z.number().min(0).max(2000).nullable().optional(),
+    observacoes: z.string().trim().min(1).max(1000).nullable().optional(),
+  })
+  .strict()
+  .refine(
+    (dados) =>
+      dados.concluido !== undefined ||
+      dados.seriesRealizadas !== undefined ||
+      dados.repeticoesRealizadas !== undefined ||
+      dados.cargaKg !== undefined ||
+      dados.observacoes !== undefined,
+    {
+      message: 'Informe ao menos um campo para atualizar o progresso.',
+    },
+  )
+
+export const atualizarProgressoExecucaoSchema = z
+  .object({
+    exercicios: z
+      .array(atualizarProgressoExercicioSchema)
+      .min(1, 'Informe ao menos um exercício.')
+      .max(100),
+  })
+  .strict()
+  .refine(
+    (dados) =>
+      new Set(
+        dados.exercicios.map((item) => item.treinoExercicioId),
+      ).size === dados.exercicios.length,
+    {
+      message: 'Não informe o mesmo exercício mais de uma vez.',
+    },
+  )
+
+export const cancelarExecucaoSchema = z
+  .object({
+    motivo: z.string().trim().min(3).max(500).optional(),
   })
   .strict()
 
@@ -360,3 +409,9 @@ export type FinalizarExecucaoInput =
   z.infer<
     typeof finalizarExecucaoSchema
   >
+
+export type AtualizarProgressoExecucaoInput =
+  z.infer<typeof atualizarProgressoExecucaoSchema>
+
+export type CancelarExecucaoInput =
+  z.infer<typeof cancelarExecucaoSchema>

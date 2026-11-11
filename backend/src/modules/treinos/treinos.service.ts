@@ -2,7 +2,9 @@ import { AppError } from '../../lib/app-error.js'
 import { prisma } from '../../lib/prisma.js'
 
 import type {
+  AtualizarProgressoExecucaoInput,
   AtualizarStatusTreinoInput,
+  CancelarExecucaoInput,
   AtualizarTreinoInput,
   CriarTreinoInput,
   FinalizarExecucaoInput,
@@ -84,6 +86,8 @@ const execucaoSelect = {
   status: true,
   iniciadoEm: true,
   finalizadoEm: true,
+  canceladoEm: true,
+  motivoCancelamento: true,
   observacoes: true,
   criadoEm: true,
   atualizadoEm: true,
@@ -860,59 +864,49 @@ export async function iniciarExecucaoTreino(
   membroId: string,
   treinoId: string,
 ) {
-  return prisma.$transaction(
-    async (transacao) => {
-      const aluno =
-        await transacao.aluno.findFirst({
+  try {
+    return await prisma.$transaction(
+      async (transacao) => {
+        const aluno = await transacao.aluno.findFirst({
           where: {
             academiaId,
             membroId,
           },
-
           select: {
             id: true,
             status: true,
           },
         })
 
-      if (!aluno) {
-        throw new AppError(
-          'Perfil de aluno não encontrado.',
-          404,
-          'ALUNO_NAO_ENCONTRADO',
-        )
-      }
+        if (!aluno) {
+          throw new AppError(
+            'Perfil de aluno não encontrado.',
+            404,
+            'ALUNO_NAO_ENCONTRADO',
+          )
+        }
 
-      if (
-        aluno.status !== 'ATIVO'
-      ) {
-        throw new AppError(
-          'O aluno não está ativo.',
-          409,
-          'ALUNO_INATIVO',
-        )
-      }
+        if (aluno.status !== 'ATIVO') {
+          throw new AppError(
+            'O aluno não está ativo.',
+            409,
+            'ALUNO_INATIVO',
+          )
+        }
 
-      const treino =
-        await transacao.treino.findFirst({
+        const treino = await transacao.treino.findFirst({
           where: {
             id: treinoId,
             academiaId,
-            alunoId:
-              aluno.id,
-            status:
-              'ATIVO',
+            alunoId: aluno.id,
+            status: 'ATIVO',
           },
-
           select: {
             id: true,
-
             exercicios: {
               orderBy: {
-                ordem:
-                  'asc',
+                ordem: 'asc',
               },
-
               select: {
                 id: true,
               },
@@ -920,72 +914,325 @@ export async function iniciarExecucaoTreino(
           },
         })
 
-      if (!treino) {
+        if (!treino) {
+          throw new AppError(
+            'Treino não encontrado ou não disponível para este aluno.',
+            404,
+            'TREINO_NAO_ENCONTRADO',
+          )
+        }
+
+        const execucaoAberta =
+          await transacao.execucaoTreino.findFirst({
+            where: {
+              academiaId,
+              alunoId: aluno.id,
+              status: 'EM_ANDAMENTO',
+            },
+            select: {
+              id: true,
+            },
+          })
+
+        if (execucaoAberta) {
+          throw new AppError(
+            'Já existe um treino em andamento. Retome ou cancele a execução atual antes de iniciar outro.',
+            409,
+            'TREINO_JA_EM_ANDAMENTO',
+            [
+              {
+                campo: 'execucaoId',
+                mensagem: execucaoAberta.id,
+              },
+            ],
+          )
+        }
+
+        return transacao.execucaoTreino.create({
+          data: {
+            academiaId,
+            treinoId: treino.id,
+            alunoId: aluno.id,
+            status: 'EM_ANDAMENTO',
+            exercicios: {
+              create: treino.exercicios.map((exercicio) => ({
+                treinoExercicioId: exercicio.id,
+              })),
+            },
+          },
+          select: execucaoSelect,
+        })
+      },
+    )
+  } catch (erro) {
+    const codigo =
+      typeof erro === 'object' &&
+      erro !== null &&
+      'code' in erro
+        ? (erro as { code?: unknown }).code
+        : undefined
+
+    if (codigo === 'P2002') {
+      throw new AppError(
+        'Já existe um treino em andamento. Retome ou cancele a execução atual antes de iniciar outro.',
+        409,
+        'TREINO_JA_EM_ANDAMENTO',
+      )
+    }
+
+    throw erro
+  }
+}
+
+export async function buscarExecucaoEmAndamento(
+  academiaId: string,
+  membroId: string,
+) {
+  const aluno = await obterAlunoPorMembro(academiaId, membroId)
+
+  if (aluno.status !== 'ATIVO') {
+    throw new AppError(
+      'O aluno não está ativo.',
+      409,
+      'ALUNO_INATIVO',
+    )
+  }
+
+  return prisma.execucaoTreino.findFirst({
+    where: {
+      academiaId,
+      alunoId: aluno.id,
+      status: 'EM_ANDAMENTO',
+    },
+    orderBy: {
+      iniciadoEm: 'desc',
+    },
+    select: execucaoSelect,
+  })
+}
+
+export async function atualizarProgressoExecucaoTreino(
+  academiaId: string,
+  membroId: string,
+  execucaoId: string,
+  dados: AtualizarProgressoExecucaoInput,
+) {
+  return prisma.$transaction(async (transacao) => {
+    const aluno = await transacao.aluno.findFirst({
+      where: {
+        academiaId,
+        membroId,
+      },
+      select: {
+        id: true,
+        status: true,
+      },
+    })
+
+    if (!aluno) {
+      throw new AppError(
+        'Perfil de aluno não encontrado.',
+        404,
+        'ALUNO_NAO_ENCONTRADO',
+      )
+    }
+
+    if (aluno.status !== 'ATIVO') {
+      throw new AppError(
+        'O aluno não está ativo.',
+        409,
+        'ALUNO_INATIVO',
+      )
+    }
+
+    // A atualização condicional bloqueia a linha da execução na transação.
+    // Isso impede que progresso, finalização e cancelamento concorram entre si.
+    const execucaoReservada =
+      await transacao.execucaoTreino.updateMany({
+        where: {
+          id: execucaoId,
+          academiaId,
+          alunoId: aluno.id,
+          status: 'EM_ANDAMENTO',
+        },
+        data: {
+          atualizadoEm: new Date(),
+        },
+      })
+
+    if (execucaoReservada.count !== 1) {
+      throw new AppError(
+        'A execução não foi encontrada ou não está mais em andamento.',
+        409,
+        'EXECUCAO_TREINO_NAO_EDITAVEL',
+      )
+    }
+
+    const execucao = await transacao.execucaoTreino.findFirst({
+      where: {
+        id: execucaoId,
+        academiaId,
+        alunoId: aluno.id,
+      },
+      select: {
+        id: true,
+        exercicios: {
+          select: {
+            treinoExercicioId: true,
+          },
+        },
+      },
+    })
+
+    if (!execucao) {
+      throw new AppError(
+        'Execução de treino não encontrada.',
+        404,
+        'EXECUCAO_TREINO_NAO_ENCONTRADA',
+      )
+    }
+
+    const exerciciosPermitidos = new Set(
+      execucao.exercicios.map((item) => item.treinoExercicioId),
+    )
+
+    for (const item of dados.exercicios) {
+      if (!exerciciosPermitidos.has(item.treinoExercicioId)) {
         throw new AppError(
-          'Treino não encontrado ou não disponível para este aluno.',
+          'Um dos exercícios informados não pertence a esta execução.',
+          422,
+          'EXERCICIO_EXECUCAO_INVALIDO',
+        )
+      }
+    }
+
+    for (const item of dados.exercicios) {
+      await transacao.execucaoExercicio.update({
+        where: {
+          execucaoTreinoId_treinoExercicioId: {
+            execucaoTreinoId: execucao.id,
+            treinoExercicioId: item.treinoExercicioId,
+          },
+        },
+        data: {
+          ...(item.concluido !== undefined
+            ? { concluido: item.concluido }
+            : {}),
+          ...(item.seriesRealizadas !== undefined
+            ? { seriesRealizadas: item.seriesRealizadas }
+            : {}),
+          ...(item.repeticoesRealizadas !== undefined
+            ? { repeticoesRealizadas: item.repeticoesRealizadas }
+            : {}),
+          ...(item.cargaKg !== undefined
+            ? { cargaKg: item.cargaKg }
+            : {}),
+          ...(item.observacoes !== undefined
+            ? { observacoes: item.observacoes }
+            : {}),
+        },
+      })
+    }
+
+    return transacao.execucaoTreino.findUniqueOrThrow({
+      where: {
+        id: execucao.id,
+      },
+      select: execucaoSelect,
+    })
+  })
+}
+
+export async function cancelarExecucaoTreino(
+  academiaId: string,
+  membroId: string,
+  execucaoId: string,
+  dados: CancelarExecucaoInput,
+) {
+  return prisma.$transaction(async (transacao) => {
+    const aluno = await transacao.aluno.findFirst({
+      where: {
+        academiaId,
+        membroId,
+      },
+      select: {
+        id: true,
+        status: true,
+      },
+    })
+
+    if (!aluno) {
+      throw new AppError(
+        'Perfil de aluno não encontrado.',
+        404,
+        'ALUNO_NAO_ENCONTRADO',
+      )
+    }
+
+    if (aluno.status !== 'ATIVO') {
+      throw new AppError(
+        'O aluno não está ativo.',
+        409,
+        'ALUNO_INATIVO',
+      )
+    }
+
+    const agora = new Date()
+    const execucaoReservada =
+      await transacao.execucaoTreino.updateMany({
+        where: {
+          id: execucaoId,
+          academiaId,
+          alunoId: aluno.id,
+          status: 'EM_ANDAMENTO',
+        },
+        data: {
+          atualizadoEm: agora,
+        },
+      })
+
+    if (execucaoReservada.count !== 1) {
+      const execucaoExistente =
+        await transacao.execucaoTreino.findFirst({
+          where: {
+            id: execucaoId,
+            academiaId,
+            alunoId: aluno.id,
+          },
+          select: execucaoSelect,
+        })
+
+      if (!execucaoExistente) {
+        throw new AppError(
+          'Execução de treino não encontrada.',
           404,
-          'TREINO_NAO_ENCONTRADO',
+          'EXECUCAO_TREINO_NAO_ENCONTRADA',
         )
       }
 
-      const execucaoAberta =
-        await transacao.execucaoTreino.findFirst({
-          where: {
-            academiaId,
-            alunoId:
-              aluno.id,
-            status:
-              'EM_ANDAMENTO',
-          },
-
-          select: {
-            id: true,
-          },
-        })
-
-      if (execucaoAberta) {
-        throw new AppError(
-  'Já existe um treino em andamento.',
-  409,
-  'TREINO_JA_EM_ANDAMENTO',
-  [
-    {
-      campo: 'execucaoId',
-      mensagem: execucaoAberta.id,
-    },
-  ],
-)
+      if (execucaoExistente.status === 'CANCELADO') {
+        return execucaoExistente
       }
 
-      return transacao.execucaoTreino.create({
-        data: {
-          academiaId,
-          treinoId:
-            treino.id,
-          alunoId:
-            aluno.id,
+      throw new AppError(
+        'Somente uma execução em andamento pode ser cancelada.',
+        409,
+        'EXECUCAO_TREINO_NAO_CANCELAVEL',
+      )
+    }
 
-          status:
-            'EM_ANDAMENTO',
-
-          exercicios: {
-            create:
-              treino.exercicios.map(
-                (
-                  exercicio,
-                ) => ({
-                  treinoExercicioId:
-                    exercicio.id,
-                }),
-              ),
-          },
-        },
-
-        select:
-          execucaoSelect,
-      })
-    },
-  )
+    return transacao.execucaoTreino.update({
+      where: {
+        id: execucaoId,
+      },
+      data: {
+        status: 'CANCELADO',
+        canceladoEm: agora,
+        motivoCancelamento: dados.motivo ?? 'Cancelado pelo aluno.',
+      },
+      select: execucaoSelect,
+    })
+  })
 }
 
 export async function finalizarExecucaoTreino(
@@ -994,52 +1241,60 @@ export async function finalizarExecucaoTreino(
   execucaoId: string,
   dados: FinalizarExecucaoInput,
 ) {
-  return prisma.$transaction(
-    async (transacao) => {
-      const aluno =
-        await transacao.aluno.findFirst({
-          where: {
-            academiaId,
-            membroId,
-          },
+  return prisma.$transaction(async (transacao) => {
+    const aluno = await transacao.aluno.findFirst({
+      where: {
+        academiaId,
+        membroId,
+      },
+      select: {
+        id: true,
+        status: true,
+      },
+    })
 
-          select: {
-            id: true,
-          },
-        })
+    if (!aluno) {
+      throw new AppError(
+        'Perfil de aluno não encontrado.',
+        404,
+        'ALUNO_NAO_ENCONTRADO',
+      )
+    }
 
-      if (!aluno) {
-        throw new AppError(
-          'Perfil de aluno não encontrado.',
-          404,
-          'ALUNO_NAO_ENCONTRADO',
-        )
-      }
+    if (aluno.status !== 'ATIVO') {
+      throw new AppError(
+        'O aluno não está ativo.',
+        409,
+        'ALUNO_INATIVO',
+      )
+    }
 
-      const execucao =
+    const agora = new Date()
+    const execucaoReservada =
+      await transacao.execucaoTreino.updateMany({
+        where: {
+          id: execucaoId,
+          academiaId,
+          alunoId: aluno.id,
+          status: 'EM_ANDAMENTO',
+        },
+        data: {
+          atualizadoEm: agora,
+        },
+      })
+
+    if (execucaoReservada.count !== 1) {
+      const execucaoExistente =
         await transacao.execucaoTreino.findFirst({
           where: {
-            id:
-              execucaoId,
+            id: execucaoId,
             academiaId,
-            alunoId:
-              aluno.id,
+            alunoId: aluno.id,
           },
-
-          select: {
-            id: true,
-            status: true,
-
-            exercicios: {
-              select: {
-                id: true,
-                treinoExercicioId: true,
-              },
-            },
-          },
+          select: execucaoSelect,
         })
 
-      if (!execucao) {
+      if (!execucaoExistente) {
         throw new AppError(
           'Execução de treino não encontrada.',
           404,
@@ -1047,123 +1302,108 @@ export async function finalizarExecucaoTreino(
         )
       }
 
-      if (
-        execucao.status !==
-        'EM_ANDAMENTO'
-      ) {
-        throw new AppError(
-          'Esta execução de treino já foi finalizada.',
-          409,
-          'EXECUCAO_TREINO_FINALIZADA',
-        )
+      if (execucaoExistente.status === 'CONCLUIDO') {
+        return execucaoExistente
       }
 
-      const permitidos =
-        new Set(
-          execucao.exercicios.map(
-            (item) =>
-              item.treinoExercicioId,
-          ),
-        )
-
-      const recebidos =
-        new Set<string>()
-
-      for (
-        const resultado
-        of dados.exercicios
-      ) {
-        if (
-          !permitidos.has(
-            resultado.treinoExercicioId,
-          )
-        ) {
-          throw new AppError(
-            'Um dos exercícios informados não pertence a esta execução.',
-            422,
-            'EXERCICIO_EXECUCAO_INVALIDO',
-          )
-        }
-
-        if (
-          recebidos.has(
-            resultado.treinoExercicioId,
-          )
-        ) {
-          throw new AppError(
-            'O mesmo exercício foi informado mais de uma vez.',
-            422,
-            'EXERCICIO_DUPLICADO',
-          )
-        }
-
-        recebidos.add(
-          resultado.treinoExercicioId,
-        )
-      }
-
-      await Promise.all(
-        dados.exercicios.map(
-          (resultado) =>
-            transacao.execucaoExercicio.update({
-              where: {
-                execucaoTreinoId_treinoExercicioId:
-                  {
-                    execucaoTreinoId:
-                      execucao.id,
-
-                    treinoExercicioId:
-                      resultado.treinoExercicioId,
-                  },
-              },
-
-              data: {
-                concluido:
-                  resultado.concluido,
-
-                seriesRealizadas:
-                  resultado.seriesRealizadas ??
-                  null,
-
-                repeticoesRealizadas:
-                  resultado.repeticoesRealizadas ??
-                  null,
-
-                cargaKg:
-                  resultado.cargaKg ??
-                  null,
-
-                observacoes:
-                  resultado.observacoes ??
-                  null,
-              },
-            }),
-        ),
+      throw new AppError(
+        'Esta execução não pode mais ser finalizada.',
+        409,
+        execucaoExistente.status === 'CANCELADO'
+          ? 'EXECUCAO_TREINO_CANCELADA'
+          : 'EXECUCAO_TREINO_FINALIZADA',
       )
+    }
 
-      return transacao.execucaoTreino.update({
+    const execucao = await transacao.execucaoTreino.findFirst({
+      where: {
+        id: execucaoId,
+        academiaId,
+        alunoId: aluno.id,
+        status: 'EM_ANDAMENTO',
+      },
+      select: {
+        id: true,
+        exercicios: {
+          select: {
+            id: true,
+            treinoExercicioId: true,
+          },
+        },
+      },
+    })
+
+    if (!execucao) {
+      throw new AppError(
+        'Execução de treino não encontrada.',
+        404,
+        'EXECUCAO_TREINO_NAO_ENCONTRADA',
+      )
+    }
+
+    const permitidos = new Set(
+      execucao.exercicios.map((item) => item.treinoExercicioId),
+    )
+    const recebidos = new Set<string>()
+
+    for (const resultado of dados.exercicios) {
+      if (!permitidos.has(resultado.treinoExercicioId)) {
+        throw new AppError(
+          'Um dos exercícios informados não pertence a esta execução.',
+          422,
+          'EXERCICIO_EXECUCAO_INVALIDO',
+        )
+      }
+
+      if (recebidos.has(resultado.treinoExercicioId)) {
+        throw new AppError(
+          'O mesmo exercício foi informado mais de uma vez.',
+          422,
+          'EXERCICIO_DUPLICADO',
+        )
+      }
+
+      recebidos.add(resultado.treinoExercicioId)
+    }
+
+    for (const resultado of dados.exercicios) {
+      await transacao.execucaoExercicio.update({
         where: {
-          id:
-            execucao.id,
+          execucaoTreinoId_treinoExercicioId: {
+            execucaoTreinoId: execucao.id,
+            treinoExercicioId: resultado.treinoExercicioId,
+          },
         },
-
         data: {
-          status:
-            'CONCLUIDO',
-
-          finalizadoEm:
-            new Date(),
-
-          observacoes:
-            dados.observacoes ??
-            null,
+          concluido: resultado.concluido,
+          ...(resultado.seriesRealizadas !== undefined
+            ? { seriesRealizadas: resultado.seriesRealizadas }
+            : {}),
+          ...(resultado.repeticoesRealizadas !== undefined
+            ? { repeticoesRealizadas: resultado.repeticoesRealizadas }
+            : {}),
+          ...(resultado.cargaKg !== undefined
+            ? { cargaKg: resultado.cargaKg }
+            : {}),
+          ...(resultado.observacoes !== undefined
+            ? { observacoes: resultado.observacoes }
+            : {}),
         },
-
-        select:
-          execucaoSelect,
       })
-    },
-  )
+    }
+
+    return transacao.execucaoTreino.update({
+      where: {
+        id: execucao.id,
+      },
+      data: {
+        status: 'CONCLUIDO',
+        finalizadoEm: agora,
+        observacoes: dados.observacoes ?? null,
+      },
+      select: execucaoSelect,
+    })
+  })
 }
 
 export async function listarMeuHistoricoTreinos(

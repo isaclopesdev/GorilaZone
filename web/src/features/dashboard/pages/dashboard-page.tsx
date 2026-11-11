@@ -1,4 +1,9 @@
+﻿import { useQuery } from '@tanstack/react-query'
+import { api } from '@/core/http/api'
+
 import {
+  AlertTriangle,
+  ArrowUpRight,
   Building2,
   CalendarCheck,
   CreditCard,
@@ -6,6 +11,7 @@ import {
   UserRoundCheck,
   UsersRound,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { useAuth } from '@/features/auth/context/auth.context'
 import type {
@@ -30,31 +36,19 @@ const rotulosStatusAcademia: Record<StatusAcademia, string> = {
   CANCELADA: 'Cancelada',
 }
 
-const indicadores = [
-  {
-    titulo: 'Alunos ativos',
-    descricao: 'Será conectado ao módulo de alunos',
-    icone: UsersRound,
-  },
-  {
-    titulo: 'Presenças hoje',
-    descricao: 'Será conectado ao controle de frequência',
-    icone: CalendarCheck,
-  },
-  {
-    titulo: 'Mensalidades pendentes',
-    descricao: 'Será conectado ao módulo financeiro',
-    icone: CreditCard,
-  },
-  {
-    titulo: 'Alunos em atenção',
-    descricao: 'Será calculado pelo risco de abandono',
-    icone: ShieldAlert,
-  },
-]
+type ResumoDashboard = {
+  indicadores: { alunosAtivos: number; presencasHoje: number; mensalidadesPendentes: number; alunosEmAtencao: number }
+  riscoAbandono: { maioresRiscos: Array<{ aluno: { id: string; nome: string; matricula: string }; score: number; nivel: 'BAIXO' | 'MEDIO' | 'ALTO'; diasSemFrequencia: number; motivos: string[] }> }
+}
 
 export function DashboardPage() {
   const { sessao } = useAuth()
+  const podeVerResumo = Boolean(sessao && ['PROPRIETARIO', 'ADMINISTRADOR', 'RECEPCIONISTA'].includes(sessao.academiaAtual.papel))
+  const resumo = useQuery({
+    queryKey: ['dashboard-resumo', sessao?.usuario.id, sessao?.academiaAtual.id],
+    enabled: podeVerResumo,
+    queryFn: async ({ signal }) => (await api.get<{ data: { resumo: ResumoDashboard } }>('/dashboard/resumo', { signal })).data.data.resumo,
+  })
 
   if (!sessao) {
     return null
@@ -68,6 +62,7 @@ export function DashboardPage() {
     day: '2-digit',
     month: 'long',
   }).format(new Date())
+  const maioresRiscos = resumo.data?.riscoAbandono.maioresRiscos ?? []
 
   return (
     <div className={styles.page}>
@@ -95,7 +90,12 @@ export function DashboardPage() {
         className={styles.metricsGrid}
         aria-label="Indicadores da academia"
       >
-        {indicadores.map((indicador) => {
+        {[
+          { titulo: 'Alunos ativos', descricao: 'Alunos com vínculo ativo', icone: UsersRound, valor: resumo.data?.indicadores.alunosAtivos },
+          { titulo: 'Presenças hoje', descricao: 'Registros de entrada no dia', icone: CalendarCheck, valor: resumo.data?.indicadores.presencasHoje },
+          { titulo: 'Mensalidades pendentes', descricao: 'Matrículas com cobrança vencida', icone: CreditCard, valor: resumo.data?.indicadores.mensalidadesPendentes },
+          { titulo: 'Alunos em atenção', descricao: 'Classificação heurística: risco médio ou alto', icone: ShieldAlert, valor: resumo.data?.indicadores.alunosEmAtencao },
+        ].map((indicador) => {
           const Icone = indicador.icone
 
           return (
@@ -108,15 +108,36 @@ export function DashboardPage() {
                   <Icone size={21} />
                 </div>
 
-                <span>Em preparação</span>
+                <span>{!podeVerResumo ? 'Acesso limitado' : resumo.isLoading ? 'Carregando' : resumo.isError ? 'Indisponível' : indicador.valor === 0 ? 'Sem registros' : 'Atualizado'}</span>
               </div>
 
-              <strong>—</strong>
+              <strong>{!podeVerResumo || resumo.isError ? '—' : indicador.valor ?? '—'}</strong>
               <h2>{indicador.titulo}</h2>
-              <p>{indicador.descricao}</p>
+              <p>{!podeVerResumo ? 'Indicador indisponível para este perfil.' : resumo.isError ? 'Não foi possível carregar este indicador.' : indicador.descricao}</p>
             </article>
           )
         })}
+      </section>
+
+      <section className={styles.priorityPanel} aria-labelledby="priority-title">
+        <div className={styles.priorityHeading}>
+          <div>
+            <span>ACOMPANHAMENTO</span>
+            <h2 id="priority-title">Alunos que pedem atenção</h2>
+            <p>Sinalizações baseadas em frequência e atividade recente para orientar a equipe.</p>
+          </div>
+          <Link to="/app/alunos" className={styles.priorityLink}>Ver alunos <ArrowUpRight size={16} /></Link>
+        </div>
+        <p className={styles.methodNote}><AlertTriangle size={16} /> Classificação heurística por regras explícitas. É um sinal para acompanhamento da equipe, não uma previsão de abandono.</p>
+        {!podeVerResumo ? <div className={styles.priorityState}>O resumo de acompanhamento está disponível para proprietário, administrador e recepcionista.</div> : resumo.isLoading ? <div className={styles.priorityState} role="status">Carregando prioridades…</div> : resumo.isError ? <div className={styles.priorityState} role="alert">Não foi possível carregar os alunos em atenção.</div> : maioresRiscos.length === 0 ? <div className={styles.priorityState}>Nenhum aluno requer atenção pelos critérios atuais.</div> : (
+          <div className={styles.riskList}>
+            {maioresRiscos.map((risco) => <article className={styles.riskRow} key={risco.aluno.id}>
+              <div><strong>{risco.aluno.nome}</strong><span>Matrícula {risco.aluno.matricula} · {risco.diasSemFrequencia} dias sem frequência</span></div>
+              <span className={`${styles.riskBadge} ${styles[`risk${risco.nivel}`]}`}>{risco.nivel === 'ALTO' ? 'Alto' : risco.nivel === 'MEDIO' ? 'Médio' : 'Baixo'} · {risco.score}</span>
+              <small>{risco.motivos[0] ?? 'Acompanhe a atividade recente deste aluno.'}</small>
+            </article>)}
+          </div>
+        )}
       </section>
 
       <section className={styles.dashboardGrid}>
@@ -172,8 +193,8 @@ export function DashboardPage() {
         <article className={styles.panel}>
           <div className={styles.panelHeader}>
             <div>
-              <span>ESTRUTURA DO SISTEMA</span>
-              <h2>Próximos módulos</h2>
+              <span>PRÓXIMOS PASSOS</span>
+              <h2>Rotina da academia</h2>
             </div>
 
             <Building2 size={23} />
@@ -183,32 +204,32 @@ export function DashboardPage() {
             <div className={styles.progressItem}>
               <span className={styles.completedIndicator} />
               <div>
-                <strong>Autenticação e segurança</strong>
-                <small>Concluído</small>
+                <strong>Revise alunos com cobrança vencida</strong>
+                <small>{resumo.data?.indicadores.mensalidadesPendentes ?? '—'} matrículas pendentes</small>
               </div>
             </div>
 
             <div className={styles.progressItem}>
               <span className={styles.currentIndicator} />
               <div>
-                <strong>Painel administrativo</strong>
-                <small>Em desenvolvimento</small>
+                <strong>Acompanhe a frequência de hoje</strong>
+                <small>{resumo.data?.indicadores.presencasHoje ?? '—'} presenças registradas</small>
               </div>
             </div>
 
             <div className={styles.progressItem}>
               <span />
               <div>
-                <strong>Gestão de alunos e equipe</strong>
-                <small>Próximo módulo</small>
+                <strong>Atualize os cadastros da academia</strong>
+                <small>{resumo.data?.indicadores.alunosAtivos ?? '—'} alunos ativos</small>
               </div>
             </div>
 
             <div className={styles.progressItem}>
               <span />
               <div>
-                <strong>Planos, treinos e frequência</strong>
-                <small>Planejado</small>
+                <strong>Converse com quem está em atenção</strong>
+                <small>Sinal baseado nos critérios exibidos acima</small>
               </div>
             </div>
           </div>

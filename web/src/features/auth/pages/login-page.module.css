@@ -397,3 +397,17 @@
     font-size: 32px;
   }
 }
+.page { grid-template-columns: minmax(0, 1.12fr) minmax(410px, .88fr); background: #090a0b; }
+.hero { min-height: 100svh; }
+.heroImage { object-position: center 38%; filter: saturate(.82); }
+.heroOverlay { background: linear-gradient(90deg, rgb(9 10 11 / 50%), rgb(9 10 11 / 12%) 72%), linear-gradient(0deg, rgb(9 10 11 / 88%), transparent 68%); }
+.heroContent { padding: clamp(28px, 4vw, 58px); }
+.heroMessage h1 { max-width: 680px; font-size: clamp(46px, 5.1vw, 72px); line-height: 1.02; }
+.formPanel { border-left: 1px solid #24282c; background: radial-gradient(circle at 90% 8%, rgb(255 138 36 / 8%), transparent 25rem), #0c0e10; }
+.formContainer { width: min(100%, 420px); }
+.formHeader h2 { font-size: clamp(30px, 3vw, 40px); }
+.fieldControl { min-height: 52px; border-radius: 10px; background: #141719; }
+.submitButton { min-height: 52px; border-radius: 10px; background: var(--gz-color-primary); box-shadow: none; }
+.apiError { border-radius: 10px; }
+@media (max-width: 960px) { .page { grid-template-columns: minmax(0, 1fr); } .hero { display: grid; min-height: 300px; } .heroContent { min-height: 300px; gap: 30px; } .heroMessage { padding: 22px 0 0; } .heroMessage h1 { font-size: clamp(38px, 7vw, 58px); } .formPanel { min-height: auto; padding: 50px 24px 24px; border-left: 0; } .mobileBrand { display: none; } .formContainer { margin: 0 auto; } .footer { margin-top: 34px; } }
+@media (max-width: 560px) { .hero { min-height: 230px; } .heroContent { min-height: 230px; padding: 24px; } .heroMessage { padding: 0; } .heroMessage h1 { margin: 12px 0; } .heroMessage p { font-size: 14px; } .featureList { margin-top: 16px; } .formPanel { padding: 34px 20px 20px; } .formHeader { margin-bottom: 24px; } .form { gap: 18px; } }

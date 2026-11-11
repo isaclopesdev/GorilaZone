@@ -4,16 +4,20 @@ import 'package:gorilazone_app/core/network/auth_interceptor.dart';
 import 'package:gorilazone_app/core/storage/token_storage.dart';
 
 class ApiClient {
-  ApiClient({Dio? dio, Dio? dioRenovacao, TokenStorage? tokenStorage})
-    : dio = dio ?? _criarDioBase() {
+  ApiClient({
+    Dio? dio,
+    Dio? dioRenovacao,
+    TokenStorage? tokenStorage,
+    void Function()? onSessaoExpirada,
+  }) : dio = dio ?? _criarDioBase() {
     final armazenamentoTokens = tokenStorage ?? TokenStorage();
     final clienteRenovacao = dioRenovacao ?? _criarDioBase();
 
     this.dio.interceptors.add(
       AuthInterceptor(
-        dio: this.dio,
         dioRenovacao: clienteRenovacao,
         tokenStorage: armazenamentoTokens,
+        onSessaoExpirada: onSessaoExpirada,
       ),
     );
   }

@@ -29,6 +29,8 @@ class AcademiaVinculadaModel {
     required this.status,
     required this.membroId,
     required this.papel,
+    this.email,
+    this.telefone,
   });
 
   final String id;
@@ -37,6 +39,8 @@ class AcademiaVinculadaModel {
   final String status;
   final String membroId;
   final String papel;
+  final String? email;
+  final String? telefone;
 
   factory AcademiaVinculadaModel.fromJson(Map<String, dynamic> json) {
     return AcademiaVinculadaModel(
@@ -46,6 +50,8 @@ class AcademiaVinculadaModel {
       status: json['status'] as String,
       membroId: json['membroId'] as String,
       papel: json['papel'] as String,
+      email: json['email'] as String?,
+      telefone: json['telefone'] as String?,
     );
   }
 }

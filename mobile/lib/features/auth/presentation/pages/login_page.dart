@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gorilazone_app/core/widgets/gz_motion.dart';
+import 'package:gorilazone_app/features/auth/presentation/pages/conta_pages.dart';
 import 'package:gorilazone_app/core/theme/app_colors.dart';
 import 'package:gorilazone_app/features/auth/data/services/auth_service.dart';
 import 'package:gorilazone_app/features/auth/presentation/controllers/login_controller.dart';
@@ -78,6 +80,25 @@ class _LoginPageState extends State<LoginPage> {
     return null;
   }
 
+  Future<void> _recuperar() async {
+    final email = await abrirTelaGz<String>(
+      context,
+      FormularioContaPage(
+        authService: widget.authService,
+        modo: ModoConta.recuperarSenha,
+        emailInicial: _emailController.text,
+      ),
+    );
+    if (!mounted || email == null) return;
+    _emailController.text = email;
+    _senhaController.clear();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Senha redefinida. Entre com a senha nova.'),
+      ),
+    );
+  }
+
   Future<void> _entrar() async {
     if (_loginController.carregando) {
       return;
@@ -91,14 +112,48 @@ class _LoginPageState extends State<LoginPage> {
 
     FocusManager.instance.primaryFocus?.unfocus();
 
-    final resultado = await _loginController.entrar(
-      email: _emailController.text,
-      senha: _senhaController.text,
-    );
+    final email = _emailController.text;
+    final senha = _senhaController.text;
+    var resultado = await _loginController.entrar(email: email, senha: senha);
 
-    if (!mounted || resultado == null) {
-      return;
+    if (!mounted) return;
+    final academias = _loginController.academiasDisponiveis;
+    if (resultado == null && academias.isNotEmpty) {
+      final slug = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (context) => SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.55,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            children: [
+              Text(
+                'Escolha sua academia',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              for (final academia in academias)
+                ListTile(
+                  leading: const Icon(Icons.fitness_center_rounded),
+                  title: Text(academia.nome),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.pop(context, academia.slug),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted || slug == null) return;
+      resultado = await _loginController.entrar(
+        email: email,
+        senha: senha,
+        academiaSlug: slug,
+      );
     }
+
+    if (!mounted || resultado == null) return;
 
     widget.onLoginSuccess();
 
@@ -328,7 +383,13 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 8),
+                        Center(
+                          child: TextButton(
+                            onPressed: carregando ? null : _recuperar,
+                            child: const Text('Esqueci minha senha'),
+                          ),
+                        ),
                         Center(
                           child: TextButton(
                             onPressed: carregando

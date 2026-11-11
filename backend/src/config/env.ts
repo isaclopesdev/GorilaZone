@@ -35,7 +35,13 @@ const envSchema = z.object({
   JWT_ISSUER: z.string().min(3).default('gorilazone-api'),
 
   JWT_AUDIENCE: z.string().min(3).default('gorilazone-clients'),
-})
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+  SMTP_FROM: z.email().optional(),
+  SWAGGER_HABILITADO: z.enum(['true', 'false']).optional(),
+}).refine(
+  (dados) => Boolean(dados.SMTP_URL) === Boolean(dados.SMTP_FROM),
+  { message: 'Configure SMTP_URL e SMTP_FROM juntos.', path: ['SMTP_URL'] },
+)
 
 const resultado = envSchema.safeParse(process.env)
 
@@ -60,4 +66,9 @@ export const env = Object.freeze({
   refreshTokenTtlDays: dados.REFRESH_TOKEN_TTL_DAYS,
   jwtIssuer: dados.JWT_ISSUER,
   jwtAudience: dados.JWT_AUDIENCE,
+  smtpUrl: dados.SMTP_URL,
+  smtpFrom: dados.SMTP_FROM,
+  swaggerHabilitado: dados.SWAGGER_HABILITADO === undefined
+    ? dados.NODE_ENV !== 'production'
+    : dados.SWAGGER_HABILITADO === 'true',
 })

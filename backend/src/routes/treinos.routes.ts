@@ -4,6 +4,9 @@ import { autenticar } from '../middlewares/auth.middleware.js'
 import { autorizarPapeis } from '../middlewares/authorization.middleware.js'
 
 import {
+  atualizarProgressoExecucaoTreinoController,
+  buscarExecucaoEmAndamentoController,
+  cancelarExecucaoTreinoController,
   atualizarStatusTreinoController,
   atualizarTreinoController,
   buscarTreinoController,
@@ -38,11 +41,29 @@ treinosRouter.get(
 )
 
 treinosRouter.get(
+  '/execucoes/em-andamento',
+  autorizarPapeis('ALUNO'),
+  buscarExecucaoEmAndamentoController,
+)
+
+treinosRouter.get(
   '/meu-historico',
   autorizarPapeis(
     'ALUNO',
   ),
   listarMeuHistoricoTreinosController,
+)
+
+treinosRouter.patch(
+  '/execucoes/:execucaoId/progresso',
+  autorizarPapeis('ALUNO'),
+  atualizarProgressoExecucaoTreinoController,
+)
+
+treinosRouter.patch(
+  '/execucoes/:execucaoId/cancelar',
+  autorizarPapeis('ALUNO'),
+  cancelarExecucaoTreinoController,
 )
 
 treinosRouter.patch(
