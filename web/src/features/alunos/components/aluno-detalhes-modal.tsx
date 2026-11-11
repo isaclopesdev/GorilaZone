@@ -1,3 +1,4 @@
+import { Spinner } from '@/components/ui/spinner'
 import {
   useMutation,
   useQuery,
@@ -95,7 +96,7 @@ export function AlunoDetalhesModal({
 
       {consulta.isPending ? (
         <div className={styles.state} role="status">
-          <div className={styles.spinner} />
+          <Spinner size={32} />
           <strong>Carregando detalhes</strong>
         </div>
       ) : consulta.isError ? (

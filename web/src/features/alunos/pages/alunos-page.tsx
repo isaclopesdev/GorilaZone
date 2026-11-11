@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import {
   AlertCircle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Plus,
@@ -17,11 +18,15 @@ import {
   X,
 } from 'lucide-react'
 import {
+  useEffect,
+  useRef,
   useState,
   type FormEvent,
 } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { Spinner } from '@/components/ui/spinner'
+import { CopyButton } from '@/components/ui/copy-button'
 import { ApiError } from '@/core/http/api-error'
 
 import {
@@ -111,7 +116,7 @@ function LinhaAluno({
 }) {
   return (
     <tr>
-      <td>
+      <td data-label="Aluno">
         <div className={styles.studentIdentity}>
           <div className={styles.avatar}>
             {obterIniciais(aluno.usuario.nome)}
@@ -124,17 +129,18 @@ function LinhaAluno({
         </div>
       </td>
 
-      <td>
-        <span className={styles.registration}>
-          {aluno.matricula}
-        </span>
+      <td data-label="Matrícula">
+        <div className={styles.registrationCell}>
+          <span className={styles.registration}>{aluno.matricula}</span>
+          <CopyButton value={aluno.matricula} label={`Copiar matrícula de ${aluno.usuario.nome}`} />
+        </div>
       </td>
 
-      <td>{formatarTelefone(aluno.telefone)}</td>
+      <td data-label="Telefone">{formatarTelefone(aluno.telefone)}</td>
 
-      <td>{formatarData(aluno.dataNascimento)}</td>
+      <td data-label="Nascimento">{formatarData(aluno.dataNascimento)}</td>
 
-      <td>
+      <td data-label="Status">
         <span
           className={`${styles.status} ${
             styles[`status${aluno.status}`]
@@ -144,8 +150,8 @@ function LinhaAluno({
         </span>
       </td>
 
-      <td>{formatarData(aluno.matriculadoEm)}</td>
-            <td>
+      <td data-label="Matriculado em">{formatarData(aluno.matriculadoEm)}</td>
+      <td data-label="Ações">
         <button
           type="button"
           className={styles.cancelButton}
@@ -161,8 +167,10 @@ function LinhaAluno({
 
 export function AlunosPage() {
   const queryClient = useQueryClient()
-  
-    const [alunoSelecionadoId, setAlunoSelecionadoId] =
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [mensagemSucesso, setMensagemSucesso] = useState('')
+
+  const [alunoSelecionadoId, setAlunoSelecionadoId] =
     useState<string | null>(null)
 
   const [pagina, setPagina] = useState(1)
@@ -174,6 +182,20 @@ export function AlunosPage() {
   >('')
   const [formularioAberto, setFormularioAberto] =
     useState(false)
+
+  useEffect(() => {
+    if (!formularioAberto) return
+    const dialog = dialogRef.current
+    const focoAnterior = document.activeElement
+    const overflowAnterior = document.body.style.overflow
+    dialog?.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => {
+      dialog?.close()
+      document.body.style.overflow = overflowAnterior
+      if (focoAnterior instanceof HTMLElement) focoAnterior.focus()
+    }
+  }, [formularioAberto])
 
   const {
     register,
@@ -217,7 +239,8 @@ export function AlunosPage() {
 
   const cadastroAluno = useMutation({
     mutationFn: criarAluno,
-    onSuccess: async () => {
+    onSuccess: async (dados) => {
+      setMensagemSucesso(`Cadastro de ${dados.aluno.usuario.nome} concluído com sucesso.`)
       await queryClient.invalidateQueries({
         queryKey: ['alunos'],
       })
@@ -242,7 +265,17 @@ export function AlunosPage() {
     setStatus(novoStatus as StatusAluno | '')
   }
 
+  function limparFiltros() {
+    setPagina(1)
+    setBusca('')
+    setBuscaDigitada('')
+    setStatus('')
+  }
+
+  const temFiltros = Boolean(busca || status)
+
   function abrirFormulario() {
+    setMensagemSucesso('')
     cadastroAluno.reset()
     setFormularioAberto(true)
   }
@@ -283,6 +316,16 @@ export function AlunosPage() {
         </button>
       </header>
 
+      <div role="status" aria-live="polite" aria-atomic="true">
+        {mensagemSucesso && (
+          <div className={styles.successNotice}>
+            <CheckCircle2 size={20} aria-hidden="true" />
+            <span>{mensagemSucesso}</span>
+            <button type="button" aria-label="Fechar confirmação" onClick={() => setMensagemSucesso('')}><X size={18} /></button>
+          </div>
+        )}
+      </div>
+
       <section
         className={styles.summaryCard}
         aria-label="Resumo dos alunos"
@@ -292,18 +335,22 @@ export function AlunosPage() {
         </div>
 
         <div>
-          <span>Total encontrado</span>
+          <span>{temFiltros ? 'Resultados da busca' : 'Alunos cadastrados'}</span>
           <strong>
-            {paginacao?.total ?? 0}
+            {consultaAlunos.isPending || consultaAlunos.isError ? '—' : paginacao?.total ?? 0}
           </strong>
         </div>
 
-        <p>
-          Registros correspondentes aos filtros selecionados.
-        </p>
+        <p>{temFiltros ? 'Total correspondente aos filtros aplicados.' : 'Encontre um aluno para consultar ou atualizar seu cadastro.'}</p>
       </section>
 
-      <section className={styles.panel}>
+      <section className={styles.panel} aria-label="Listagem de alunos">
+        <div className={styles.panelHeading}>
+          <h2>Lista de alunos</h2>
+          <span role="status" aria-live="polite">
+            {consultaAlunos.isFetching && !consultaAlunos.isPending ? <><Spinner size={16} /> Atualizando lista…</> : 'Cadastro e acompanhamento'}
+          </span>
+        </div>
         <div className={styles.filters}>
           <form
             className={styles.searchForm}
@@ -360,16 +407,25 @@ export function AlunosPage() {
           </button>
         </div>
 
+        {temFiltros && (
+          <div className={styles.activeFilters}>
+            <span>Filtros aplicados:</span>
+            {busca && <strong>“{busca}”</strong>}
+            {status && <strong>{rotulosStatus[status]}</strong>}
+            <button type="button" onClick={limparFiltros}><X size={14} /> Limpar filtros</button>
+          </div>
+        )}
+
         {consultaAlunos.isPending ? (
-          <div className={styles.state}>
-            <div className={styles.spinner} />
+          <div className={styles.state} role="status">
+            <Spinner size={32} />
             <strong>Carregando alunos</strong>
             <span>
               Aguarde enquanto buscamos os registros.
             </span>
           </div>
         ) : consultaAlunos.isError ? (
-          <div className={styles.state}>
+          <div className={styles.state} role="alert">
             <AlertCircle size={42} />
             <strong>
               Não foi possível carregar os alunos
@@ -381,42 +437,35 @@ export function AlunosPage() {
             </span>
             <button
               type="button"
-              onClick={() =>
-                void consultaAlunos.refetch()
-              }
+              disabled={consultaAlunos.isFetching}
+              onClick={() => void consultaAlunos.refetch()}
             >
-              Tentar novamente
+              {consultaAlunos.isFetching ? 'Tentando novamente…' : 'Tentar novamente'}
             </button>
           </div>
         ) : alunos.length === 0 ? (
           <div className={styles.state}>
             <UsersRound size={42} />
-            <strong>Nenhum aluno encontrado</strong>
-            <span>
-              Ajuste os filtros ou cadastre o primeiro
-              aluno da academia.
-            </span>
-            <button
-              type="button"
-              onClick={abrirFormulario}
-            >
-              <Plus size={17} />
-              Cadastrar aluno
+            <strong>{temFiltros ? 'Nenhum resultado para esses filtros' : 'Sua lista de alunos começa aqui'}</strong>
+            <span>{temFiltros ? 'Confira o nome, e-mail ou matrícula. Você também pode limpar os filtros para ver todos os alunos.' : 'Cadastre o primeiro aluno para acompanhar seus dados e a situação na academia.'}</span>
+            <button type="button" onClick={temFiltros ? limparFiltros : abrirFormulario}>
+              {temFiltros ? <X size={17} /> : <Plus size={17} />}
+              {temFiltros ? 'Ver todos os alunos' : 'Cadastrar primeiro aluno'}
             </button>
           </div>
         ) : (
           <>
-            <div className={styles.tableContainer}>
-              <table>
+            <div className={styles.tableContainer} aria-busy={consultaAlunos.isFetching}>
+              <table aria-label="Alunos cadastrados">
                 <thead>
                   <tr>
-                    <th>Aluno</th>
-                    <th>Matrícula</th>
-                    <th>Telefone</th>
-                    <th>Nascimento</th>
-                    <th>Status</th>
-                    <th>Matriculado em</th>
-                    <th>Ações</th>
+                    <th scope="col">Aluno</th>
+                    <th scope="col">Matrícula</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Nascimento</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Matriculado em</th>
+                    <th scope="col">Ações</th>
                   </tr>
                 </thead>
 
@@ -434,7 +483,7 @@ export function AlunosPage() {
 
             <footer className={styles.pagination}>
               <span>
-                Página {paginacao?.pagina ?? 1} de{' '}
+                {((paginacao?.pagina ?? 1) - 1) * limitePorPagina + 1}–{((paginacao?.pagina ?? 1) - 1) * limitePorPagina + alunos.length} de {paginacao?.total ?? 0} alunos · Página {paginacao?.pagina ?? 1} de{' '}
                 {Math.max(
                   paginacao?.totalPaginas ?? 1,
                   1,
@@ -444,7 +493,7 @@ export function AlunosPage() {
               <div>
                 <button
                   type="button"
-                  disabled={pagina <= 1}
+                  disabled={pagina <= 1 || consultaAlunos.isFetching}
                   onClick={() =>
                     setPagina((atual) => atual - 1)
                   }
@@ -456,6 +505,7 @@ export function AlunosPage() {
                 <button
                   type="button"
                   disabled={
+                    consultaAlunos.isFetching ||
                     !paginacao ||
                     pagina >= paginacao.totalPaginas
                   }
@@ -473,7 +523,7 @@ export function AlunosPage() {
       </section>
       
 
-            {alunoSelecionadoId && (
+      {alunoSelecionadoId && (
         <AlunoDetalhesModal
           key={alunoSelecionadoId}
           alunoId={alunoSelecionadoId}
@@ -481,16 +531,13 @@ export function AlunosPage() {
         />
       )}
       {formularioAberto && (
-        <div
-          className={styles.modalBackdrop}
-          role="presentation"
+        <dialog
+          ref={dialogRef}
+          className={`${styles.modal} ${styles.detailsDialog}`}
+          aria-labelledby="titulo-cadastro-aluno"
+          aria-describedby="cadastro-ajuda"
+          onCancel={(event) => { event.preventDefault(); fecharFormulario() }}
         >
-          <section
-            className={styles.modal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-cadastro-aluno"
-          >
             <header className={styles.modalHeader}>
               <div>
                 <span>Novo cadastro</span>
@@ -511,96 +558,119 @@ export function AlunosPage() {
 
             <form
               className={styles.studentForm}
+              noValidate
               onSubmit={handleSubmit((dados) =>
                 cadastroAluno.mutate(dados),
               )}
             >
+              <p id="cadastro-ajuda" className={styles.formHint}>Preencha nome e e-mail para começar. Os demais dados são opcionais.</p>
+              <fieldset className={styles.formFieldset} disabled={cadastroAluno.isPending}>
+              <legend className={styles.srOnly}>Dados do novo aluno</legend>
               <div className={styles.formGrid}>
                 <label className={styles.fullField}>
-                  <span>Nome completo *</span>
+                  <span id="cadastro-nome-rotulo">Nome completo *</span>
                   <input
                     type="text"
                     autoComplete="name"
                     placeholder="Nome completo do aluno"
+                    aria-labelledby="cadastro-nome-rotulo"
+                    aria-invalid={Boolean(errors.nome)}
+                    aria-describedby={errors.nome ? 'cadastro-nome-erro' : undefined}
                     {...register('nome')}
                   />
                   {errors.nome && (
-                    <small>{errors.nome.message}</small>
+                    <small id="cadastro-nome-erro">{errors.nome.message}</small>
                   )}
                 </label>
 
                 <label className={styles.fullField}>
-                  <span>E-mail *</span>
+                  <span id="cadastro-email-rotulo">E-mail *</span>
                   <input
                     type="email"
                     autoComplete="email"
                     placeholder="aluno@email.com"
+                    aria-labelledby="cadastro-email-rotulo"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'cadastro-email-erro' : undefined}
                     {...register('email')}
                   />
                   {errors.email && (
-                    <small>{errors.email.message}</small>
+                    <small id="cadastro-email-erro">{errors.email.message}</small>
                   )}
                 </label>
 
                 <label>
-                  <span>Matrícula</span>
+                  <span id="cadastro-matricula-rotulo">Matrícula</span>
                   <input
                     type="text"
                     placeholder="Gerada automaticamente"
+                    aria-labelledby="cadastro-matricula-rotulo"
+                    aria-invalid={Boolean(errors.matricula)}
+                    aria-describedby={errors.matricula ? 'cadastro-matricula-erro' : undefined}
                     {...register('matricula')}
                   />
                   {errors.matricula && (
-                    <small>
+                    <small id="cadastro-matricula-erro">
                       {errors.matricula.message}
                     </small>
                   )}
                 </label>
 
                 <label>
-                  <span>CPF</span>
+                  <span id="cadastro-cpf-rotulo">CPF</span>
                   <input
                     type="text"
                     inputMode="numeric"
                     placeholder="000.000.000-00"
+                    aria-labelledby="cadastro-cpf-rotulo"
+                    aria-invalid={Boolean(errors.cpf)}
+                    aria-describedby={errors.cpf ? 'cadastro-cpf-erro' : undefined}
                     {...register('cpf')}
                   />
                   {errors.cpf && (
-                    <small>{errors.cpf.message}</small>
+                    <small id="cadastro-cpf-erro">{errors.cpf.message}</small>
                   )}
                 </label>
 
                 <label>
-                  <span>Telefone</span>
+                  <span id="cadastro-telefone-rotulo">Telefone</span>
                   <input
                     type="tel"
                     autoComplete="tel"
                     placeholder="(11) 99999-9999"
+                    aria-labelledby="cadastro-telefone-rotulo"
+                    aria-invalid={Boolean(errors.telefone)}
+                    aria-describedby={errors.telefone ? 'cadastro-telefone-erro' : undefined}
                     {...register('telefone')}
                   />
                   {errors.telefone && (
-                    <small>
+                    <small id="cadastro-telefone-erro">
                       {errors.telefone.message}
                     </small>
                   )}
                 </label>
 
                 <label>
-                  <span>Data de nascimento</span>
+                  <span id="cadastro-dataNascimento-rotulo">Data de nascimento</span>
                   <input
                     type="date"
                     max={new Date()
                       .toISOString()
                       .slice(0, 10)}
+                    aria-labelledby="cadastro-dataNascimento-rotulo"
+                    aria-invalid={Boolean(errors.dataNascimento)}
+                    aria-describedby={errors.dataNascimento ? 'cadastro-dataNascimento-erro' : undefined}
                     {...register('dataNascimento')}
                   />
                   {errors.dataNascimento && (
-                    <small>
+                    <small id="cadastro-dataNascimento-erro">
                       {errors.dataNascimento.message}
                     </small>
                   )}
                 </label>
               </div>
 
+              </fieldset>
               {cadastroAluno.isError && (
                 <div
                   className={styles.formError}
@@ -630,14 +700,14 @@ export function AlunosPage() {
                   className={styles.primaryButton}
                   disabled={cadastroAluno.isPending}
                 >
+                  {cadastroAluno.isPending && <Spinner size={18} />}
                   {cadastroAluno.isPending
                     ? 'Cadastrando...'
                     : 'Cadastrar aluno'}
                 </button>
               </footer>
             </form>
-          </section>
-        </div>
+        </dialog>
       )}
     </div>
   )

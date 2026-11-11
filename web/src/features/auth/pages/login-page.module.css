@@ -397,3 +397,5 @@
     font-size: 32px;
   }
 }
+
+.passwordHelp { margin: 0; padding: 12px 14px; border-left: 3px solid var(--gz-color-primary); background: var(--gz-color-primary-soft); color: var(--gz-color-text-primary); font-size: 13px; line-height: 1.6; }

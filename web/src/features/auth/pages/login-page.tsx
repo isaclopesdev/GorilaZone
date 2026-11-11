@@ -1,3 +1,4 @@
+import { Spinner } from '@/components/ui/spinner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Eye,
@@ -22,6 +23,7 @@ import {
 import styles from './login-page.module.css'
 
 export function LoginPage() {
+  const [ajudaSenha, setAjudaSenha] = useState(false)
   const navigate = useNavigate()
   const { entrar } = useAuth()
 
@@ -183,6 +185,9 @@ export function LoginPage() {
                 <button
                   className={styles.forgotButton}
                   type="button"
+                  aria-expanded={ajudaSenha}
+                  aria-controls="ajuda-senha"
+                  onClick={() => setAjudaSenha((atual) => !atual)}
                 >
                   Esqueci minha senha
                 </button>
@@ -242,6 +247,8 @@ export function LoginPage() {
               )}
             </div>
 
+            {ajudaSenha && <p id="ajuda-senha" className={styles.passwordHelp} role="status">Para recuperar seu acesso, entre em contato com o responsável pela sua academia.</p>}
+
             <button
               className={styles.submitButton}
               type="submit"
@@ -249,7 +256,7 @@ export function LoginPage() {
             >
               {isSubmitting ? (
                 <>
-                  <span className={styles.spinner} />
+                  <Spinner size={18} />
                   Entrando...
                 </>
               ) : (

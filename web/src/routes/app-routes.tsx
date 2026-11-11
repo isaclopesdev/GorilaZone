@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import {
+  Link,
   Navigate,
   Route,
   Routes,
@@ -14,6 +15,7 @@ import { ContactPage } from '@/features/marketing/pages/contact-page'
 import { HomePage } from '@/features/marketing/pages/home-page'
 import { AdminLayout } from '@/layouts/admin-layout'
 
+import { Spinner } from '@/components/ui/spinner'
 import styles from './app-routes.module.css'
 
 function CarregandoSessao() {
@@ -21,7 +23,7 @@ function CarregandoSessao() {
     <main className={styles.statePage}>
       <div className={styles.stateCard}>
         <img src={logoGorilaZone} alt="GorilaZone" />
-        <div className={styles.spinner} />
+        <Spinner size={32} />
         <strong>Verificando sua sessão</strong>
         <span>Aguarde enquanto validamos seu acesso.</span>
       </div>
@@ -142,45 +144,36 @@ function RotaProtegida({
   return children
 }
 
+function RotaDeAlunos() {
+  const { sessao } = useAuth()
+  const papel = sessao?.academiaAtual.papel
+
+  if (!papel || !['PROPRIETARIO', 'ADMINISTRADOR', 'RECEPCIONISTA'].includes(papel)) {
+    return (
+      <section className={styles.stateCard}>
+        <h1>Acesso restrito</h1>
+        <p>Seu perfil não tem permissão para gerenciar os alunos da academia.</p>
+        <Link to="/app/dashboard">Voltar à visão geral</Link>
+      </section>
+    )
+  }
+
+  return <AlunosPage />
+}
+
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/contato" element={<ContactPage />} />
-
-      <Route
-        path="/login"
-        element={<RotaDeLogin />}
-      />
-
-      <Route
-        path="/app"
-        element={
-          <RotaProtegida>
-            <AdminLayout />
-          </RotaProtegida>
-        }
-      >
-        <Route
-  path="dashboard"
-  element={<DashboardPage />}
-/>
-
-<Route
-  path="alunos"
-  element={<AlunosPage />}
-/>
-</Route>
-
-        <Route
-  path="alunos"
-  element={<AlunosPage />}
-/>
-
-      <Route
-        path="*"
-        element={<Navigate to="/" replace />}
-      />
+      <Route path="/login" element={<RotaDeLogin />} />
+      <Route path="/app" element={<RotaProtegida><AdminLayout /></RotaProtegida>}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="alunos" element={<RotaDeAlunos />} />
+      </Route>
+      <Route path="/alunos" element={<Navigate to="/app/alunos" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
