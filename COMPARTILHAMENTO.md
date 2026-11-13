@@ -1,4 +1,7 @@
-﻿# Entrega para frontend web — 11/11/2026
+# Entrega para frontend web — 11/11/2026
+
+> Registro historico. A referencia atual e main; consulte README.md e CONSOLIDACAO.md na raiz para execucao e verificacoes da consolidacao.
+
 
 Repositório: https://github.com/isaclopesdev/GorilaZone
 Branch de trabalho: `feature/web-redesign-v1`. A integração com `main` deve passar por pull request.

@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { spawn, spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { SMTPServer } from 'smtp-server'
 
 const banco = new URL(process.env.DATABASE_URL ?? 'postgresql://invalid/')
@@ -115,14 +115,18 @@ try {
   assert.equal(semSmtp.status, 0, 'SMTP indisponível deve preservar o convite manual.')
   for (let i = 0; i < 7; i++) await convidar('Paginação ' + i, 'pagina' + i + '@example.com', 'RECEPCIONISTA')
   const pagina = await get('/equipe?limite=2&pagina=2&papel=RECEPCIONISTA&status=CONVIDADO', dono); assert.equal(pagina.membros.length, 2)
+  const antesGet = await prisma.operacaoEquipe.count()
+  await get('/equipe', dono)
+  assert.equal(await prisma.operacaoEquipe.count(), antesGet, 'GET de equipe deve ser somente leitura.')
   assert.equal((await get('/equipe?busca=QA-102', dono)).membros[0].id, prof.membro.id)
 
   etapa = 'Playwright: painel, convite e aceite'
+  await mkdir('../.integration-runtime/equipe', { recursive: true })
   web = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', 'localhost', '--port', '5174', '--strictPort'], { cwd: '../web', env: { ...process.env, VITE_API_URL: 'http://localhost:3344/api' }, stdio: 'ignore' })
   for (let i = 0; i < 80; i++) { try { if ((await fetch('http://localhost:5174/login')).ok) break } catch {} await new Promise(r => setTimeout(r, 100)) }
   browser = await chromium.launch({ channel: 'chrome', headless: true })
   const ownerContext = await browser.newContext(); const page = await ownerContext.newPage(); page.on('dialog', d => void d.accept())
-  const entrar = async (page, email) => { await page.getByLabel('E-mail', { exact: true }).fill(email); await page.getByLabel('Senha', { exact: true }).fill(senha); await page.getByRole('button', { name: 'Entrar no painel' }).click(); await page.waitForURL(/\/app\//) }
+  const entrar = async (page, email) => { await page.getByLabel('E-mail', { exact: true }).fill(email); await page.getByLabel('Senha', { exact: true }).fill(senha); await page.getByRole('button', { name: 'Entrar na minha área' }).click(); await page.waitForURL(/\/app\//) }
   await page.goto('http://localhost:5174/login'); await entrar(page, 'alfa@example.com')
   await page.getByRole('link', { name: 'Equipe', exact: true }).click(); await page.getByRole('heading', { name: 'Equipe', exact: true }).waitFor()
   await page.getByLabel('Pesquisar funcionário').fill('naoexiste'); await page.getByRole('button', { name: 'Pesquisar', exact: true }).click(); await page.getByText('Nenhum funcionário encontrado.', { exact: false }).waitFor()
@@ -151,6 +155,44 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'A tela não deve transbordar no celular.')
   await page.screenshot({ path: '../.integration-runtime/equipe/equipe-390.png', fullPage: true })
   await page.setViewportSize({ width: 1440, height: 1000 }); await page.screenshot({ path: '../.integration-runtime/equipe/equipe-1440.png', fullPage: true })
+  etapa = 'Playwright: recuperacao visual e modulos com API real'
+  const publicPage = await browser.newPage()
+  const pageErrors = []
+  publicPage.on('pageerror', error => pageErrors.push(error.message))
+  for (const width of [390, 768, 1440]) {
+    await publicPage.setViewportSize({ width, height: 1000 })
+    await publicPage.goto('http://localhost:5174/')
+    await publicPage.evaluate(() => document.fonts.ready)
+    assert.equal(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    assert.equal(await publicPage.evaluate(() => document.fonts.check('16px Manrope') && document.fonts.check('32px "Barlow Condensed"')), true)
+    const photos = await publicPage.locator('img[src*="editorial"]').evaluateAll(images => images.map(image => image.complete && image.naturalWidth > 0))
+    assert.ok(photos.length >= 2 && photos.every(Boolean), 'Fotografias devem estar renderizadas.')
+    await publicPage.screenshot({ path: '../.integration-runtime/equipe/landing-' + width + '.png', fullPage: true })
+  }
+  await publicPage.emulateMedia({ reducedMotion: 'reduce' })
+  await publicPage.goto('http://localhost:5174/contato')
+  await publicPage.getByRole('button', { name: 'Solicitar demonstração' }).click()
+  assert.ok(await publicPage.locator('[aria-invalid="true"]').count() > 0, 'Contato valida campos antes do envio.')
+  await publicPage.close()
+  for (const route of ['dashboard','alunos','planos','pagamentos','treinos','avaliacoes','frequencia','comunicacao','retencao','relatorios']) {
+    await page.goto('http://localhost:5174/app/' + route)
+    await page.locator('main h1').waitFor()
+    assert.equal(await page.getByText('Este módulo encontrou um problema.').count(), 0, route)
+    await page.screenshot({ path: '../.integration-runtime/equipe/module-' + route + '.png', fullPage: true })
+  }
+  const staffContext = await browser.newContext()
+  const staff = await staffContext.newPage()
+  await staff.goto('http://localhost:5174/login'); await entrar(staff, 'recep@example.com')
+  const requested = []
+  staff.on('request', request => requested.push(new URL(request.url()).pathname))
+  await staff.goto('http://localhost:5174/app/relatorios')
+  await staff.getByRole('heading', { name: 'Relatórios', exact: true }).waitFor()
+  await staff.getByText('Total de presenças', { exact: true }).waitFor()
+  assert.equal(requested.includes('/api/relatorios/financeiro'), false, 'Recepcao nao solicita bloco financeiro.')
+  assert.equal(await staff.getByRole('heading', { name: 'Financeiro', exact: true }).count(), 0)
+  await staff.goto('http://localhost:5174/app/equipe'); await staff.getByText('Acesso restrito ao seu perfil').waitFor()
+  await staffContext.close()
+  assert.deepEqual(pageErrors, [])
   const result = { success: true, requisicoes, checks: ['convite, duplicidade e concorrência', 'aceite novo e existente com senha preservada', 'SMTP aceito, rejeitado e indisponível', 'expiração, reemissão e revogação concorrentes', 'edição global de nome e perfil isolado', 'bloqueio, inativação, reativação e sessões isoladas', 'hierarquia dos quatro papéis', 'listagem, busca e paginação', 'Playwright: convite, aceite, login por academia/papel, edição, bloqueio, reativação, reemissão, revogação, expiração, inválido e celular'] }
   await writeFile('../.integration-runtime/equipe/test-results.json', JSON.stringify(result, null, 2)); console.log(JSON.stringify(result))
 } catch (e) {

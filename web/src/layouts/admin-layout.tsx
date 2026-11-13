@@ -1,390 +1,151 @@
-import {
-  Bell,
-  Building2,
-  CalendarCheck,
-  ChartNoAxesCombined,
-  ClipboardList,
-  CreditCard,
-  Dumbbell,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquareText,
-  Settings,
-  ShieldAlert,
-  UserRoundCog,
-  UsersRound,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
-import { useMemo, useState } from 'react'
-import {
-  Link,
-  NavLink,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from 'react-router-dom'
-
-import logoGorilaZone from '@/assets/logo_gorilazone.png'
+import { Activity, ArrowUpRight, Bell, Building2, CalendarCheck, ChartNoAxesCombined, ClipboardList, CreditCard, Dumbbell, LayoutDashboard, LogOut, Menu, MessageSquareText, ShieldAlert, UserRoundCog, UsersRound, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import logo from '@/assets/logo_gorilazone.png'
+import { inicioDoPerfil, podeAcessarModulo } from '@/core/auth/access-policy'
 import { useAuth } from '@/features/auth/context/auth.context'
 import type { PapelMembro } from '@/features/auth/types/auth.types'
-
 import styles from './admin-layout.module.css'
-
-type ItemMenu = {
-  nome: string
-  caminho: string
-  icone: LucideIcon
-  papeis: PapelMembro[]
-  disponivel: boolean
-}
-
-const papeisGestao: PapelMembro[] = [
-  'PROPRIETARIO',
-  'ADMINISTRADOR',
-  'RECEPCIONISTA',
-  'PROFESSOR',
-]
-
-const rotulosPapel: Record<PapelMembro, string> = {
-  PROPRIETARIO: 'Proprietário',
-  ADMINISTRADOR: 'Administrador',
-  RECEPCIONISTA: 'Recepcionista',
-  PROFESSOR: 'Professor',
-  ALUNO: 'Aluno',
-}
-
-const itensMenu: ItemMenu[] = [
+const labels: Record<PapelMembro, string> = { PROPRIETARIO: 'Proprietário', ADMINISTRADOR: 'Administrador', RECEPCIONISTA: 'Recepcionista', PROFESSOR: 'Professor', ALUNO: 'Aluno' }
+const groups = [
   {
-    nome: 'Visão geral',
-    caminho: '/app/dashboard',
-    icone: LayoutDashboard,
-    papeis: ['PROPRIETARIO', 'ADMINISTRADOR', 'RECEPCIONISTA'],
-    disponivel: true,
+    label: 'ACADEMIA', items: [
+      { slug: 'dashboard', name: 'Visão geral', icon: LayoutDashboard },
+      { slug: 'alunos', name: 'Alunos', icon: UsersRound },
+      { slug: 'equipe', name: 'Equipe', icon: UserRoundCog },
+      { slug: 'planos', name: 'Planos e matrículas', icon: ClipboardList },
+      { slug: 'pagamentos', name: 'Pagamentos', icon: CreditCard },
+    ]
   },
   {
-  nome: 'Alunos',
-  caminho: '/app/alunos',
-  icone: UsersRound,
-  papeis: [
-    'PROPRIETARIO',
-    'ADMINISTRADOR',
-    'RECEPCIONISTA',
-  ],
-  disponivel: true,
-},
-  {
-    nome: 'Equipe',
-    caminho: '/app/equipe',
-    icone: UserRoundCog,
-    papeis: ['PROPRIETARIO', 'ADMINISTRADOR'],
-    disponivel: true,
+    label: 'ACOMPANHAMENTO', items: [
+      { slug: 'treinos', name: 'Treinos', icon: Dumbbell },
+      { slug: 'avaliacoes', name: 'Avaliações físicas', icon: Activity },
+      { slug: 'frequencia', name: 'Frequência', icon: CalendarCheck },
+      { slug: 'comunicacao', name: 'Comunicação', icon: MessageSquareText },
+    ]
   },
   {
-    nome: 'Planos e matrículas',
-    caminho: '/app/planos',
-    icone: ClipboardList,
-    papeis: [
-      'PROPRIETARIO',
-      'ADMINISTRADOR',
-      'RECEPCIONISTA',
-    ],
-    disponivel: true,
-  },
-  {
-    nome: 'Pagamentos',
-    caminho: '/app/pagamentos',
-    icone: CreditCard,
-    papeis: [
-      'PROPRIETARIO',
-      'ADMINISTRADOR',
-      'RECEPCIONISTA',
-    ],
-    disponivel: true,
-  },
-  {
-    nome: 'Treinos',
-    caminho: '/app/treinos',
-    icone: Dumbbell,
-    papeis: [
-      'PROPRIETARIO',
-      'ADMINISTRADOR',
-      'PROFESSOR',
-    ],
-    disponivel: true,
-  },
-  {
-    nome: 'Frequência',
-    caminho: '/app/frequencia',
-    icone: CalendarCheck,
-    papeis: ['PROPRIETARIO', 'ADMINISTRADOR', 'RECEPCIONISTA'],
-    disponivel: true,
-  },
-  {
-    nome: 'Avaliações',
-    caminho: '/app/avaliacoes',
-    icone: ClipboardList,
-    papeis: ['PROPRIETARIO', 'ADMINISTRADOR', 'PROFESSOR'],
-    disponivel: true,
-  },
-  {
-    nome: 'Comunicação',
-    caminho: '/app/comunicacao',
-    icone: MessageSquareText,
-    papeis: papeisGestao,
-    disponivel: true,
-  },
-  {
-    nome: 'Risco de abandono',
-    caminho: '/app/retencao',
-    icone: ShieldAlert,
-    papeis: [
-      'PROPRIETARIO',
-      'ADMINISTRADOR',
-      'RECEPCIONISTA',
-      'PROFESSOR',
-    ],
-    disponivel: false,
-  },
-  {
-    nome: 'Relatórios',
-    caminho: '/app/relatorios',
-    icone: ChartNoAxesCombined,
-    papeis: ['PROPRIETARIO', 'ADMINISTRADOR'],
-    disponivel: false,
-  },
-  {
-    nome: 'Configurações',
-    caminho: '/app/configuracoes',
-    icone: Settings,
-    papeis: ['PROPRIETARIO', 'ADMINISTRADOR'],
-    disponivel: false,
+    label: 'INTELIGÊNCIA DA OPERAÇÃO', items: [
+      { slug: 'retencao', name: 'Acompanhamento de risco', icon: ShieldAlert },
+      { slug: 'relatorios', name: 'Relatórios', icon: ChartNoAxesCombined },
+    ]
   },
 ]
-
 export function AdminLayout() {
-  const navigate = useNavigate()
-  const location = useLocation()
   const { sessao, sair } = useAuth()
-
-  const [menuAberto, setMenuAberto] = useState(false)
-  const [saindo, setSaindo] = useState(false)
-
-  const papelAtual = sessao?.academiaAtual.papel
-
-  const itensVisiveis = useMemo(() => {
-    if (!papelAtual) {
-      return []
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const menuRef = useRef<HTMLElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!menuOpen)
+      return
+    const previous = document.body.style.overflow
+    const trigger = triggerRef.current
+    document.body.style.overflow = 'hidden'
+    const focusables = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])
+    focusables()[1]?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape')
+        setMenuOpen(false)
+      if (event.key === 'Tab') {
+        const els = focusables(), first = els[0], last = els[els.length - 1]
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last?.focus()
+        }
+        if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first?.focus()
+        }
+      }
     }
-
-    return itensMenu.filter((item) =>
-      item.papeis.includes(papelAtual),
-    )
-  }, [papelAtual])
-
-  if (!sessao) {
+    document.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); trigger?.focus() }
+  }, [menuOpen])
+  if (!sessao)
     return null
-  }
-
-  const itemAtual = itensMenu.find(
-    (item) => item.caminho === location.pathname,
-  )
-
-  const iniciaisUsuario = sessao.usuario.nome
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((parte) => parte.charAt(0))
-    .join('')
-    .toUpperCase()
-
-  async function encerrarSessao(): Promise<void> {
-    setSaindo(true)
-
-    try {
+  const role = sessao.academiaAtual.papel
+  const current = groups.flatMap(g => g.items).find(i => pathname === '/app/' + i.slug)
+  const initials = sessao.usuario.nome.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase()
+  async function logout() {
+    setLeaving(true); try {
       await sair()
-    } catch {
-      // A sessão local é removida pelo AuthContext.
-    } finally {
-      setSaindo(false)
-      navigate('/login', {
-        replace: true,
-      })
+    }
+      catch { /* local session is already closed */ }
+      finally {
+      setLeaving(false)
+      navigate('/login', { replace: true })
     }
   }
-
-  return (
-    <div className={styles.layout}>
-      <button
-        type="button"
-        className={`${styles.overlay} ${
-          menuAberto ? styles.overlayVisible : ''
-        }`}
-        aria-label="Fechar menu"
-        onClick={() => setMenuAberto(false)}
-      />
-
-      <aside
-        className={`${styles.sidebar} ${
-          menuAberto ? styles.sidebarOpen : ''
-        }`}
-      >
-        <div className={styles.sidebarHeader}>
-          <Link
-  to="/app/dashboard"
-  className={styles.brand}
-  aria-label="Painel GorilaZone"
-  onClick={() => setMenuAberto(false)}
->
-            <img src={logoGorilaZone} alt="" />
-
-            <div>
-              <strong>GORILAZONE</strong>
-              <span>Portal de gestão</span>
-            </div>
-          </Link>
-
-          <button
-            type="button"
-            className={styles.closeMenuButton}
-            aria-label="Fechar menu"
-            onClick={() => setMenuAberto(false)}
-          >
-            <X size={21} />
-          </button>
-        </div>
-
-        <section
-          className={styles.academyCard}
-          aria-label="Academia atual"
-        >
-          <div className={styles.academyIcon}>
-            <Building2 size={21} />
-          </div>
-
-          <div>
-            <span>Academia atual</span>
-            <strong>{sessao.academiaAtual.nome}</strong>
-            <small>
-              {rotulosPapel[sessao.academiaAtual.papel]}
-            </small>
-          </div>
-        </section>
-
-        <nav
-          className={styles.navigation}
-          aria-label="Navegação do painel"
-        >
-          <span className={styles.navigationLabel}>
-            Navegação
-          </span>
-
-          <div className={styles.navigationItems}>
-            {itensVisiveis.map((item) => {
-              const Icone = item.icone
-
-              if (!item.disponivel) {
-                return (
-                  <div
-                    key={item.caminho}
-                    className={styles.disabledNavigationItem}
-                    aria-disabled="true"
-                    title="Módulo em desenvolvimento"
-                  >
-                    <Icone size={19} />
-
-                    <span>{item.nome}</span>
-
-                    <small>Em breve</small>
-                  </div>
-                )
-              }
-
-              return (
-                <NavLink
-  key={item.caminho}
-  to={item.caminho}
-  onClick={() =>
-    setMenuAberto(false)
-  }
-  className={({ isActive }) =>
-                    `${styles.navigationItem} ${
-                      isActive
-                        ? styles.navigationItemActive
-                        : ''
-                    }`
-                  }
-                >
-                  <Icone size={19} />
-                  <span>{item.nome}</span>
-                </NavLink>
-              )
-            })}
-          </div>
-        </nav>
-
-        <div className={styles.sidebarFooter}>
-          <button
-            type="button"
-            className={styles.logoutButton}
-            disabled={saindo}
-            onClick={() => void encerrarSessao()}
-          >
-            <LogOut size={19} />
-            <span>{saindo ? 'Saindo...' : 'Sair da conta'}</span>
-          </button>
-        </div>
-      </aside>
-
-      <div className={styles.workspace}>
-        <header className={styles.topbar}>
-          <div className={styles.topbarHeading}>
-            <button
-              type="button"
-              className={styles.openMenuButton}
-              aria-label="Abrir menu"
-              onClick={() => setMenuAberto(true)}
-            >
-              <Menu size={22} />
-            </button>
-
-            <div>
-              <span>Portal administrativo</span>
-              <strong>
-                {itemAtual?.nome ?? 'GorilaZone'}
-              </strong>
-            </div>
-          </div>
-
-          <div className={styles.topbarActions}>
-            <div
-              className={styles.notificationPreview}
-              title="Central de notificações será implementada"
-            >
-              <Bell size={20} />
-              <span />
-            </div>
-
-            <div className={styles.userSummary}>
-              <div className={styles.userAvatar}>
-                {iniciaisUsuario}
-              </div>
-
-              <div>
-                <strong>{sessao.usuario.nome}</strong>
-                <span>
-                  {rotulosPapel[sessao.academiaAtual.papel]}
-                </span>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <main className={styles.content}>
-          <Outlet />
-        </main>
+  return <div className={styles.layout}>
+    {menuOpen && <button className={styles.overlay} type="button" onClick={() => setMenuOpen(false)} aria-label="Fechar navegação" />}
+    <aside id="painel-navigation" ref={menuRef} className={styles.sidebar + (menuOpen ? ' ' + styles.sidebarOpen : '')} aria-label="Menu principal">
+      <div className={styles.brandRow}>
+        <Link to={inicioDoPerfil(role)} className={styles.brand} onClick={() => setMenuOpen(false)} aria-label="GorilaZone, início do painel">
+          <img src={logo} alt="" width="37" height="37" />
+          <span>GORILA<span>ZONE</span></span>
+        </Link>
+        <button className={styles.closeMenu} type="button" aria-label="Fechar menu" onClick={() => setMenuOpen(false)}>
+          <X size={21} />
+        </button>
       </div>
+      <section className={styles.academy} aria-label="Academia atual">
+        <Building2 size={18} />
+        <div>
+          <small>SEU ESPAÇO</small>
+          <strong>{sessao.academiaAtual.nome}</strong>
+          <span>{labels[role]}</span>
+        </div>
+      </section>
+      <nav className={styles.navigation} aria-label="Navegação do painel">{groups.map(group => {
+        const items = group.items.filter(item => podeAcessarModulo(role, item.slug))
+        return items.length ? <div className={styles.group} key={group.label}>
+          <span className={styles.groupLabel}>{group.label}</span>
+          {items.map(item => <NavLink key={item.slug} to={'/app/' + item.slug} onClick={() => setMenuOpen(false)} className={({ isActive }) => styles.navItem + (isActive ? ' ' + styles.navActive : '')}>
+            <item.icon size={17} strokeWidth={1.6} />
+            <span>{item.name}</span>
+          </NavLink>)}
+        </div> : null
+      })}</nav>
+      <div className={styles.sidebarFooter}>
+        <div><span className={styles.footerMark} /> WEB / GORILAZONE</div>
+        <button type="button" disabled={leaving} onClick={() => void logout()}>
+          <LogOut size={17} />
+          {leaving ? 'Encerrando sessão…' : 'Sair da conta'}
+          <ArrowUpRight size={15} />
+        </button>
+      </div>
+    </aside>
+    <div className={styles.workspace}>
+      <header className={styles.topbar}>
+        <div className={styles.breadcrumb}>
+          <button ref={triggerRef} className={styles.openMenu} type="button" aria-label="Abrir menu" aria-expanded={menuOpen} aria-controls="painel-navigation" onClick={() => setMenuOpen(true)}>
+            <Menu size={22} />
+          </button>
+          <span>Seu espaço</span>
+          <span>/</span>
+          <strong>{current?.name ?? 'GorilaZone'}</strong>
+        </div>
+        <div className={styles.topbarActions}>
+          {podeAcessarModulo(role, 'comunicacao') && <Link to="/app/comunicacao" className={styles.notifications} aria-label="Abrir comunicação e notificações" title="Comunicação e notificações">
+            <Bell size={18} />
+          </Link>}
+          <div className={styles.user}>
+            <span className={styles.avatar}>{initials}</span>
+            <div>
+              <strong>{sessao.usuario.nome}</strong>
+              <small>{labels[role]}</small>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main id="conteudo-painel" className={styles.content}>
+        <Outlet />
+      </main>
     </div>
-  )
+  </div>
 }

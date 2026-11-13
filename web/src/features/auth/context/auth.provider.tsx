@@ -2,12 +2,13 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 
 import { EVENTO_SESSAO_EXPIRADA } from '@/core/http/api'
-import { queryClient } from '@/app/query-client'
+import { removerAccessToken } from '@/core/http/access-token'
 import { normalizarErroApi } from '@/core/http/api-error'
 import {
   obterSessaoAtual,
@@ -45,6 +46,7 @@ function obterMensagemErroInicializacao(
 export function AuthProvider({
   children,
 }: AuthProviderProps) {
+  const operacao = useRef(0)
   const [sessao, setSessao] =
     useState<SessaoAtual | null>(null)
 
@@ -60,15 +62,18 @@ export function AuthProvider({
 
   const verificarSessao =
     useCallback(async (): Promise<void> => {
+      const versao = ++operacao.current
       setCarregandoSessao(true)
 
       try {
         const sessaoRestaurada =
           await restaurarSessao()
 
+        if (versao !== operacao.current) return
         setSessao(sessaoRestaurada)
         setErroInicializacao(null)
       } catch (error) {
+        if (versao !== operacao.current) return
         setSessao(null)
 
         setErroInicializacao(
@@ -77,7 +82,7 @@ export function AuthProvider({
           ),
         )
       } finally {
-        setCarregandoSessao(false)
+        if (versao === operacao.current) setCarregandoSessao(false)
       }
     }, [])
 
@@ -85,13 +90,15 @@ export function AuthProvider({
     async (
       credenciais: CredenciaisLogin,
     ): Promise<void> => {
+      const versao = ++operacao.current
+      removerAccessToken()
+      setSessao(null)
       await realizarLogin(credenciais)
-      await queryClient.cancelQueries()
-      queryClient.clear()
 
       const sessaoAtual =
         await obterSessaoAtual()
 
+      if (versao !== operacao.current) return
       setSessao(sessaoAtual)
       setErroInicializacao(null)
     },
@@ -100,18 +107,19 @@ export function AuthProvider({
 
   const sair =
     useCallback(async (): Promise<void> => {
-      await queryClient.cancelQueries()
-      queryClient.clear()
+      operacao.current++
+      removerAccessToken()
       setSessao(null)
       await realizarLogout()
     }, [])
 
   useEffect(() => {
     let ativo = true
+    const versao = operacao.current
 
     restaurarSessao()
       .then((sessaoRestaurada) => {
-        if (!ativo) {
+        if (!ativo || versao !== operacao.current) {
           return
         }
 
@@ -119,7 +127,7 @@ export function AuthProvider({
         setErroInicializacao(null)
       })
       .catch((error: unknown) => {
-        if (!ativo) {
+        if (!ativo || versao !== operacao.current) {
           return
         }
 
@@ -132,7 +140,7 @@ export function AuthProvider({
         )
       })
       .finally(() => {
-        if (ativo) {
+        if (ativo && versao === operacao.current) {
           setCarregandoSessao(false)
         }
       })
@@ -144,7 +152,7 @@ export function AuthProvider({
 
   useEffect(() => {
     const encerrarSessaoLocal = () => {
-      void queryClient.cancelQueries().then(() => queryClient.clear())
+      operacao.current++
       setSessao(null)
     }
 

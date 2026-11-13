@@ -24,8 +24,6 @@ equipeRouter.get(
     'ADMINISTRADOR',
   ),
   listarEquipeController,
-  reemitirConviteEquipeController,
-  revogarConviteEquipeController,
 )
 
 equipeRouter.post(

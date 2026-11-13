@@ -544,17 +544,3 @@
     transition: none;
   }
 }
-.headerContent, .main { width: min(1200px, calc(100% - 64px)); }
-.main { grid-template-columns: minmax(0, .9fr) minmax(480px, 1.1fr); gap: clamp(36px, 6vw, 82px); padding: 64px 0 88px; }
-.presentation { position: sticky; top: 116px; }
-.presentation h1 { font-size: clamp(38px, 4.3vw, 58px); line-height: 1.04; letter-spacing: -.045em; }
-.presentationText { font-size: 16px; }
-.benefit { border-color: var(--gz-color-border); border-radius: 13px; background: #121416; }
-.formCard, .successCard { border-color: #303438; border-radius: 16px; background: #121416; box-shadow: 0 24px 70px rgb(0 0 0 / 28%); }
-.formHeading h2 { font-size: 30px; letter-spacing: -.035em; }
-.fieldGrid { gap: 18px 14px; }
-.field input, .field textarea { border-radius: 10px; background: #0d0f10; }
-.field input:focus, .field textarea:focus { box-shadow: 0 0 0 3px rgb(255 138 36 / 20%); }
-.submitButton, .returnButton { min-height: 50px; border-radius: 10px; box-shadow: none; }
-@media (max-width: 980px) { .main { grid-template-columns: 1fr; } .presentation { position: static; } .benefits { grid-template-columns: 1fr; } .benefit { flex-direction: row; } }
-@media (max-width: 700px) { .headerContent, .main { width: min(100% - 36px, 1200px); } .main { padding: 38px 0 56px; gap: 30px; } .fieldGrid { grid-template-columns: 1fr; } .locationGrid { grid-template-columns: minmax(0, 1fr) 76px; } }

@@ -1,11 +1,11 @@
 # GorilaZone · Aplicativo do aluno 1.1
 
 Aplicativo Flutter para Android integrado à API Node/TypeScript da GorilaZone.
-O guia completo de instalação fica em [LEIA_PRIMEIRO.md](../LEIA_PRIMEIRO.md).
+O guia de execução fica no [README da plataforma](../README.md).
 
 ## Preparar o ambiente
 
-A entrega foi verificada com Flutter 3.47.9 e Dart 3.13.7. Configure o SDK Android e as ferramentas de plataforma e confira com `flutter doctor -v`.
+A consolidação foi verificada com Flutter 3.44.8 e Dart 3.12.2, mantendo `intl ^0.20.2`. Configure o SDK Android e confira com `flutter doctor -v`. O APK debug compilou; instalação e uso no aparelho dependem de Android conectado.
 
 ## Rodar em um Android por USB
 

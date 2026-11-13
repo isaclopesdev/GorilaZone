@@ -1,292 +1,184 @@
-﻿import {
-  ArrowRight,
-  BellRing,
-  ChartNoAxesCombined,
-  Dumbbell,
-  UsersRound,
-} from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, X } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-
-import logoGorilaZone from '@/assets/logo_gorilazone.png'
-
+import logo from '@/assets/logo_gorilazone.png'
+import training from '@/assets/home/gorilazone-training-editorial.webp'
+import coaching from '@/assets/home/gorilazone-coaching-editorial.webp'
 import styles from './home-page.module.css'
-
+const journeys = [
+  { n: '01', title: 'A recepção organiza.', text: 'Do cadastro à mensalidade: alunos, planos, matrículas e pagamentos dentro da mesma operação.', tags: ['Alunos', 'Planos e matrículas', 'Financeiro'] },
+  { n: '02', title: 'O professor acompanha.', text: 'Prescreva as fichas de treino e consulte avaliações e frequência para orientar o próximo passo.', tags: ['Treinos', 'Avaliações', 'Frequência'] },
+  { n: '03', title: 'O aluno continua.', text: 'O aplicativo Android conecta o aluno aos treinos e à comunicação da academia.', tags: ['App Android', 'Treinos', 'Comunicação'] },
+]
 export function HomePage() {
-  return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.headerContent}>
-          <Link className={styles.brand} to="/">
-            <img src={logoGorilaZone} alt="" />
-
-            <span>GORILAZONE</span>
-          </Link>
-
-          <nav
-            className={styles.navigation}
-            aria-label="Navegação principal"
-          >
-            <a href="#produto">Produto</a>
-            <a href="#recursos">Recursos</a>
-            <a href="#integracao">Web + Mobile</a>
-          </nav>
-
-          <div className={styles.headerActions}>
-            <Link
-              className={styles.loginLink}
-              to="/login"
-            >
-              Entrar
-            </Link>
-
-            <Link
-  className={styles.headerCta}
-  to="/contato"
->
-  Solicitar demonstração
-</Link>
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeJourney, setActiveJourney] = useState(0)
+  const journey = journeys[activeJourney]
+  return (<div className={styles.page}>
+    <a className={styles.skip} href="#conteudo">Pular para o conteúdo</a>
+    <header className={styles.header}>
+      <Link className={styles.brand} to="/" aria-label="GorilaZone, início">
+        <img src={logo} alt="" width="42" height="42" />
+        <span>GORILA<span>ZONE</span></span>
+      </Link>
+      <nav className={styles.nav + (menuOpen ? ' ' + styles.navOpen : '')} aria-label="Navegação principal">
+        <a href="#plataforma" onClick={() => setMenuOpen(false)}>A plataforma</a>
+        <a href="#acompanhamento" onClick={() => setMenuOpen(false)}>Acompanhamento</a>
+        <a href="#perguntas" onClick={() => setMenuOpen(false)}>Dúvidas</a>
+      </nav>
+      <div className={styles.headerActions}>
+        <Link className={styles.loginLink} to="/login">Entrar <ArrowUpRight size={15} /></Link>
+        <Link className={styles.smallCta} to="/contato">Conhecer a GorilaZone <ArrowUpRight size={16} /></Link>
+        <button className={styles.menuButton} type="button" aria-label={menuOpen ? 'Fechar navegação' : 'Abrir navegação'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+      </div>
+    </header>
+    <main id="conteudo">
+      <section className={styles.hero} aria-labelledby="hero-title">
+        <img className={styles.heroPhoto} src={training} alt="Profissional da academia conversando com uma aluna durante o treino" width="1672" height="940" fetchPriority="high" />
+        <div className={styles.heroShade} />
+        <div className={styles.heroContent}>
+          <p className={styles.eyebrow}><span /> GESTÃO PARA ACADEMIAS INDEPENDENTES</p>
+          <h1 id="hero-title">SUA ACADEMIA.<br />CADA ALUNO.<br /><em>MAIS PERTO.</em></h1>
+          <p className={styles.heroDescription}>A gestão no lugar. A equipe conectada.<br />E atenção a quem faz a academia acontecer.</p>
+          <Link className={styles.primaryCta} to="/contato">Conhecer a plataforma <ArrowUpRight size={21} /></Link>
+          <span className={styles.heroNote}>Painel web para a equipe. App Android para o aluno.</span>
+        </div>
+        <div className={styles.heroBottom}>
+          <span>DA PRIMEIRA MATRÍCULA AO PRÓXIMO TREINO.</span>
+          <a href="#plataforma" aria-label="Explorar a plataforma">
+            <ArrowDown size={20} />
+          </a>
+          <span>GESTÃO. TREINO. CONTINUIDADE.</span>
+        </div>
+      </section>
+      <section className={styles.platform} id="plataforma" aria-labelledby="platform-title">
+        <div className={styles.sectionTop}>
+          <p className={styles.eyebrow}>01 / UMA ROTINA CONECTADA</p>
+          <span>Web + Android</span>
+        </div>
+        <div className={styles.sectionHeading}>
+          <h2 id="platform-title">MENOS DISTÂNCIA.<br /><span>MAIS ACADEMIA.</span></h2>
+          <p>Recepção, professores e alunos fazem parte da mesma história. Os dados também precisam fazer.</p>
+        </div>
+        <div className={styles.platformGrid}>
+          <div className={styles.journeys} role="tablist" aria-label="Como a GorilaZone conecta a academia" aria-orientation="vertical">
+            {journeys.map((item, i) => <button id={'journey-' + i} key={item.n} type="button" role="tab" tabIndex={activeJourney === i ? 0 : -1} aria-selected={activeJourney === i} aria-controls="journey-panel" className={styles.journey + (activeJourney === i ? ' ' + styles.journeyActive : '')} onClick={() => setActiveJourney(i)} onKeyDown={(event) => {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault()
+                const next = (i + (event.key === 'ArrowDown' ? 1 : 2)) % journeys.length
+                setActiveJourney(next)
+                document.getElementById('journey-' + next)?.focus()
+              }
+            }}>
+              <span>{item.n}</span>
+              <strong>{item.title}</strong>
+              <ArrowUpRight size={21} />
+            </button>)}
+            <div className={styles.journeyText} role="tabpanel" id="journey-panel" aria-labelledby={'journey-' + activeJourney} tabIndex={0}>
+              <p>{journey.text}</p>
+              <div>{journey.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+              <Link to="/contato">Ver como funciona <ArrowRight size={16} /></Link>
+            </div>
+          </div>
+          <div className={styles.productFrame} aria-label="Exemplo ilustrativo de organização dos módulos da plataforma">
+            <div className={styles.frameTop}>
+              <span className={styles.windowDots}>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>GORILAZONE / PLATAFORMA</span>
+              <span className={styles.exampleLabel}>VISÃO ILUSTRATIVA</span>
+            </div>
+            <div className={styles.miniApp}>
+              <aside>
+                <img src={logo} alt="" width="34" height="34" />
+                <span className={styles.miniActive}>Visão geral</span>
+                <span>Alunos</span>
+                <span>Planos</span>
+                <span>Pagamentos</span>
+                <span>Treinos</span>
+                <span>Frequência</span>
+                <span>Comunicação</span>
+              </aside>
+              <div className={styles.miniMain}>
+                <small>UMA VISÃO DA ROTINA</small>
+                <h3>O próximo passo<br />começa com atenção.</h3>
+                <div className={styles.miniAccent}>
+                  <span>ACOMPANHAMENTO</span>
+                  <strong>Frequência.<br />Treino. Continuidade.</strong>
+                  <p>Informações reunidas para a equipe agir.</p>
+                </div>
+                <div className={styles.miniRows}>
+                  <span><Check size={14} /> Cadastros e matrículas</span>
+                  <span><Check size={14} /> Treinos e avaliações</span>
+                  <span><Check size={14} /> Mensagens e acompanhamento</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </header>
-
-      <main>
-        <section
-          className={styles.hero}
-          id="produto"
-        >
-          <div className={styles.heroGlow} />
-
-          <div className={styles.heroContent}>
-            <div className={styles.heroCopy}>
-              <div className={styles.badge}>
-                Plataforma SaaS para academias
-              </div>
-
-              <h1>
-                Gestão eficiente.
-                <br />
-                Alunos mais
-                <span> engajados.</span>
-              </h1>
-
-              <p>
-                Centralize a operação da academia, conecte
-                sua equipe e acompanhe a evolução dos alunos
-                em uma plataforma integrada entre Web e
-                Mobile.
-              </p>
-
-              <div className={styles.heroActions}>
-                <Link
-  className={styles.primaryButton}
-  to="/contato"
->
-  Solicitar demonstração
-  <ArrowRight size={18} />
-</Link>
-
-                <Link
-                  className={styles.secondaryButton}
-                  to="/login"
-                >
-                  Acessar o painel
-                </Link>
-              </div>
-
-              <div className={styles.heroDetails}>
-                <span>Gestão centralizada</span>
-                <span>Comunicação integrada</span>
-                <span>Foco em retenção</span>
-              </div>
-            </div>
-
-            <div
-              className={styles.productPreview}
-              aria-label="Prévia do painel GorilaZone"
-            >
-              <div className={styles.previewHeader}>
-                <div className={styles.windowControls}>
-                  <span />
-                  <span />
-                  <span />
-                </div>
-
-                <small>Dados demonstrativos</small>
-              </div>
-
-              <div className={styles.previewBody}>
-                <aside className={styles.previewSidebar}>
-                  <img src={logoGorilaZone} alt="" />
-
-                  <span className={styles.activeMenu} />
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </aside>
-
-                <div className={styles.previewContent}>
-                  <div className={styles.previewTitle}>
-                    <div>
-                      <small>Visão geral</small>
-                      <strong>Bom dia, gestor</strong>
-                    </div>
-
-                    <div className={styles.avatar}>
-                      GZ
-                    </div>
-                  </div>
-
-                  <div className={styles.metrics}>
-                    <article>
-                      <UsersRound size={20} />
-                      <span>Cadastros e matrículas</span>
-                      <strong>Gestão diária</strong>
-                    </article>
-
-                    <article>
-                      <Dumbbell size={20} />
-                      <span>Rotina dos professores</span>
-                      <strong>Treinos conectados</strong>
-                    </article>
-
-                    <article>
-                      <BellRing size={20} />
-                      <span>Experiência do aluno</span>
-                      <strong>Acompanhamento</strong>
-                    </article>
-                  </div>
-
-                  <div className={styles.previewGrid}>
-                    <article className={styles.chartCard}>
-                      <div>
-                        <span>Frequência semanal</span>
-                        <strong>Movimentação</strong>
-                      </div>
-
-                      <div className={styles.chart}>
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                        <i />
-                      </div>
-                    </article>
-
-                    <article className={styles.alertCard}>
-                      <ChartNoAxesCombined size={23} />
-
-                      <div>
-                        <span>Retenção de alunos</span>
-                        <strong>
-                          Acompanhamento ativo
-                        </strong>
-                        <small>
-                          Perceba sinais de queda na frequência e decida quem acompanhar.
-                        </small>
-                      </div>
-                    </article>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className={styles.resources}
-          id="recursos"
-        >
-          <div className={styles.sectionHeading}>
-            <span>UMA PLATAFORMA, TODA A OPERAÇÃO</span>
-
-            <h2>
-              Tecnologia para quem administra e para quem
-              treina
-            </h2>
-
-            <p>
-              Cada área da GorilaZone foi pensada para
-              resolver uma etapa real da rotina da academia.
-            </p>
-          </div>
-
-          <div className={styles.resourceGrid}>
-            <article>
-              <UsersRound size={25} />
-
-              <h3>Gestão centralizada</h3>
-
-              <p>
-                Alunos, professores, planos, pagamentos e
-                frequência organizados no mesmo sistema.
-              </p>
-            </article>
-
-            <article>
-              <Dumbbell size={25} />
-
-              <h3>Treinos conectados</h3>
-
-              <p>
-                O professor monta a ficha pelo Web e o aluno
-                acompanha e registra tudo pelo aplicativo.
-              </p>
-            </article>
-
-            <article>
-              <BellRing size={25} />
-
-              <h3>Engajamento e retenção</h3>
-
-              <p>
-                Comunicação direta e alertas para identificar
-                alunos com queda de frequência.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section
-          className={styles.integration}
-          id="integracao"
-        >
-          <div>
-            <span>WEB + MOBILE</span>
-
-            <h2>
-              A equipe gerencia.
-              <br />
-              O aluno evolui.
-            </h2>
-          </div>
-
-          <p>
-            Informações registradas no painel da academia
-            chegam ao aplicativo do aluno, enquanto treinos,
-            frequência e evolução retornam para a equipe
-            acompanhar.
-          </p>
-        </section>
-
-        <section className={styles.workflow} aria-labelledby="workflow-title">
-          <div className={styles.workflowHeading}>
-            <span>UMA ROTINA CONECTADA</span>
-            <h2 id="workflow-title">Cada pessoa vê o que precisa para fazer seu trabalho.</h2>
-          </div>
-          <div className={styles.workflowGrid}>
-            <article><span>01</span><h3>Gestão organiza</h3><p>Alunos, equipe, planos, matrículas e financeiro em um painel para a academia.</p></article>
-            <article><span>02</span><h3>Professor acompanha</h3><p>Fichas, avaliações e frequência ajudam a equipe a entender a evolução do aluno.</p></article>
-            <article><span>03</span><h3>Aluno participa</h3><p>No aplicativo, consulta o treino e registra cargas, repetições e presença.</p></article>
-          </div>
-          <div className={styles.finalCta}>
-            <div><span>GORILAZONE PARA A SUA ACADEMIA</span><h2>Conheça a plataforma na rotina da sua equipe.</h2></div>
-            <Link className={styles.primaryButton} to="/contato">Solicitar demonstração <ArrowRight size={18} /></Link>
-          </div>
-        </section>
-      </main>
-    </div>
-  )
+      </section>
+      <section className={styles.attention} id="acompanhamento" aria-labelledby="attention-title">
+        <div className={styles.coachingPhoto}>
+          <img src={coaching} alt="Professora acompanhando um aluno na preparação de um exercício" width="1122" height="1402" loading="lazy" />
+        </div>
+        <div className={styles.attentionCopy}>
+          <p className={styles.eyebrow}>02 / ATENÇÃO QUE VIRA AÇÃO</p>
+          <h2 id="attention-title">ANTES DE<br />SENTIR FALTA,<br /><span>FAÇA CONTATO.</span></h2>
+          <p>Uma ausência merece contexto. A GorilaZone reúne sinais da rotina para ajudar a equipe a decidir quem precisa de acompanhamento.</p>
+          <ul>
+            <li><span>01</span>Consulte a frequência recente.</li>
+            <li><span>02</span>Acompanhe a atividade nos treinos.</li>
+            <li><span>03</span>Organize o contato com o aluno.</li>
+          </ul>
+          <details className={styles.method}>
+            <summary>Como os sinais são classificados? <ChevronDown size={17} /></summary>
+            <p>A classificação de risco é heurística, baseada em regras e dados disponíveis. É um apoio à análise da equipe; não é uma previsão de cancelamento nem um modelo de IA treinado.</p>
+          </details>
+          <Link className={styles.textLink} to="/contato">Conversar sobre minha academia <ArrowUpRight size={20} /></Link>
+        </div>
+      </section>
+      <section className={styles.faq} id="perguntas" aria-labelledby="faq-title">
+        <div>
+          <p className={styles.eyebrow}>03 / SEM COMPLICAÇÃO</p>
+          <h2 id="faq-title">ANTES DO<br /><span>PRÓXIMO PASSO.</span></h2>
+        </div>
+        <div className={styles.questions}>
+          <details>
+            <summary>Para quem é a GorilaZone?<ChevronDown size={19} /></summary>
+            <p>Para academias pequenas e médias que querem organizar a operação e aproximar gestão, professores e alunos.</p>
+          </details>
+          <details>
+            <summary>O que fica no painel web?<ChevronDown size={19} /></summary>
+            <p>A equipe trabalha com alunos, equipe, planos, matrículas, pagamentos, fichas de treino, avaliações, frequência, comunicação e relatórios, conforme as permissões de cada perfil.</p>
+          </details>
+          <details>
+            <summary>O aluno usa o mesmo painel?<ChevronDown size={19} /></summary>
+            <p>O aluno tem uma experiência própria no aplicativo Android. O painel web é destinado aos profissionais da academia. Os fluxos do aplicativo estão em desenvolvimento e validação.</p>
+          </details>
+          <details>
+            <summary>Como conheço o produto e os valores?<ChevronDown size={19} /></summary>
+            <p>Envie seu contato para conversar sobre o estágio atual da plataforma e as necessidades da sua academia. Os valores e as condições são apresentados nessa conversa.</p>
+          </details>
+        </div>
+      </section>
+      <section className={styles.finalCta}>
+        <p className={styles.eyebrow}>A SUA ACADEMIA TEM UMA PRÓXIMA FASE.</p>
+        <h2>VAMOS COLOCAR<br /><span>ELA EM MOVIMENTO?</span></h2>
+        <Link to="/contato">Conversar sobre a GorilaZone <ArrowUpRight size={25} /></Link>
+      </section>
+    </main>
+    <footer className={styles.footer}>
+      <Link className={styles.brand} to="/">
+        <img src={logo} alt="" width="37" height="37" />
+        <span>GORILA<span>ZONE</span></span>
+      </Link>
+      <span>Gestão para academias. Atenção para pessoas.</span>
+      <div>
+        <Link to="/login">Entrar no painel <ArrowUpRight size={15} /></Link>
+        <span>© {new Date().getFullYear()} GorilaZone</span>
+      </div>
+    </footer>
+  </div>)
 }

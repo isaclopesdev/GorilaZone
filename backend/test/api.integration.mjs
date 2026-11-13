@@ -12,7 +12,7 @@ import { SMTPServer } from 'smtp-server'
 
 const banco = new URL(process.env.DATABASE_URL ?? 'postgresql://invalid/')
 if (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1', '[::1]'].includes(banco.hostname) ||
-    !['postgresql:', 'postgres:'].includes(banco.protocol) || banco.pathname !== '/gorilazone_qa') {
+    !['postgresql:', 'postgres:'].includes(banco.protocol) || !/^\/gorilazone_qa(?:_\d+)?$/.test(banco.pathname)) {
   throw new Error('Use um PostgreSQL local com um banco vazio gorilazone_qa já migrado.')
 }
 process.env.NODE_ENV = 'test'

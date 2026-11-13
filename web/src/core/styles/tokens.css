@@ -1,72 +1,37 @@
 :root {
   color-scheme: dark;
-
-  /* Identidade principal GorilaZone */
-  --gz-color-primary: #f59a3c;
-  --gz-color-primary-dark: #db8e40;
-
-  /* Fundos */
-  --gz-color-background: #0b0b0b;
-  --gz-color-surface: #171717;
-  --gz-color-surface-elevated: #222222;
-  --gz-color-background-light: #f7f4ee;
-
-  /* Textos */
-  --gz-color-text-primary: #ede9e0;
-  --gz-color-text-secondary: #a3a3a3;
-  --gz-color-text-dark: #171717;
-  --gz-color-text-on-primary: #0b0b0b;
-  --gz-color-white: #ffffff;
-
-  /* Estados */
-  --gz-color-success: #16a34a;
-  --gz-color-danger: #dc2626;
-  --gz-color-danger-text: #fca5a5;
-  --gz-color-warning: #f59a3c;
-
-  /* Canais RGB para transparências */
-  --gz-rgb-primary: 245 154 60;
-  --gz-rgb-background: 11 11 11;
-  --gz-rgb-text-primary: 237 233 224;
-  --gz-rgb-success: 22 163 74;
-  --gz-rgb-danger: 220 38 38;
+  --gz-font-display: 'Barlow Condensed', Impact, sans-serif;
+  --gz-font-body: 'Manrope', 'Segoe UI', sans-serif;
+  --gz-color-primary: #f7943d;
+  --gz-color-primary-dark: #e68531;
+  --gz-color-background: #101112;
+  --gz-color-surface: #181a1c;
+  --gz-color-surface-elevated: #222527;
+  --gz-color-background-light: #f0eee9;
+  --gz-color-text-primary: #f4f2ed;
+  --gz-color-text-secondary: #a4a8aa;
+  --gz-color-text-dark: #151617;
+  --gz-color-text-on-primary: #19130d;
+  --gz-color-on-primary: #19130d;
+  --gz-color-white: #fff;
+  --gz-color-success: #77c6a3;
+  --gz-color-danger: #ed8e88;
+  --gz-color-danger-text: #f3a7a1;
+  --gz-color-warning: #f4b76a;
+  --gz-rgb-primary: 247 148 61;
+  --gz-rgb-background: 16 17 18;
+  --gz-rgb-text-primary: 244 242 237;
+  --gz-rgb-success: 119 198 163;
+  --gz-rgb-danger: 237 142 136;
   --gz-rgb-white: 255 255 255;
   --gz-rgb-black: 0 0 0;
-
-  /* Elementos auxiliares da interface */
-  --gz-color-border: #353535;
-  --gz-color-divider: #2a2a2a;
-  --gz-color-muted: #77736d;
-
-  /* Transparências e efeitos */
-  --gz-color-overlay: rgba(11, 11, 11, 0.72);
-  --gz-color-shadow: rgba(0, 0, 0, 0.35);
-  --gz-color-focus-ring: rgba(245, 154, 60, 0.28);
-  --gz-color-primary-soft: rgba(245, 154, 60, 0.12);
-  --gz-color-success-soft: rgba(22, 163, 74, 0.12);
-  --gz-color-danger-soft: rgba(220, 38, 38, 0.12);
-}
-/* GorilaZone web direction: operational clarity with a confident training-floor accent. */
-:root {
-  --gz-color-primary: #ff8a24;
-  --gz-color-primary-dark: #e66f11;
-  --gz-color-background: #090a0b;
-  --gz-color-surface: #121416;
-  --gz-color-surface-elevated: #1b1e21;
-  --gz-color-text-primary: #f3f4f5;
-  --gz-color-text-secondary: #a8adb3;
-  --gz-color-border: #2b3035;
-  --gz-color-divider: #24282c;
-  --gz-color-muted: #858b92;
-  --gz-color-focus-ring: rgb(255 138 36 / 32%);
-  --gz-rgb-primary: 255 138 36;
-  --gz-rgb-background: 9 10 11;
-}
-
-html { scroll-behavior: smooth; }
-body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-:where(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--gz-color-primary); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: .01ms !important; }
-}
+  --gz-color-border: #34373a;
+  --gz-color-divider: #2b2e30;
+  --gz-color-muted: #91979b;
+  --gz-color-overlay: rgb(10 11 12 / 76%);
+  --gz-color-shadow: rgb(0 0 0 / 30%);
+  --gz-color-focus-ring: rgb(247 148 61 / 28%);
+  --gz-color-primary-soft: rgb(247 148 61 / 10%);
+  --gz-color-success-soft: rgb(119 198 163 / 10%);
+  --gz-color-danger-soft: rgb(237 142 136 / 10%);
+  }

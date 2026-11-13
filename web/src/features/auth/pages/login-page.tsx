@@ -1,283 +1,83 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Mail,
-  ShieldCheck,
-} from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Eye, EyeOff, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useLocation, useNavigate } from 'react-router-dom'
-
-import atletaLogin from '@/assets/login_athlete.png'
-import logoGorilaZone from '@/assets/logo_gorilazone.png'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import coaching from '@/assets/home/gorilazone-coaching-editorial.webp'
+import logo from '@/assets/logo_gorilazone.png'
 import { normalizarErroApi } from '@/core/http/api-error'
 import { useAuth } from '@/features/auth/context/auth.context'
-import {
-  loginSchema,
-  type LoginFormData,
-} from '@/features/auth/schemas/login.schema'
-
+import { loginSchema, type LoginFormData } from '@/features/auth/schemas/login.schema'
 import styles from './login-page.module.css'
-
 export function LoginPage() {
+  const { entrar } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const convite = location.state as { email?: string; academiaSlug?: string; academiaNome?: string } | null
-  const { entrar } = useAuth()
-
-  const [mostrarSenha, setMostrarSenha] = useState(false)
-  const [erroDaApi, setErroDaApi] = useState<string | null>(
-    null,
-  )
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: convite?.email ?? '',
-      senha: '',
-    },
-  })
-
-  async function enviarFormulario(
-    dados: LoginFormData,
-  ): Promise<void> {
-    setErroDaApi(null)
-
+  const [showPassword, setShowPassword] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({ resolver: zodResolver(loginSchema), defaultValues: { email: convite?.email ?? '', senha: '' } })
+  async function submit(data: LoginFormData) {
+    setApiError(null)
     try {
-      await entrar({ ...dados, academiaSlug: convite?.academiaSlug })
-
-      navigate('/app', {
-        replace: true,
-      })
-    } catch (error) {
-      const erro = normalizarErroApi(error)
-
-      setErroDaApi(erro.message)
+      await entrar({ ...data, academiaSlug: convite?.academiaSlug })
+      navigate('/app', { replace: true })
+    }
+    catch (error) {
+      setApiError(normalizarErroApi(error).message)
     }
   }
-
-  return (
-    <main className={styles.page}>
-      <section className={styles.hero}>
-        <img
-          className={styles.heroImage}
-          src={atletaLogin}
-          alt=""
-        />
-
-        <div className={styles.heroOverlay} />
-
-        <div className={styles.heroContent}>
-          <div className={styles.brand}>
-            <img
-              src={logoGorilaZone}
-              alt="GorilaZone"
-              className={styles.brandLogo}
-            />
-
-            <span>GORILAZONE</span>
+  return <main className={styles.page}>
+    <section className={styles.visual} aria-label="GorilaZone, acompanhamento na academia">
+      <img src={coaching} alt="Professora orientando um aluno durante o treino" width="1122" height="1402" />
+      <div className={styles.shade} />
+      <Link className={styles.brand} to="/">
+        <img src={logo} alt="" width="42" height="42" />
+        <span>GORILA<span>ZONE</span></span>
+      </Link>
+      <div className={styles.message}>
+        <span>O SEU ESPAÇO DE EVOLUÇÃO.</span>
+        <h1>CADA ALUNO.<br />CADA TREINO.<br /><em>MAIS PERTO.</em></h1>
+      </div>
+      <span className={styles.visualFooter}>GESTÃO PARA ACADEMIAS. ATENÇÃO PARA PESSOAS.</span>
+    </section>
+    <section className={styles.formPanel}>
+      <Link className={styles.back} to="/"><ArrowLeft size={15} />Voltar ao site</Link>
+      <div className={styles.formContainer}>
+        <span className={styles.eyebrow}>PORTAL DA ACADEMIA</span>
+        <h2>Bom ter você<br /><span>por aqui.</span></h2>
+        <p className={styles.intro}>Entre com sua conta para cuidar da operação<br className={styles.desktopBreak} /> e acompanhar seus alunos.</p>
+        {convite?.academiaNome && <p>Entre para acessar {convite.academiaNome}.</p>}
+        <form onSubmit={handleSubmit(submit)} noValidate>
+          {apiError && <div role="alert" className={styles.apiError}>{apiError}</div>}
+          <div className={styles.field}>
+            <label htmlFor="email">E-mail</label>
+            <input id="email" type="email" autoComplete="username" placeholder="voce@academia.com.br" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} {...register('email')} />
+            {errors.email && <span id="email-error" className={styles.fieldError}>{errors.email.message}</span>}
           </div>
-
-          <div className={styles.heroMessage}>
-            <span className={styles.eyebrow}>
-              Gestão inteligente
-            </span>
-
-            <h1>
-              Sua academia.
-              <br />
-              Sua equipe.
-              <br />
-              <strong>Sua evolução.</strong>
-            </h1>
-
-            <p>
-              Centralize alunos, treinos, frequência,
-              pagamentos e comunicação em uma única
-              plataforma.
-            </p>
-
-            <div className={styles.featureList}>
-              <span>Gestão centralizada</span>
-              <span>Engajamento de alunos</span>
-              <span>Decisões com dados</span>
+          <div className={styles.field}>
+            <label htmlFor="senha">Senha</label>
+            <div className={styles.password}>
+              <input id="senha" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Sua senha de acesso" aria-invalid={Boolean(errors.senha)} aria-describedby={errors.senha ? 'senha-error' : undefined} {...register('senha')} />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
             </div>
+            {errors.senha && <span id="senha-error" className={styles.fieldError}>{errors.senha.message}</span>}
           </div>
+          <details className={styles.help}>
+            <summary>Precisa de ajuda para entrar?</summary>
+            <p>Confirme o e-mail e a senha com o responsável pela sua academia. A recuperação automática de senha ainda não está disponível.</p>
+          </details>
+          <button className={styles.submit} type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Entrando…' : 'Entrar na minha área'}
+            <ArrowUpRight size={20} />
+          </button>
+        </form>
+        <div className={styles.accessNote}>
+          <LockKeyhole size={16} />
+          <p>Painel exclusivo para a equipe da academia.<br />Alunos acompanham os treinos pelo aplicativo Android.</p>
         </div>
-      </section>
-
-      <section className={styles.formPanel}>
-        <div className={styles.mobileBrand}>
-          <img src={logoGorilaZone} alt="GorilaZone" />
-          <span>GORILAZONE</span>
-        </div>
-
-        <div className={styles.formContainer}>
-          <header className={styles.formHeader}>
-            <span className={styles.formEyebrow}>
-              Portal da academia
-            </span>
-
-            <h2>Bem-vindo de volta</h2>
-
-            <p>
-              Entre com sua conta para acessar o painel de
-              gerenciamento.
-            </p>
-          </header>
-
-          {convite?.academiaNome && <p>Entre para acessar {convite.academiaNome}.</p>}
-          <form
-            className={styles.form}
-            onSubmit={handleSubmit(enviarFormulario)}
-            noValidate
-          >
-            {erroDaApi && (
-              <div className={styles.apiError} role="alert">
-                {erroDaApi}
-              </div>
-            )}
-
-            <div className={styles.field}>
-              <label htmlFor="email">E-mail</label>
-
-              <div
-                className={`${styles.fieldControl} ${
-                  errors.email
-                    ? styles.fieldControlError
-                    : ''
-                }`}
-              >
-                <Mail size={19} aria-hidden="true" />
-
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="seuemail@academia.com"
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={
-                    errors.email ? 'email-error' : undefined
-                  }
-                  {...register('email')}
-                />
-              </div>
-
-              {errors.email && (
-                <span
-                  id="email-error"
-                  className={styles.fieldError}
-                >
-                  {errors.email.message}
-                </span>
-              )}
-            </div>
-
-            <div className={styles.field}>
-              <div className={styles.labelRow}>
-                <label htmlFor="senha">Senha</label>
-
-                <button
-                  className={styles.forgotButton}
-                  type="button"
-                >
-                  Esqueci minha senha
-                </button>
-              </div>
-
-              <div
-                className={`${styles.fieldControl} ${
-                  errors.senha
-                    ? styles.fieldControlError
-                    : ''
-                }`}
-              >
-                <LockKeyhole
-                  size={19}
-                  aria-hidden="true"
-                />
-
-                <input
-                  id="senha"
-                  type={mostrarSenha ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="Digite sua senha"
-                  aria-invalid={Boolean(errors.senha)}
-                  aria-describedby={
-                    errors.senha ? 'senha-error' : undefined
-                  }
-                  {...register('senha')}
-                />
-
-                <button
-                  className={styles.passwordButton}
-                  type="button"
-                  aria-label={
-                    mostrarSenha
-                      ? 'Ocultar senha'
-                      : 'Mostrar senha'
-                  }
-                  onClick={() =>
-                    setMostrarSenha((estado) => !estado)
-                  }
-                >
-                  {mostrarSenha ? (
-                    <EyeOff size={19} />
-                  ) : (
-                    <Eye size={19} />
-                  )}
-                </button>
-              </div>
-
-              {errors.senha && (
-                <span
-                  id="senha-error"
-                  className={styles.fieldError}
-                >
-                  {errors.senha.message}
-                </span>
-              )}
-            </div>
-
-            <button
-              className={styles.submitButton}
-              type="submit"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <span className={styles.spinner} />
-                  Entrando...
-                </>
-              ) : (
-                'Entrar no painel'
-              )}
-            </button>
-          </form>
-
-          <div className={styles.security}>
-            <ShieldCheck size={19} />
-
-            <div>
-              <strong>Acesso protegido</strong>
-              <span>
-                Sua sessão utiliza autenticação segura e
-                criptografada.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <footer className={styles.footer}>
-          © {new Date().getFullYear()} GorilaZone — GZ Squad
-        </footer>
-      </section>
-    </main>
-  )
+      </div>
+      <footer>© {new Date().getFullYear()} GORILAZONE <span>GESTÃO. TREINO. CONTINUIDADE.</span></footer>
+    </section>
+  </main>
 }

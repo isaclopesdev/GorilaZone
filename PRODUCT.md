@@ -1,4 +1,4 @@
-﻿# Product
+# Product
 
 <!-- impeccable:product-schema 1 -->
 
@@ -38,9 +38,13 @@ O MVP contempla cadastro e gestão de alunos e equipe; planos e matrículas; fin
 
 A base do repositório confirma React/TypeScript/Vite para web, Node.js/Express/TypeScript no backend, Prisma com PostgreSQL e Flutter/Dart com configuração Android. O schema Prisma define academias, membros com papéis de proprietário, administrador, recepcionista, professor e aluno, além de alunos, professores, planos, matrículas, pagamentos, treinos e execução, avaliações físicas, frequências e notificações. Há rotas e módulos de API para esses domínios, dashboard/relatórios, autenticação e leads comerciais.
 
-A aplicação web contém landing page, login, layout administrativo, dashboard e área de alunos. O aplicativo Android contém autenticação, início autenticado e fluxos de treino, incluindo histórico e execução com registro de séries, repetições, carga e conclusão. O README descreve como marco técnico inicial verificar a comunicação entre a página inicial e o endpoint de saúde da API.
+A consolidação de 13/11/2026 recupera landing fotográfica, login, dashboard conectado e os módulos de alunos, Equipe, planos/matrículas, pagamentos, treinos, avaliações, frequência, Comunicação, Retenção e Relatórios. O sino abre Comunicação. O cache e os estados locais pertencem ao usuário, academia e papel; as rotas e a API aplicam permissões próprias. Em Relatórios, a recepção consulta frequência e a direção também consulta financeiro.
 
-A existência de modelos, rotas ou telas parciais não confirma que todos os fluxos estejam completos, integrados ou prontos para produção. Confirmar por verificação funcional o estado de cada módulo, os limites exatos de permissões por papel e a cobertura de relatórios e notificações. A classificação heurística de risco, suas regras e sua apresentação estão pendentes de confirmação no código.
+O aplicativo Android inclui abertura, ativação, login, treino do dia, execução/retomada/histórico, descanso, QR, avaliações/evolução, avisos, perfil, matrícula, pagamentos e segurança. Análise Flutter, seis testes e compilação APK debug passaram. Instalação e uso autenticado no aparelho continuam pendentes nesta rodada, sem Android conectado. Não há comprovação de armazenamento offline durável.
+
+As 81 operações da API e 12 rejeições esperadas foram verificadas com PostgreSQL QA e SMTP fictício. Equipe passou em testes próprios de segurança, concorrência, isolamento e navegador. A web passou em lint/build, 16 testes Vitest e sete testes de cache/política, além de navegação com API QA. Fotografias e fontes carregaram em 390/768/1440 px. Esse alcance não confirma todos os formulários em navegador nem prontidão para produção. CONSOLIDACAO.md detalha fontes e limites.
+
+A apresentação de risco usa regras heurísticas e fatores explicáveis. SMTP real, distribuição Android e hospedagem permanecem pendentes. Avisos são internos ao app; recebimentos não implicam gateway de cobrança automática. O PostgreSQL e os ambientes reais foram preservados e nenhum seed de demonstração foi executado no banco existente.
 
 ### Expansões futuras — além do MVP
 
