@@ -92,6 +92,7 @@ function formatar(op: Operacao) {
       description: 'Em WEB, o navegador recebe ou limpa o cookie HttpOnly de renovação.', schema: texto,
     } } } : {}),
   }
+  if (op.repeticao) responses[200] = { ...responses[sucesso]!, description: 'Recibo da mesma operação já confirmada.' }
   const caminho = op.caminho.replace(/[{}]/g, '').split('/').filter(Boolean).join('_').replaceAll('-', '_')
   return {
     tags: [op.tag], summary: op.resumo, operationId: op.metodo + '_' + (caminho || 'raiz'),

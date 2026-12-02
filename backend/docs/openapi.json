@@ -13,6 +13,9 @@
   ],
   "tags": [
     {
+      "name": "Acompanhamento"
+    },
+    {
       "name": "Sistema"
     },
     {
@@ -56,6 +59,1057 @@
     }
   ],
   "paths": {
+    "/acompanhamento": {
+      "get": {
+        "tags": [
+          "Acompanhamento"
+        ],
+        "summary": "Listar tarefas visíveis da academia",
+        "operationId": "get_acompanhamento",
+        "description": "Recepção consulta administrativas. Professor consulta as técnicas atribuídas ao próprio vínculo.\n\nPerfis autorizados: PROPRIETARIO, ADMINISTRADOR, RECEPCIONISTA, PROFESSOR.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-papeis": [
+          "PROPRIETARIO",
+          "ADMINISTRADOR",
+          "RECEPCIONISTA",
+          "PROFESSOR"
+        ],
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "busca",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 140
+            }
+          },
+          {
+            "name": "alunoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ADMINISTRATIVA",
+                "TECNICA"
+              ]
+            }
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ABERTA",
+                "EM_ANDAMENTO",
+                "AGUARDANDO_RETORNO",
+                "CONCLUIDA",
+                "CANCELADA"
+              ]
+            }
+          },
+          {
+            "name": "prioridade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BAIXA",
+                "NORMAL",
+                "ALTA"
+              ]
+            }
+          },
+          {
+            "name": "responsavelId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                {
+                  "type": "string",
+                  "const": "SEM"
+                }
+              ]
+            }
+          },
+          {
+            "name": "prazo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ATRASADAS",
+                "HOJE"
+              ]
+            }
+          },
+          {
+            "name": "risco",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BAIXO",
+                "MEDIO",
+                "ALTO"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "tarefas": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/TarefaInterna"
+                          }
+                        },
+                        "paginacao": {
+                          "$ref": "#/components/schemas/Paginacao"
+                        }
+                      },
+                      "required": [
+                        "tarefas",
+                        "paginacao"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo ou parâmetros inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente, inválida ou expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A operação exige outro perfil ou vínculo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada rejeitada por uma regra de validação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado na API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Acompanhamento"
+        ],
+        "summary": "Criar tarefa ou converter um alerta de retenção",
+        "operationId": "post_acompanhamento",
+        "description": "Perfis autorizados: PROPRIETARIO, ADMINISTRADOR.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-papeis": [
+          "PROPRIETARIO",
+          "ADMINISTRADOR"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operacaoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "titulo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "categoria": {
+                    "type": "string",
+                    "enum": [
+                      "ADMINISTRATIVA",
+                      "TECNICA"
+                    ]
+                  },
+                  "prazo": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "prioridade": {
+                    "default": "NORMAL",
+                    "type": "string",
+                    "enum": [
+                      "BAIXA",
+                      "NORMAL",
+                      "ALTA"
+                    ]
+                  },
+                  "alunoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "responsavelId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "observacao": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1500
+                  },
+                  "origem": {
+                    "default": "MANUAL",
+                    "type": "string",
+                    "enum": [
+                      "MANUAL",
+                      "RETENCAO"
+                    ]
+                  }
+                },
+                "required": [
+                  "operacaoId",
+                  "titulo",
+                  "categoria",
+                  "prazo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recibo da mesma operação já confirmada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ReciboTarefa"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Recurso criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ReciboTarefa"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo ou parâmetros inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente, inválida ou expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A operação exige outro perfil ou vínculo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro não encontrado no contexto da academia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual do registro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada rejeitada por uma regra de validação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado na API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/acompanhamento/{tarefaId}": {
+      "get": {
+        "tags": [
+          "Acompanhamento"
+        ],
+        "summary": "Consultar tarefa e histórico interno",
+        "operationId": "get_acompanhamento_tarefaId",
+        "description": "Perfis autorizados: PROPRIETARIO, ADMINISTRADOR, RECEPCIONISTA, PROFESSOR.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-papeis": [
+          "PROPRIETARIO",
+          "ADMINISTRADOR",
+          "RECEPCIONISTA",
+          "PROFESSOR"
+        ],
+        "parameters": [
+          {
+            "name": "tarefaId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do registro.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "123e4567-e89b-42d3-a456-426614174000"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DetalheTarefa"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo ou parâmetros inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente, inválida ou expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A operação exige outro perfil ou vínculo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro não encontrado no contexto da academia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada rejeitada por uma regra de validação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado na API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/acompanhamento/{tarefaId}/interacoes": {
+      "post": {
+        "tags": [
+          "Acompanhamento"
+        ],
+        "summary": "Registrar ação, atribuição ou conclusão",
+        "operationId": "post_acompanhamento_tarefaId_interacoes",
+        "description": "Atribuir, cancelar e reabrir exigem gestão. O responsável pode registrar o resultado de um contato realizado por uma pessoa. Cada ação usa a versão lida e uma chave de operação.\n\nPerfis autorizados: PROPRIETARIO, ADMINISTRADOR, RECEPCIONISTA, PROFESSOR.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-papeis": [
+          "PROPRIETARIO",
+          "ADMINISTRADOR",
+          "RECEPCIONISTA",
+          "PROFESSOR"
+        ],
+        "parameters": [
+          {
+            "name": "tarefaId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do registro.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "123e4567-e89b-42d3-a456-426614174000"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "ATRIBUIR"
+                      },
+                      "responsavelId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao",
+                      "responsavelId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "INICIAR"
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "REGISTRAR"
+                      },
+                      "resultado": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "canal": {
+                        "type": "string",
+                        "enum": [
+                          "PRESENCIAL",
+                          "TELEFONE",
+                          "WHATSAPP",
+                          "EMAIL",
+                          "APP",
+                          "OUTRO"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao",
+                      "resultado"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "AGUARDAR"
+                      },
+                      "resultado": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "proximaAcao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "proximaData": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "canal": {
+                        "type": "string",
+                        "enum": [
+                          "PRESENCIAL",
+                          "TELEFONE",
+                          "WHATSAPP",
+                          "EMAIL",
+                          "APP",
+                          "OUTRO"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao",
+                      "resultado",
+                      "proximaAcao",
+                      "proximaData"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "REAGENDAR"
+                      },
+                      "prazo": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "resultado": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao",
+                      "prazo",
+                      "resultado"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "CONCLUIR"
+                      },
+                      "resultado": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao",
+                      "resultado"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "CANCELAR"
+                      },
+                      "resultado": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao",
+                      "resultado"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operacaoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "observacao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1500
+                      },
+                      "acao": {
+                        "type": "string",
+                        "const": "REABRIR"
+                      },
+                      "resultado": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "operacaoId",
+                      "versao",
+                      "acao",
+                      "resultado"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ReciboTarefa"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo ou parâmetros inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão ausente, inválida ou expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A operação exige outro perfil ou vínculo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro não encontrado no contexto da academia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual do registro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada rejeitada por uma regra de validação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado na API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "tags": [
@@ -11558,6 +12612,401 @@
       }
     },
     "schemas": {
+      "ReciboTarefa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "123e4567-e89b-42d3-a456-426614174000"
+          },
+          "reutilizada": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "reutilizada"
+        ]
+      },
+      "TarefaInterna": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "123e4567-e89b-42d3-a456-426614174000"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "ADMINISTRATIVA",
+              "TECNICA"
+            ]
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ABERTA",
+              "EM_ANDAMENTO",
+              "AGUARDANDO_RETORNO",
+              "CONCLUIDA",
+              "CANCELADA"
+            ]
+          },
+          "prioridade": {
+            "type": "string",
+            "enum": [
+              "BAIXA",
+              "NORMAL",
+              "ALTA"
+            ]
+          },
+          "prazo": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "proximaAcao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proximaData": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versao": {
+            "type": "integer"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "responsavel": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "123e4567-e89b-42d3-a456-426614174000"
+                  },
+                  "papel": {
+                    "type": "string",
+                    "enum": [
+                      "PROPRIETARIO",
+                      "ADMINISTRADOR",
+                      "RECEPCIONISTA",
+                      "PROFESSOR",
+                      "ALUNO"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "CONVIDADO",
+                      "ATIVO",
+                      "BLOQUEADO",
+                      "INATIVO"
+                    ]
+                  },
+                  "usuario": {
+                    "type": "object",
+                    "properties": {
+                      "nome": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "PENDENTE",
+                          "ATIVO",
+                          "BLOQUEADO",
+                          "DESATIVADO"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "nome",
+                      "status"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "papel",
+                  "status",
+                  "usuario"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aluno": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "123e4567-e89b-42d3-a456-426614174000"
+                  },
+                  "matricula": {
+                    "type": "string"
+                  },
+                  "membro": {
+                    "type": "object",
+                    "properties": {
+                      "usuario": {
+                        "type": "object",
+                        "properties": {
+                          "nome": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "nome"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "usuario"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "matricula",
+                  "membro"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidencia": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "nivel": {
+                    "type": "string"
+                  },
+                  "score": {
+                    "type": "integer"
+                  },
+                  "motivos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "calculadoEm": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "versaoRegra": {
+                    "type": "string"
+                  },
+                  "ultimoCheckinEm": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "frequencias30d": {
+                    "type": "integer"
+                  },
+                  "treinos30d": {
+                    "type": "integer"
+                  },
+                  "episodio": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nivel",
+                  "score",
+                  "motivos",
+                  "calculadoEm",
+                  "versaoRegra",
+                  "ultimoCheckinEm",
+                  "frequencias30d",
+                  "treinos30d",
+                  "episodio"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "categoria",
+          "situacao",
+          "prioridade",
+          "prazo",
+          "proximaAcao",
+          "proximaData",
+          "versao",
+          "criadoEm",
+          "atualizadoEm",
+          "responsavel",
+          "aluno"
+        ]
+      },
+      "DetalheTarefa": {
+        "type": "object",
+        "properties": {
+          "tarefa": {
+            "$ref": "#/components/schemas/TarefaInterna"
+          },
+          "paginacao": {
+            "$ref": "#/components/schemas/Paginacao"
+          },
+          "historico": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "123e4567-e89b-42d3-a456-426614174000"
+                },
+                "versao": {
+                  "type": "integer"
+                },
+                "acao": {
+                  "type": "string"
+                },
+                "proximaAcao": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "dataPrevista": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resultado": {
+                  "type": "string"
+                },
+                "observacao": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canal": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "criadoEm": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "autor": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "123e4567-e89b-42d3-a456-426614174000"
+                    },
+                    "usuario": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "usuario"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "versao",
+                "acao",
+                "proximaAcao",
+                "dataPrevista",
+                "resultado",
+                "observacao",
+                "canal",
+                "criadoEm",
+                "autor"
+              ]
+            }
+          }
+        },
+        "required": [
+          "tarefa",
+          "paginacao",
+          "historico"
+        ]
+      },
       "Erro": {
         "type": "object",
         "properties": {

@@ -23,6 +23,9 @@ import type {
   NivelRisco,
 } from '../types/retencao.types'
 
+import { Link } from 'react-router-dom'
+import { useAuth } from '@/features/auth/context/auth.context'
+import { papeisDirecao } from '@/core/auth/access-policy'
 import styles from './retencao-page.module.css'
 
 function erro(
@@ -34,6 +37,8 @@ function erro(
 }
 
 export function RetencaoPage() {
+  const { sessao } = useAuth()
+  const direcao = sessao && papeisDirecao.includes(sessao.academiaAtual.papel)
   const [pagina, setPagina] =
     useState(1)
 
@@ -275,6 +280,9 @@ export function RetencaoPage() {
                       ),
                     )}
                   </div>
+                  <Link to={'/app/acompanhamento?aluno=' + item.aluno.id + (direcao && item.nivel !== 'BAIXO' ? '&origem=RETENCAO' : '')}>
+                    {direcao && item.nivel !== 'BAIXO' ? 'Acompanhar este alerta' : 'Ver tarefas do aluno'}
+                  </Link>
                 </article>
               ),
             )}

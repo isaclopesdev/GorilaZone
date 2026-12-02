@@ -529,6 +529,8 @@ async function obterAcademia(
 
 async function buscarBaseRisco(
   academiaId: string,
+  alunoId?: string,
+  db: Pick<typeof prisma, 'aluno'> = prisma,
 ): Promise<AlunoBaseRisco[]> {
   const inicio30Dias =
     new Date(
@@ -537,9 +539,10 @@ async function buscarBaseRisco(
           UM_DIA_MS,
     )
 
-  return prisma.aluno.findMany({
+  return db.aluno.findMany({
     where: {
       academiaId,
+      ...(alunoId ? { id: alunoId } : {}),
       status:
         'ATIVO',
     },
@@ -795,6 +798,19 @@ function calcularRiscoAluno(
         .execucoesTreino,
 
     motivos,
+  }
+}
+
+export async function riscoParaAcompanhamento(academiaId: string, alunoId: string, db: Pick<typeof prisma, 'aluno'>) {
+  const [aluno] = await buscarBaseRisco(academiaId, alunoId, db)
+  if (!aluno) throw new AppError('Aluno ativo não encontrado.', 404, 'ALUNO_NAO_ENCONTRADO')
+  const calculadoEm = new Date()
+  const risco = calcularRiscoAluno(aluno, calculadoEm)
+  return {
+    nivel: risco.nivel, score: risco.score, motivos: risco.motivos, calculadoEm: calculadoEm.toISOString(),
+    versaoRegra: 'retencao-v1', ultimoCheckinEm: risco.ultimoCheckinEm?.toISOString() ?? null,
+    frequencias30d: risco.frequenciasUltimos30Dias, treinos30d: risco.treinosConcluidosUltimos30Dias,
+    episodio: 'v1/' + (risco.ultimoCheckinEm ?? aluno.matriculadoEm).toISOString(),
   }
 }
 

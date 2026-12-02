@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 
 import { ApiError } from '@/core/http/api-error'
@@ -186,6 +187,7 @@ export function AlunoDetalhesModal({
             aluno={aluno}
           />
 
+          <Link to={'/app/acompanhamento?aluno=' + aluno.id}>Ver tarefas deste aluno</Link>
           <AtivacaoAluno key={`ativacao-${aluno.id}`} alunoId={aluno.id} />
 
           <FormularioStatusAluno

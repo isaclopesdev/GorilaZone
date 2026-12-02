@@ -19,6 +19,7 @@ const groups = [
   },
   {
     label: 'ACOMPANHAMENTO', items: [
+      { slug: 'acompanhamento', name: 'Central de acompanhamento', icon: ClipboardList },
       { slug: 'treinos', name: 'Treinos', icon: Dumbbell },
       { slug: 'avaliacoes', name: 'Avaliações físicas', icon: Activity },
       { slug: 'frequencia', name: 'Frequência', icon: CalendarCheck },

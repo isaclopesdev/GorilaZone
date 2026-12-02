@@ -260,6 +260,14 @@ try {
   await get('/relatorios/financeiro', gestor)
   await get('/relatorios/frequencia', gestor)
   await get('/relatorios/risco-abandono', professor)
+  const { testarCentral } = await import('./central.casos.mjs')
+  const central = await testarCentral({ chamar, post, login, get, raiz, prisma, gestor, gestor2, professor,
+    professorId: membro.membroId, aluno, aluno2, alunoToken, senha, caixa })
+  if (process.argv.includes('--central-browser')) {
+    const { testarNavegadorCentral } = await import('./central.browser.mjs')
+    await testarNavegadorCentral({ raiz, central, emailGestor, emailProfessor, senha })
+  }
+
   await post('/pagamentos/{pagamentoId}/estornar', { motivo: 'Conferência de demonstração' }, gestor, pagamentoIds)
   await patch('/matriculas/{matriculaId}/status', { status: 'TRANCADA' }, gestor, matriculaIds)
   await patch('/planos/{planoId}/status', { status: 'INATIVO' }, gestor, planoIds)

@@ -58,6 +58,18 @@ const medidas = Object.fromEntries(
 )
 
 export const schemas: Record<string, Schema> = {
+  ReciboTarefa: obj({ id: uuid, reutilizada: booleano }),
+  TarefaInterna: obj({ id: uuid, titulo: texto, categoria: enumerar(enums.CategoriaTarefa),
+    situacao: enumerar(enums.SituacaoTarefa), prioridade: enumerar(enums.PrioridadeTarefa),
+    prazo: instante, proximaAcao: nota, proximaData: quando, versao: inteiro, ...tempos,
+    responsavel: nulo(obj({ id: uuid, papel, status: statusMembro, usuario: obj({ nome: texto, status: statusUsuario }) })),
+    aluno: nulo(obj({ id: uuid, matricula: texto, membro: obj({ usuario: obj({ nome: texto }) }) })),
+    evidencia: nulo(obj({ nivel: texto, score: inteiro, motivos: lista(texto), calculadoEm: instante,
+      versaoRegra: texto, ultimoCheckinEm: quando, frequencias30d: inteiro, treinos30d: inteiro, episodio: texto })),
+  }, ['evidencia']),
+  DetalheTarefa: obj({ tarefa: ref('TarefaInterna'), paginacao: ref('Paginacao'),
+    historico: lista(obj({ id: uuid, versao: inteiro, acao: texto, proximaAcao: nota, dataPrevista: quando, resultado: texto, observacao: nota, canal: nota, criadoEm: instante,
+      autor: obj({ id: uuid, usuario: obj({ nome: texto }) }) })) }),
   Erro: obj({ error: obj({
     code: { ...texto, example: 'VALIDATION_ERROR' },
     message: texto,

@@ -6,7 +6,7 @@ export const acessoPorModulo: Record<string, PapelMembro[]> = {
   dashboard: papeisGestao, alunos: papeisGestao, equipe: papeisDirecao,
   planos: papeisGestao, pagamentos: papeisGestao, treinos: papeisTecnicos,
   avaliacoes: papeisTecnicos, frequencia: papeisGestao, comunicacao: [...papeisGestao, 'PROFESSOR'],
-  retencao: papeisTecnicos, relatorios: papeisGestao,
+  acompanhamento: [...papeisGestao, 'PROFESSOR'], retencao: papeisTecnicos, relatorios: papeisGestao,
 }
 export function podeAcessarModulo(papel: PapelMembro, modulo: string): boolean {
   return acessoPorModulo[modulo]?.includes(papel) ?? false

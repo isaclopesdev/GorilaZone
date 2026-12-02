@@ -50,6 +50,7 @@
     "@types/pg": "^8.23.1",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
+    "playwright": "1.65.1",
     "prisma": "^7.10.0",
     "smtp-server": "3.21.3",
     "tsx": "^4.23.13",

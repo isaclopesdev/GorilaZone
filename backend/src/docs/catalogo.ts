@@ -1,5 +1,6 @@
 import type { ZodType } from 'zod'
 
+import * as acompanhamento from '../modules/acompanhamento/acompanhamento.schema.js'
 import * as alunos from '../modules/alunos/alunos.schema.js'
 import * as auth from '../modules/auth/auth.schema.js'
 import * as avaliacoes from '../modules/avaliacoes/avaliacoes.schema.js'
@@ -23,6 +24,7 @@ const aluno = ['ALUNO']
 const autenticado = [...operacao, ...aluno]
 
 type Opcoes = {
+  repeticao?: boolean
   sucesso?: number
   corpo?: ZodType
   consulta?: ZodType
@@ -61,6 +63,21 @@ const treino = campo('treino', 'Treino')
 const execucao = campo('execucao', 'Execucao')
 
 export const catalogo = [
+  ...grupo('Acompanhamento', '/acompanhamento', [
+    ['get', '', 'Listar tarefas visíveis da academia', paginada('tarefas', 'TarefaInterna'), {
+      consulta: acompanhamento.filtros, papeis: operacao, descricao: 'Recepção consulta administrativas. Professor consulta as técnicas atribuídas ao próprio vínculo.',
+    }],
+    ['post', '', 'Criar tarefa ou converter um alerta de retenção', ref('ReciboTarefa'), {
+      sucesso: 201, repeticao: true, corpo: acompanhamento.criar, papeis: gestao, erros: [404, 409],
+    }],
+    ['get', '/{tarefaId}', 'Consultar tarefa e histórico interno', ref('DetalheTarefa'), {
+      consulta: acompanhamento.pagina, papeis: operacao, erros: [404],
+    }],
+    ['post', '/{tarefaId}/interacoes', 'Registrar ação, atribuição ou conclusão', ref('ReciboTarefa'), {
+      corpo: acompanhamento.interagir, papeis: operacao, erros: [404, 409],
+      descricao: 'Atribuir, cancelar e reabrir exigem gestão. O responsável pode registrar o resultado de um contato realizado por uma pessoa. Cada ação usa a versão lida e uma chave de operação.',
+    }],
+  ]),
   ...grupo('Sistema', '', [
     ['get', '/', 'Apresentação da API'],
     ['get', '/health', 'Verificar a API e o PostgreSQL', ref('Saude'), { semEnvelope: true, erros: [503] }],

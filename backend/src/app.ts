@@ -8,6 +8,7 @@ import {
   rotaNaoEncontrada,
   tratarErro,
 } from './middlewares/error.middleware.js'
+import { acompanhamentoRouter } from './routes/acompanhamento.routes.js'
 import { authRouter } from './routes/auth.routes.js'
 import { contaRouter } from './routes/conta.routes.js'
 import { alunosRouter } from './routes/alunos.routes.js'
@@ -50,6 +51,7 @@ app.get('/api', (_request, response) => {
 
 if (env.swaggerHabilitado) app.use('/api', swaggerRouter)
 
+app.use('/api/acompanhamento', acompanhamentoRouter)
 app.use('/api/health', healthRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/conta', contaRouter)

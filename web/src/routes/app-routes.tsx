@@ -20,6 +20,7 @@ const TreinosPage = lazy(() => import('@/features/treinos/pages/treinos-page').t
 const AvaliacoesPage = lazy(() => import('@/features/avaliacoes/pages/avaliacoes-page').then(m => ({ default: m.AvaliacoesPage })))
 const FrequenciaPage = lazy(() => import('@/features/frequencia/pages/frequencia-page').then(m => ({ default: m.FrequenciaPage })))
 const ComunicacaoPage = lazy(() => import('@/features/comunicacao/pages/comunicacao-page').then(m => ({ default: m.ComunicacaoPage })))
+const AcompanhamentoPage = lazy(() => import('@/features/acompanhamento/acompanhamento-page'))
 const RetencaoPage = lazy(() => import('@/features/retencao/pages/retencao-page').then(m => ({ default: m.RetencaoPage })))
 const RelatoriosPage = lazy(() => import('@/features/relatorios/pages/relatorios-page').then(m => ({ default: m.RelatoriosPage })))
 function Carregando() {
@@ -151,6 +152,7 @@ export function AppRoutes() {
         <Route path="comunicacao" element={<AcessoModulo modulo="comunicacao">
           <ComunicacaoPage />
         </AcessoModulo>} />
+        <Route path="acompanhamento" element={<AcessoModulo modulo="acompanhamento"><AcompanhamentoPage /></AcessoModulo>} />
         <Route path="retencao" element={<AcessoModulo modulo="retencao">
           <RetencaoPage />
         </AcessoModulo>} />
